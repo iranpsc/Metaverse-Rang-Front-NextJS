@@ -47,7 +47,7 @@ export default function Sidebar({ setShowAuthCard }:any) {
       className={`xl:min-h-screen lg:min-h-screen md:min-h-screen overflow-y-scroll bg-white dark:bg-dark-background relative sm:max-h-screen xs:max-h-screen ${
         isCollapsed
           ? "sm:hidden xs:hidden xl:block lg:block md:block "
-          : "backdrop-blur-sm pe-10 bg-blackTransparent/30 "
+          : "backdrop-blur-sm pe-20 bg-blackTransparent/30 "
       }   sm:absolute xs:absolute xl:relative lg:relative md:relative xl:w-fit lg:w-fit md:w-fit z-[60] sm:w-full xs:w-full no-scrollbar`}
     >
       <aside
