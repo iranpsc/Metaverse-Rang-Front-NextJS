@@ -1,8 +1,9 @@
+"use client";
 import { Arrow, Discord, Vector } from "@/components/svgs";
 import { motion } from "framer-motion";
 import Image from "next/image";
 
-const HeaderFirstPage = () => {
+export default function HeaderFirstPage() {
   return (
     <>
       <div
@@ -80,6 +81,4 @@ const HeaderFirstPage = () => {
       </div>
     </>
   );
-};
-
-export default HeaderFirstPage;
+}

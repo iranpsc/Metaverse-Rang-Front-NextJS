@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
-import { azarMehr } from "./../../utils/fonts";
+"use client";
 
-function TimerSection() {
+import { azarMehr } from "@/components/utils/fonts";
+import { useState, useEffect } from "react";
+
+export default function TimerSection() {
   const [timeRemaining, setTimeRemaining] = useState(calculateTimeRemaining());
 
   function calculateTimeRemaining() {
@@ -72,5 +74,3 @@ function TimerSection() {
     </div>
   );
 }
-
-export default TimerSection;
