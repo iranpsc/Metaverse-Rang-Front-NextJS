@@ -1,10 +1,4 @@
-import {
-  getTranslation,
-  getMainFile,
-  getLangArray,
-  findByModalName,
-  findByTabName,
-} from "@/components/utils/actions";
+import { getTranslation } from "@/components/utils/actions";
 
 export default async function CitizensLayout({
   children,
@@ -15,13 +9,6 @@ export default async function CitizensLayout({
 }) {
   //
   const langData = await getTranslation(params.lang);
-  const mainData = await getMainFile(langData);
-  const langArray = await getLangArray();
-  // const centralPageModal = await findByModalName(
-  //   mainData,
-  //   "Citizenship-profile"
-  // );
-  // const tabsMenu = await findByTabName(centralPageModal, "menu");
 
   return (
     <main className="flex h-screen dark:bg-black" dir={langData.direction}>
