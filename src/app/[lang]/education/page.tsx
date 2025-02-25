@@ -54,7 +54,7 @@ export default async function CitizensPage({ params }: { params: any }) {
     return tab;
   });
 
-  const educationAllCategorySchema = {
+  const educationVideoSchema = {
     "@context": "http://schema.org",
     "@type": "WebPage",
     mainEntity: allCatVideos.map((video: any) => ({
@@ -94,7 +94,7 @@ export default async function CitizensPage({ params }: { params: any }) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(educationAllCategorySchema),
+          __html: JSON.stringify(educationVideoSchema),
         }}
       />
       <div className="flex h-screen overflow-hidden" dir={langData.direction}>
