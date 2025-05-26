@@ -57,8 +57,8 @@ const DescriptionBox: React.FC<DescriptionBoxProps> = ({
 
   return (
     <div
-      className=" h-[844px] pb-10 hidden lg:bg-[#FFFFFF] dark:bg-[#080807]  lg:self-start  lg:flex lg:flex-col lg:items-center 
-    lg:transition-[width,margin-left] lg:duration-300 lg:ease-in-out lg:w-full lg:dark:bg-[#080807] lg:pt-[15px] lg:rounded-[20px]"
+      className=" h-[844px] pb-10 hidden lg:bg-[#FFFFFF] dark:bg-[#1A1A18] lg:self-start  lg:flex lg:flex-col lg:items-center 
+    lg:transition-[width,margin-left] lg:duration-300 lg:ease-in-out lg:w-full lg:dark:bg-[#1A1A18] lg:pt-[15px] lg:rounded-[20px]"
     >
       <div className="lineBox flex justify-between items-center w-full min-h-[48px] lg:px-[15px]">
         <span className="versionP m-0 font-[600] z-[1] text-[#0066FF] dark:text-[#FFC700] text-[100%] lg:font-rokh lg:font-[600] lg:text-[200%]">
