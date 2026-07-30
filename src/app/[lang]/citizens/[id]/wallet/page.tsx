@@ -16,6 +16,7 @@ import {
 } from "@/components/utils/actions";
 
 import { getStaticMenu } from "@/components/utils/constants";
+import PropertyHeader from "./PropertyHeader";
 
 /* ------------------------------------------------------------------ */
 /*                                TYPES                               */
@@ -132,6 +133,7 @@ export default async function CitizenWalletHistory({
             </div>
 
             <div className="xl:px-32 lg:px-32 md:px-5 sm:px-5 xs:px-1">
+               <PropertyHeader params={resolvedParams} mainData={mainData} referralPageArrayContent={undefined} />
               <WalletHistory params={resolvedParams} mainData={mainData} />
             </div>
 
