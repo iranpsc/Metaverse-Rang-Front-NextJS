@@ -182,6 +182,7 @@ const mainData = await getMainFile(langData);
     title: `${cleanTitle} | ${findByUniqueId(mainData, 148)}` ,
     description: cleanDescription,
     keywords: [cleanTitle, "رویداد", "تقویم رویدادها", "برنامه‌های متاورس رنگ", "رویدادهای مهم"],
+    alternates: { canonical: `https://metarang.com/${lang}/calendar/${resolvedParams.id}` },
     openGraph: {
       title: `${cleanTitle} | ${findByUniqueId(mainData, 148)}`,
       description: cleanDescription,
