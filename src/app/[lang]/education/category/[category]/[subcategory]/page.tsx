@@ -155,15 +155,18 @@ export async function generateMetadata({ params }:EducationSubcategoryProps) {
     const mainData = await getMainFile(langData);
     const subCategoryData = await getSubcategoryData(resolvedParams.category, resolvedParams.subcategory);
 
+    const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}`;
+
     return {
       title: findByUniqueId(mainData, 455) + " " + subCategoryData.name + " | " + findByUniqueId(mainData, 148),
       description: await makeLessCharacter(subCategoryData.description),
+      alternates: { canonical: canonicalUrl },
       openGraph: {
         type: "website",
         title: findByUniqueId(mainData, 455) + " " + subCategoryData.name,
         description: await makeLessCharacter(subCategoryData.description),
         locale: lang == "fa" ? "fa_IR" : "en_US",
-        url: `https://metarang.com/${lang}/education/category/${resolvedParams.category}`,
+        url: canonicalUrl,
         images: [{ url: subCategoryData.image, width: 800, height: 400 }],
       },
     };
