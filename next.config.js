@@ -65,6 +65,11 @@ const nextConfig = {
         destination: "/fa/versions/V1.1.30",
         permanent: true,
       },
+      {
+        source: "/fa/education/categorys",
+        destination: "/fa/education/category",
+        permanent: true,
+      },
     ];
   },
 
