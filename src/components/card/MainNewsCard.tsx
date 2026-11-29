@@ -103,15 +103,14 @@ export default function ArticleCard({ item, params, theme, activeLoadingId, setA
         {item.subCategory && (
           <>
             <span className="font-azarMehr text-matn-2 ">/</span>
-            <Link
-              href={categoryHref}
-              className="text-start text-matn-2  whitespace-nowrap font-medium font-azarMehr text-[13px] 3xl:text-[16px] truncate"
+            <span
+              className="text-start text-matn-2 whitespace-nowrap font-medium font-azarMehr text-[13px] 3xl:text-[16px] truncate"
               data-tooltip-id={item.subCategory}
             >
               {item.subCategory.length > 30
                 ? item.subCategory.slice(0, 25) + "..."
                 : item.subCategory}
-            </Link>
+            </span>
             <ReactTooltip
               id={item.subCategory}
               content={item.subCategory}
@@ -158,7 +157,7 @@ export default function ArticleCard({ item, params, theme, activeLoadingId, setA
       {/* نویسنده و آمار */}
       <div className="w-[95%] pb-2 flex flex-row justify-between items-center z-1">
         <Link
-          href={item.author?.citizenId ? `/${params.lang}/citizens/${encodeURIComponent(item.author.citizenId)}` : articleHref}
+          href={item.author?.citizenId ? `/${params.lang}/citizens/${encodeURIComponent(item.author.citizenId)}` : undefined}
           aria-label="Author profile"
         >
           <div className="flex flex-row justify-start items-center gap-2">
