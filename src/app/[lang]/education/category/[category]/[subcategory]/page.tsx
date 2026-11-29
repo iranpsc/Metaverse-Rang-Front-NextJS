@@ -80,9 +80,9 @@ export default async function EducationSubcategory({ params }:EducationSubcatego
         "@type": "VideoObject",
         name: video.title,
         thumbnailUrl: video.image_url,
-        contentUrl: `https://metarang.com/${lang}/education/category/${decodeURIComponent(
+        url: `https://metarang.com/${lang}/education/category/${decodeURIComponent(
           resolvedParams.category
-        )}/${resolvedParams.subcategory}/video/${video.slug}`,
+        )}/${resolvedParams.subcategory}/${video.slug}`,
         uploadDate: video.upload_date || "",
         publisher: {
           "@type": "Organization",
