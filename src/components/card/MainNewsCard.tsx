@@ -156,10 +156,8 @@ export default function ArticleCard({ item, params, theme, activeLoadingId, setA
 
       {/* نویسنده و آمار */}
       <div className="w-[95%] pb-2 flex flex-row justify-between items-center z-1">
-        <Link
-          href={item.author?.citizenId ? `/${params.lang}/citizens/${encodeURIComponent(item.author.citizenId)}` : undefined}
-          aria-label="Author profile"
-        >
+        {item.author?.citizenId ? (
+          <Link href={`/${params.lang}/citizens/${encodeURIComponent(item.author.citizenId)}`} aria-label="Author profile">
           <div className="flex flex-row justify-start items-center gap-2">
             <Image
               src={item.author.avatar || "https://s3.metarang.com/metarang/logo/metarang-logo-512.png"}
@@ -173,7 +171,22 @@ export default function ArticleCard({ item, params, theme, activeLoadingId, setA
               {item.author.citizenId}
             </span>
           </div>
-        </Link>
+          </Link>
+        ) : (
+          <div className="flex flex-row justify-start items-center gap-2">
+            <Image
+              src={item.author.avatar || "https://s3.metarang.com/metarang/logo/metarang-logo-512.png"}
+              alt={item.author.name}
+              width={45}
+              height={45}
+              loading="lazy"
+              className="w-[45px] h-[45px] rounded-full object-cover"
+            />
+            <span className="text-blueLink text-[14px] 3xl:text-[18px] font-medium uppercase">
+              {item.author.citizenId}
+            </span>
+          </div>
+        )}
 
         <div className="flex flex-row justify-start items-center gap-3 md:gap-5">
           <div className="flex items-center gap-[5px]">
