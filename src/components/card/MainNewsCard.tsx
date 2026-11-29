@@ -172,7 +172,7 @@ export default function ArticleCard({ item, params, theme, activeLoadingId, setA
             </span>
           </div>
           </Link>
-        ) : (
+        ) : item.author ? (
           <div className="flex flex-row justify-start items-center gap-2">
             <Image
               src={item.author.avatar || "https://s3.metarang.com/metarang/logo/metarang-logo-512.png"}
@@ -186,7 +186,7 @@ export default function ArticleCard({ item, params, theme, activeLoadingId, setA
               {item.author.citizenId}
             </span>
           </div>
-        )}
+        ) : null}
 
         <div className="flex flex-row justify-start items-center gap-3 md:gap-5">
           <div className="flex items-center gap-[5px]">
