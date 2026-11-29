@@ -72,14 +72,15 @@ export default async function EducationCategory({ params }: EducationCategoryPro
 
     // ✅ اضافه کردن متن کوتاه سمت سرور
     CategoryData.shortDescription = await makeLessCharacter(CategoryData.description, 200);
+    const categoryPageUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}`;
 
     const educationSingleCategorySchema = {
       "@context": "https://schema.org",
       "@type": "ItemList",
-      url: canonicalUrl,
+      url: categoryPageUrl,
       name: findByUniqueId(mainData, 455) + " " + CategoryData.name,
       description: CategoryData.shortDescription,
-      mainEntityOfPage: `https://metarang.com/${lang}/education/category/${resolvedParams.category}`,
+      mainEntityOfPage: categoryPageUrl,
       itemListElement: CategoryData.subcategories.map((item: any, index: number) => ({
         "@type": "ListItem",
         position: index + 1,
@@ -143,7 +144,7 @@ export async function generateMetadata({ params }: EducationCategoryProps) {
         title: findByUniqueId(mainData, 455) + " " + CategoryData.name,
         description: await makeLessCharacter(CategoryData.description),
         locale: lang == "fa" ? "fa_IR" : "en_US",
-        url: `https://metarang.com/${lang}/education/category/${resolvedParams.category}`,
+        url: canonicalUrl,
         images: [
           {
             url: CategoryData.image,
