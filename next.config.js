@@ -40,6 +40,31 @@ const nextConfig = {
         destination: "/:lang/citizens/:id/summary",
         permanent: true,
       },
+      {
+        source: "/:lang/citizen/rand-is/hm",
+        destination: "/:lang/rand-id/hm",
+        permanent: true,
+      },
+      {
+        source: "/fa/version/V1.1.24",
+        destination: "/fa/versions/V1.1.24",
+        permanent: true,
+      },
+      {
+        source: "/en/version/V1.1.24",
+        destination: "/en/versions/V1.1.24",
+        permanent: true,
+      },
+      {
+        source: "/fa/version/V1.1.31",
+        destination: "/fa/versions/V1.1.31",
+        permanent: true,
+      },
+      {
+        source: "/fa/version/V1.1.30",
+        destination: "/fa/versions/V1.1.30",
+        permanent: true,
+      },
     ];
   },
 
