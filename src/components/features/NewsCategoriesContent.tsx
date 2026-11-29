@@ -107,6 +107,7 @@ export default async function NewsCategoriesContent({
 
   const categoryImages: Record<string, string> = {};
   const categorySlugs: Record<string, string> = {};
+  const ambiguousCategorySlugs = new Set<string>();
   const subcategoryCounts: Record<string, number> = {};
 
   news.forEach((n: NormalizedNews) => {
@@ -114,7 +115,16 @@ export default async function NewsCategoriesContent({
       if (n.categoryImage && !categoryImages[n.category]) {
         categoryImages[n.category] = n.categoryImage;
       }
-      if (n.categorySlug) categorySlugs[n.category] = n.categorySlug;
+
+      if (n.categorySlug && !ambiguousCategorySlugs.has(n.category)) {
+        const knownSlug = categorySlugs[n.category];
+        if (knownSlug && knownSlug !== n.categorySlug) {
+          delete categorySlugs[n.category];
+          ambiguousCategorySlugs.add(n.category);
+        } else {
+          categorySlugs[n.category] = n.categorySlug;
+        }
+      }
     }
   });
 
