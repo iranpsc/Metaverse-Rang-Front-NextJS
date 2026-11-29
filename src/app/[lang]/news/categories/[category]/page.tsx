@@ -238,6 +238,7 @@ export default async function NewsCategoryPage({ params }: NewsCategoryPageProps
     const categoryUrl = `${baseUrl}${categoryPath}`;
 
     const schemaNews = newsData.filter((item) =>
+      item.categorySlug === categorySlug &&
       getNewsArticlePath(lang, item.categorySlug, item.slug),
     );
 
