@@ -134,6 +134,7 @@ export async function generateMetadata({ params }: NewsPageProps) {
         lang === "fa"
           ? "آخرین اخبار و بروزرسانی‌های متاورس رنگ را در این صفحه دنبال کنید."
           : "Follow the latest news and updates of Metarang — Iran's first national metaverse.",
+      alternates: { canonical: url },
       openGraph: {
         title:
           lang === "fa"
