@@ -82,7 +82,7 @@ export async function generateMetadata({
       twitter: {
         card: "summary_large_image",
         title: "PSC token",
-        description: findByUniqueId(mainData, 1757),
+        description,
         images: [imageUrl],
       },
     };
@@ -141,7 +141,7 @@ export default async function ArticlesPage({
           "@id": `${fullPageUrl}#webpage`,
           url: fullPageUrl,
           name: "PSC Token by MetaRang",
-          description: findByUniqueId(mainData, 1757),
+          description,
           isPartOf: {
             "@id": `${baseUrl}#website`
           },
