@@ -104,7 +104,7 @@ export default function SideBarContent({ tabsMenu, isClosed, params }) {
                             item={item}
                             params={params}
                             picSize={28}
-                            href={getValidLevelHref(item) || undefined}
+                            href={getValidLevelHref(item) || `/${params.lang}`}
                             showGlow
                             isActive={isActive}
                             preventNavigation
