@@ -21,9 +21,47 @@ export default function DetailItem({
   const [linkLoading, setLinkLoading] = useState(false);
 
 
+  const getLinkHref = (input: unknown): string | null => {
+    let candidate: unknown = input;
+
+    if (typeof candidate === "string") {
+      const raw = candidate.trim();
+      if (!raw) return null;
+
+      if (raw.startsWith("{")) {
+        try {
+          candidate = JSON.parse(raw);
+        } catch {
+          candidate = raw;
+        }
+      } else {
+        candidate = raw;
+      }
+    }
+
+    if (candidate && typeof candidate === "object") {
+      const file = candidate as Record<string, unknown>;
+      candidate =
+        file.url ??
+        file.file_url ??
+        file.href ??
+        file.fbx ??
+        file.gltf ??
+        file.png ??
+        file.src ??
+        file.download_url;
+    }
+
+    if (typeof candidate !== "string") return null;
+
+    const href = candidate.trim();
+    return /^https?:\/\//i.test(href) || href.startsWith("/") ? href : null;
+  };
+
   const generateValue = () => {
     const isHMFormat =
       typeof value === "string" && value.startsWith("HM-");
+    const externalHref = isLink ? getLinkHref(value) : null;
 
     const lang =
       params?.lang && ["fa", "en"].includes(params.lang)
@@ -80,10 +118,10 @@ export default function DetailItem({
     // --------------------------------------------------
     // لینک
     // --------------------------------------------------
-    if (isLink || isHMFormat) {
+    if (isHMFormat || (isLink && externalHref)) {
       const href = isHMFormat
         ? `/${lang}/citizens/${value.toLowerCase()}`
-        : value;
+        : externalHref!;
 
       const handleClick = (
         e: React.MouseEvent<HTMLAnchorElement, MouseEvent>
@@ -113,6 +151,10 @@ export default function DetailItem({
               : "link"}
         </a>
       );
+    }
+
+    if (isLink) {
+      return <span className="text-[#868B90] dark:text-[#C4C4C4]">—</span>;
     }
 
     // --------------------------------------------------
