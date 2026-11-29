@@ -104,6 +104,7 @@ export async function generateMetadata({ params }: Props) {
     return {
       title,
       description,
+      alternates: { canonical: `https://metarang.com/${lang}/levels/citizen/${levelName}/${tabs}` },
       openGraph: {
         type: "website",
         title,
