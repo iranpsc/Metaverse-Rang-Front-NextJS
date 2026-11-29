@@ -243,6 +243,7 @@ export async function generateMetadata({ params }:EducationVideoProps) {
     if (!DataVideo) {
       return {
         title: "ویدئو یافت نشد",
+        robots: { index: false, follow: false },
         description: "ویدئو مورد نظر یافت نشد",
         openGraph: {
           type: "website",
