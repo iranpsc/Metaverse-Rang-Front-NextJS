@@ -182,7 +182,6 @@ const mainData = await getMainFile(langData);
     title: `${cleanTitle} | ${findByUniqueId(mainData, 148)}` ,
     description: cleanDescription,
     keywords: [cleanTitle, "رویداد", "تقویم رویدادها", "برنامه‌های متاورس رنگ", "رویدادهای مهم"],
-    alternates: { canonical: `https://metarang.com/${lang}/calendar/${resolvedParams.id}` },
     openGraph: {
       title: `${cleanTitle} | ${findByUniqueId(mainData, 148)}`,
       description: cleanDescription,
@@ -198,6 +197,7 @@ const mainData = await getMainFile(langData);
       images: [event.image || "https://metarang.com/default-image.jpg"],
     },
     alternates: {
+      canonical: `https://metarang.com/${lang}/calendar/${resolvedParams.id}`,
       languages: {
         "fa-IR": `https://metarang.com/fa/calendar/${resolvedParams.id}`,
         "en-US": `https://metarang.com/en/calendar/${resolvedParams.id}`,
