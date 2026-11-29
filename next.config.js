@@ -66,6 +66,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: "/ru/version",
+        destination: "/ru/versions",
+        permanent: true,
+      },
+      {
         source: "/fa/education/categorys",
         destination: "/fa/education/category",
         permanent: true,
