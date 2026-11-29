@@ -95,7 +95,7 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
         "@type": "VideoObject",
         name: DataVideo.title,
         thumbnailUrl: DataVideo.image_url,
-        contentUrl: `https://metarang.com/${lang}/education/category/${decodeURIComponent(
+        url: `https://metarang.com/${lang}/education/category/${decodeURIComponent(
           resolvedParams.category
         )}/${resolvedParams.subcategory}/${DataVideo.slug}`,
         uploadDate: DataVideo.upload_date || "",
@@ -132,7 +132,7 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
         position: index + 1,
         name: video.title,
         thumbnailUrl: video.image_url,
-        contentUrl: `https://metarang.com/${lang}/education/category/${decodeURIComponent(
+        url: `https://metarang.com/${lang}/education/category/${decodeURIComponent(
           resolvedParams.category
         )}/${resolvedParams.subcategory}/${video.slug}`,
         uploadDate: video.upload_date || "",
