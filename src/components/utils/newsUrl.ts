@@ -20,7 +20,7 @@ function encodeRouteSegment(value: unknown): string | null {
     decoded !== decoded.trim() ||
     decoded === "." ||
     decoded === ".." ||
-    /[\\/\\\\?#\\u0000-\\u001f\\u007f]/u.test(decoded)
+    /[\/\\?#]/u.test(decoded) || /[\u0000-\u001f\u007f]/u.test(decoded)
   ) {
     return null;
   }
