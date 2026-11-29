@@ -112,6 +112,9 @@ export default async function ArticlesPage({
     ]);
 
     const mainData = await getMainFile(langData);
+    // Keep the JSON-LD description in the page scope; generateMetadata has
+    // its own independently resolved description above.
+    const description = findByUniqueId(mainData, 1757).trim().slice(0, 155);
 
     const langPrefix = lang ? `/${lang}` : "";
     const fullPageUrl = `${baseUrl}${langPrefix}/whitepaper`;
