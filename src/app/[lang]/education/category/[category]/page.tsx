@@ -26,7 +26,8 @@ async function makeLessCharacter(_desc: any, limit: number = 155) {
 }
 interface EducationCategoryProps {
   params: Promise<{
-    category(category: any): any; lang: string
+    category: string;
+    lang: string;
   }>;
 }
 export default async function EducationCategory({ params }: EducationCategoryProps) {
