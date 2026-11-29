@@ -9,6 +9,7 @@ import BreakingNewsSkeleton from "./Skeleton";
 import { Calender, Timer, View } from "@/components/svgs/SvgEducation";
 import { formatNumber } from "@/components/utils/formatNumber";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
+import { getNewsArticlePath } from "@/components/utils/newsUrl";
 import "swiper/css";
 import "swiper/css/effect-coverflow";
 import "swiper/css/navigation";
@@ -21,10 +22,7 @@ export default function BreakingNewsSliderClient({
   const [mounted, setMounted] = useState(false);
   const isRTL = lang === "fa";
 
-  const getCategorySlug = (item: any) =>
-    item.categorySlug ||
-    item.category?.toLowerCase().replace(/\s+/g, "-") ||
-    "general";
+
 
   useEffect(() => {
     // جلوگیری از init زودهنگام Swiper
@@ -52,7 +50,10 @@ export default function BreakingNewsSliderClient({
       slideEl.style.pointerEvents = hidden ? "none" : "";
     });
   };
-  const baseNews: any[] = news ?? [];
+  const baseNews: any[] = (news ?? []).filter((item: any) =>
+    getNewsArticlePath(lang, item.categorySlug, item.slug),
+  );
+  if (baseNews.length === 0) return null;
   const copies =
     baseNews.length > 0 ? Math.ceil(MIN_SLIDES / baseNews.length) : 1;
   const loopItems =
@@ -90,7 +91,7 @@ export default function BreakingNewsSliderClient({
         className="w-full h-full"
       >
         {loopItems.map(({ item, key }: any, index: number) => {
-          const href = `/${lang}/news/categories/${getCategorySlug(item)}/${item.slug}`;
+          const href = getNewsArticlePath(lang, item.categorySlug, item.slug)!;
 
           return (
             <SwiperSlide
