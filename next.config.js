@@ -30,6 +30,16 @@ const nextConfig = {
         destination: "/:lang/citizens/:id",
         permanent: true,
       },
+      {
+        source: "/:lang/citizens/:id/wallet-history",
+        destination: "/:lang/citizens/:id/wallet",
+        permanent: true,
+      },
+      {
+        source: "/:lang/citizens/:id/features-summary",
+        destination: "/:lang/citizens/:id/summary",
+        permanent: true,
+      },
     ];
   },
 
