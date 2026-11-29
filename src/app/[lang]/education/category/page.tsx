@@ -97,6 +97,7 @@ export async function generateMetadata({ params }: EducationCategoryAllProps) {
     return {
       title: findByUniqueId(mainData, 340),
       description: findByUniqueId(mainData, 340),
+      alternates: { canonical: `https://metarang.com/${lang}/education/category` },
       openGraph: {
         type: "website",
         title: `${findByUniqueId(mainData, 340)} | ${findByUniqueId(mainData, 148)}`,

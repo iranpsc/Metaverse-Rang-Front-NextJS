@@ -197,6 +197,7 @@ const mainData = await getMainFile(langData);
       images: [event.image || "https://metarang.com/default-image.jpg"],
     },
     alternates: {
+      canonical: `https://metarang.com/${lang}/calendar/${resolvedParams.id}`,
       languages: {
         "fa-IR": `https://metarang.com/fa/calendar/${resolvedParams.id}`,
         "en-US": `https://metarang.com/en/calendar/${resolvedParams.id}`,

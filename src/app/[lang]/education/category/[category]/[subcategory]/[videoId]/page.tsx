@@ -40,6 +40,7 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
 
     // استفاده از cached function برای DataVideo
     const DataVideo = await getCachedSingleVideoData(resolvedParams.videoId);
+    const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(resolvedParams.videoId)}`;
 
     // اگر ویدئو پیدا نشد، 404 نمایش بده
     if (!DataVideo) {
@@ -87,17 +88,13 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
       "@context": "http://schema.org",
       "@type": "WebSite",
       name: `${DataVideo.title} | ${findByUniqueId(mainData, 148)}`,
-      url: `https://metarang.com/${lang}/education/category/${decodeURIComponent(
-        resolvedParams.category
-      )}/${resolvedParams.subcategory}/${DataVideo.slug}`,
+      url: canonicalUrl,
       description: await makeLessCharacter(DataVideo.description),
       mainEntity: {
         "@type": "VideoObject",
         name: DataVideo.title,
         thumbnailUrl: DataVideo.image_url,
-        contentUrl: `https://metarang.com/${lang}/education/category/${decodeURIComponent(
-          resolvedParams.category
-        )}/${resolvedParams.subcategory}/${DataVideo.slug}`,
+        url: canonicalUrl,
         uploadDate: DataVideo.upload_date || "",
         publisher: {
           "@type": "Organization",
@@ -132,7 +129,7 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
         position: index + 1,
         name: video.title,
         thumbnailUrl: video.image_url,
-        contentUrl: `https://metarang.com/${lang}/education/category/${decodeURIComponent(
+        url: `https://metarang.com/${lang}/education/category/${decodeURIComponent(
           resolvedParams.category
         )}/${resolvedParams.subcategory}/${video.slug}`,
         uploadDate: video.upload_date || "",
@@ -220,6 +217,7 @@ export async function generateMetadata({ params }:EducationVideoProps) {
   try {
     // استفاده از cached function برای DataVideo
     const DataVideo = await getCachedSingleVideoData(resolvedParams.videoId);
+    const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(resolvedParams.videoId)}`;
 
     function stripHtmlTags(str: string): string {
       if (!str) return "";
@@ -245,13 +243,14 @@ export async function generateMetadata({ params }:EducationVideoProps) {
     if (!DataVideo) {
       return {
         title: "ویدئو یافت نشد",
+        robots: { index: false, follow: false },
         description: "ویدئو مورد نظر یافت نشد",
         openGraph: {
           type: "website",
           title: "ویدئو یافت نشد",
           description: "ویدئو مورد نظر یافت نشد",
           locale: lang.toLowerCase() === "fa" ? "fa_IR" : "en_US",
-          url: `https://metarang.com/${lang}/education/category/${resolvedParams.category}/${resolvedParams.subcategory}/${resolvedParams.videoId}`,
+          url: canonicalUrl,
         },
       };
     }
@@ -259,12 +258,13 @@ export async function generateMetadata({ params }:EducationVideoProps) {
     return {
       title: `${DataVideo.title} | ${findByUniqueId(mainData, 148)}`,
       description: await makeLessCharacter(DataVideo.description),
+      alternates: { canonical: canonicalUrl },
       openGraph: {
         type: "website",
         title: DataVideo.title,
         description: await makeLessCharacter(DataVideo.description),
         locale: lang.toLowerCase() === "fa" ? "fa_IR" : "en_US",
-        url: `https://metarang.com/${lang}/education/category/${resolvedParams.category}/${resolvedParams.subcategory}/${resolvedParams.videoId}`,
+        url: canonicalUrl,
         images: [
           {
             url: DataVideo.image_url,

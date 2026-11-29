@@ -10,6 +10,7 @@ import {
 } from "@/components/svgs/SvgEducation";
 import { formatNumber } from "@/components/utils/formatNumber";
 import type { News } from "./LastNews";
+import { getNewsArticlePath, getNewsCategoryPath } from "@/components/utils/newsUrl";
 
 interface Props {
   articles: News[];
@@ -17,16 +18,6 @@ interface Props {
     lang: string;
   };
 }
-
-const getCategorySlug = (
-  item: {
-    categorySlug?: string;
-    category?: string;
-  }
-) =>
-  item.categorySlug ||
-  item.category?.toLowerCase().replace(/\s+/g, "-") ||
-  "general";
 
 const stripHtml = (html: string): string => {
   if (!html) return "";
@@ -44,8 +35,14 @@ export default function LatestNewsClient({
     string | number | null
   >(null);
 
-  const featured = articles[0];
-  const sideNews = articles.slice(1, 4);
+  const validArticles = articles.filter((item) =>
+    getNewsArticlePath(params.lang, item.categorySlug, item.slug),
+  );
+  const featured = validArticles[0];
+  const featuredHref = featured
+    ? getNewsArticlePath(params.lang, featured.categorySlug, featured.slug)
+    : null;
+  const sideNews = validArticles.slice(1, 4);
 
   return (
     <div className="flex flex-col lg:flex-row w-full items-center gap-10">
@@ -89,9 +86,7 @@ export default function LatestNewsClient({
                 {featured.category && (
                   <div className="border-2 border-solid border-dark-gray py-2 px-5 rounded-full w-max">
                     <Link
-                      href={`/${params.lang}/news/categories/${getCategorySlug(
-                        featured
-                      )}`}
+                      href={getNewsCategoryPath(params.lang, featured.categorySlug)!}
                       className="pointer-events-auto text-xs lg:text-base font-medium dark:text-[#F2F2F2]"
                     >
                       {featured.category}
@@ -145,9 +140,7 @@ export default function LatestNewsClient({
               </div>
 
               <Link
-                href={`/${params.lang}/news/categories/${getCategorySlug(
-                  featured
-                )}/${featured.slug}`}
+                href={featuredHref!}
                 aria-hidden="true"
                 tabIndex={-1}
                 className="absolute inset-0 z-1"
@@ -161,6 +154,9 @@ export default function LatestNewsClient({
       <div className="flex flex-col gap-[28px] w-full lg:w-1/2">
         {sideNews.map((item) => {
           const isLoading = activeLoadingId === item.id;
+          const itemHref = getNewsArticlePath(params.lang, item.categorySlug, item.slug);
+          const categoryHref = getNewsCategoryPath(params.lang, item.categorySlug);
+          if (!itemHref || !categoryHref) return null;
 
           return (
             <div
@@ -175,9 +171,7 @@ export default function LatestNewsClient({
               }`}
             >
               <Link
-                href={`/${params.lang}/news/categories/${getCategorySlug(
-                  item
-                )}/${item.slug}`}
+                href={itemHref}
                 aria-hidden="true"
                 tabIndex={-1}
                 className="absolute inset-0 z-0"
@@ -204,9 +198,7 @@ export default function LatestNewsClient({
                 <div className="flex flex-col items-center lg:items-start gap-4 w-full lg:w-[60%] p-3 lg:ps-5 h-full bg-white lg:bg-bg-primary! dark:bg-gray-1 lg:z-10">
                   {item.category && (
                     <Link
-                      href={`/${params.lang}/news/categories/${getCategorySlug(
-                        item
-                      )}`}
+                      href={categoryHref}
                       className="relative z-10 border-2 border-solid border-dark-gray py-2 px-5 rounded-full w-max"
                     >
                       <span className="text-xs lg:text-base font-medium dark:text-[#F2F2F2]">

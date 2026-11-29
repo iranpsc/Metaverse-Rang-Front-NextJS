@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
+import { getNewsCategoryPath } from "@/components/utils/newsUrl";
 
 interface CategoriesGridClientProps {
   categories: string[];
@@ -35,9 +36,10 @@ export default function CategoriesGridClient({
       <div className="w-full mt-[70px]">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 3xl:gap-10 mt-10">
           {visibleCategories.map((cat, index) => {
-            const slug = categorySlugs[cat] || cat;
-            const [imgSrc, setImgSrc] = useState(categoryImages[cat] || "/default.png"); // ✅ برگشت
+            const [imgSrc, setImgSrc] = useState(categoryImages[cat] || "/default.png");
             const isLoading = activeLoadingId === cat;
+            const categoryHref = getNewsCategoryPath(params.lang, categorySlugs[cat]);
+            if (!categoryHref) return null;
 
             return (
               <div
@@ -48,9 +50,7 @@ export default function CategoriesGridClient({
               >
                 <Link
                   onClickCapture={() => setActiveLoadingId(cat)}
-                  href={`/${params.lang}/news/categories/${encodeURIComponent(
-                    slug
-                  )}`}
+                  href={categoryHref}
                   className={`relative w-full h-[200px] rounded-xl overflow-hidden shadow-lg group`}
                 >
                   {/* 🔥 Loader Overlay */}

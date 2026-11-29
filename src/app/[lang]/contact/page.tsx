@@ -24,6 +24,7 @@ export async function generateMetadata({ params }: AboutPageProps) {
         lang.toLowerCase() == "fa"
          ? "برای توسعه متاورس رنگ، نظرات و پیشنهادهای خود را با انجمن و دانشگاه متاورس ایران در میان بگذارید."
     : "Contact Metaverse Rang to share your ideas and suggestions with the Iranian Metaverse Association and University.",
+      alternates: { canonical: `https://metarang.com/${lang}/contact` },
       openGraph: {
         type: "website",
         title: lang.toLowerCase() == "fa" ? "تماس با ما" : "Contact Us",

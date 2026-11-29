@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 // import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Like } from "../svgs/SvgEducation";
+import { getNewsArticlePath } from "@/components/utils/newsUrl";
 
 export const ItemsSearch = ({ searchLevel, searchData, params }: any) => {
   const [isDataReady, setIsDataReady] = useState(false);
@@ -216,11 +217,14 @@ const [linkLoading, setLinkLoading] = useState(false);
           );
         }
         else if (searchLevel === "news") {
+  const newsHref = getNewsArticlePath(params.lang, item.categorySlug, item.slug);
+  if (!newsHref) return null;
+
   return (
     <motion.div key={item.id} variants={items}>
       <Link
         onClickCapture={() => setLinkLoading(true)}
-        href={`/${params.lang}/news/categories/${item.categorySlug}/${item.slug}`}
+        href={newsHref}
         className="w-[99%] mt-2 transition-all duration-300 bg-white dark:bg-dark-background border-b border-solid border-x-0 border-t-0 border-mediumGray flex justify-between items-center py-2 gap-3"
       >
         {linkLoading && <LoadingOverlay />}

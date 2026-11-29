@@ -1,5 +1,6 @@
 "use client";
 import { usePathname } from "next/navigation";
+import { getNewsCategoryPath } from "@/components/utils/newsUrl";
 import { ArrowMenu } from "@/svgs/index";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -25,6 +26,8 @@ const stripHtml = (html: string, maxLength: number = 160): string => {
 export default function BreadCrumb({ params, eventTitle, title, articleCat }: { params: any; eventTitle?: string, title?: string; articleCat?: string; }) {
   const [userName, setUserName] = useState("");
   const pathname = usePathname();
+  const lang = params?.lang || pathname.split("/").filter(Boolean)[0];
+  const newsCategoryHref = getNewsCategoryPath(lang, params?.category);
   const [linkLoading, setLinkLoading] = useState(false);
   // دریافت نام کاربر برای مسیرهای citizens
   useEffect(() => {
@@ -43,9 +46,9 @@ export default function BreadCrumb({ params, eventTitle, title, articleCat }: { 
         let temp = response.data.data;
         let firstName = temp?.kyc?.fname ? temp?.kyc?.fname : "";
         let lastName = temp?.kyc?.lname ? temp?.kyc?.lname : "";
-        if (params.lang.toLowerCase() === "fa") {
+        if (lang?.toLowerCase() === "fa") {
           setUserName(`${firstName} ${lastName}`);
-        } else if (params.lang.toLowerCase() === "en") {
+        } else if (lang?.toLowerCase() === "en") {
           setUserName(temp.name ? temp.name : `${firstName} ${lastName}`);
         }
       } catch (error) {
@@ -53,7 +56,7 @@ export default function BreadCrumb({ params, eventTitle, title, articleCat }: { 
       }
     };
     fetchUserData();
-  }, [params.id, params.lang]);
+  }, [params.id, lang]);
 
   const staticData = [
     {
@@ -61,14 +64,14 @@ export default function BreadCrumb({ params, eventTitle, title, articleCat }: { 
       en: "Home",
       fa: "صفحه نخست",
       font: "font-normal",
-      link: `/${params.lang}`,
+      link: `/${lang}`,
     },
     {
       name: "calendar",
       en: "events calendar",
       fa: "تقویم رویدادها",
       font: "font-normal",
-      link: `/${params.lang}/calendar`,
+      link: `/${lang}/calendar`,
     },
     ...(eventTitle && pathname.includes(`/calendar/${params.id}`)
       ? [
@@ -77,7 +80,7 @@ export default function BreadCrumb({ params, eventTitle, title, articleCat }: { 
           en: stripHtml(eventTitle),
           fa: stripHtml(eventTitle),
           font: "font-normal",
-          link: `/${params.lang}/calendar/${params.id}`,
+          link: `/${lang}/calendar/${params.id}`,
         },
       ]
       : []),
@@ -86,7 +89,7 @@ export default function BreadCrumb({ params, eventTitle, title, articleCat }: { 
   en: "List of citizens",
   fa: "لیست شهروندان",
   font: "font-normal",
-  link: `/${params.lang}/citizens`,
+  link: `/${lang}/citizens`,
 },
 
 ...(pathname.includes("/citizens")
@@ -102,7 +105,7 @@ export default function BreadCrumb({ params, eventTitle, title, articleCat }: { 
                 en: `${userName}'s invites`,
                 fa: `دعوتی‌های ${userName}`,
                 font: "font-normal",
-                link: `/${params.lang}/citizens/${params.id}`,
+                link: `/${lang}/citizens/${params.id}`,
               },
             ]
           : []
@@ -116,7 +119,7 @@ export default function BreadCrumb({ params, eventTitle, title, articleCat }: { 
               en: `${userName}'s real estate`,
               fa: `املاک و مستغلات ${userName}`,
               font: "font-normal",
-              link: `/${params.lang}/citizens/${params.id}/summary`,
+              link: `/${lang}/citizens/${params.id}/summary`,
             },
           ]
         : []),
@@ -129,7 +132,7 @@ export default function BreadCrumb({ params, eventTitle, title, articleCat }: { 
               en: `${userName}'s wallet`,
               fa: ` دارایی های ${userName}`,
               font: "font-normal",
-              link: `/${params.lang}/citizens/${params.id}/wallet`,
+              link: `/${lang}/citizens/${params.id}/wallet`,
             },
           ]
         : []),
@@ -142,7 +145,7 @@ export default function BreadCrumb({ params, eventTitle, title, articleCat }: { 
               en: `${userName}'s buildings`,
               fa: `املاک دارای بنا ${userName}`,
               font: "font-normal",
-              link: `/${params.lang}/citizens/${params.id}/buildings`,
+              link: `/${lang}/citizens/${params.id}/buildings`,
             },
           ]
         : []),
@@ -153,301 +156,301 @@ export default function BreadCrumb({ params, eventTitle, title, articleCat }: { 
       en: "Random Metaverse IDs",
       fa: "شناسه های رند متاورس",
       font: "font-normal",
-      link: `/${params.lang}/rand-id/hm`,
+      link: `/${lang}/rand-id/hm`,
     },
     {
       name: "login",
       en: "login",
       fa: "ورود",
       font: "font-normal",
-      link: `/${params.lang}/education/category/login`,
+      link: `/${lang}/education/category/login`,
     },
     {
       name: "dynasty",
       en: "dynasty",
       fa: "سلسله",
       font: "font-normal",
-      link: `/${params.lang}/education/category/dynasty`,
+      link: `/${lang}/education/category/dynasty`,
     },
     {
       name: "setting",
       en: "setting",
       fa: "تنظیمات",
       font: "font-normal",
-      link: `/${params.lang}/education/category/setting`,
+      link: `/${lang}/education/category/setting`,
     },
     {
       name: "kyc",
       en: "kyc",
       fa: "احراز هویت",
       font: "font-normal",
-      link: `/${params.lang}/education/category/kyc`,
+      link: `/${lang}/education/category/kyc`,
     },
     {
       name: "notification",
       en: "notification",
       fa: "اعلان‌ها",
       font: "font-normal",
-      link: `/${params.lang}/education/category/notification`,
+      link: `/${lang}/education/category/notification`,
     },
     {
       name: "register",
       en: "register",
       fa: "ثبت‌نام",
       font: "font-normal",
-      link: `/${params.lang}/education/category/register`,
+      link: `/${lang}/education/category/register`,
     },
     {
       name: "sanad",
       en: "documents",
       fa: "اسناد",
       font: "font-normal",
-      link: `/${params.lang}/education/category/sanad`,
+      link: `/${lang}/education/category/sanad`,
     },
     {
       name: "a&q",
       en: "a&q",
       fa: "پاسخ به سوالات",
       font: "font-normal",
-      link: `/${params.lang}/education/category/a&q`,
+      link: `/${lang}/education/category/a&q`,
     },
     {
       name: "feature",
       en: "feature",
       fa: "املاک",
       font: "font-normal",
-      link: `/${params.lang}/education/category/feature`,
+      link: `/${lang}/education/category/feature`,
     },
     {
       name: "all",
       en: "all",
       fa: "همه",
       font: "font-normal",
-      link: `/${params.lang}/education/category`,
+      link: `/${lang}/education/category`,
     },
     {
       name: "category",
       en: "category",
       fa: "دسته‌بندی",
       font: "font-normal",
-      link: `/${params.lang}/education/category`,
+      link: `/${lang}/education/category`,
     },
     {
       name: "education",
       en: "education",
       fa: "آموزش‌ها",
       font: "font-normal",
-      link: `/${params.lang}/education`,
+      link: `/${lang}/education`,
     },
     {
       name: "version",
       en: "metaverse version",
       fa: "ورژن متاورس",
       font: "font-normal",
-      link: `/${params.lang}/versions`,
+      link: `/${lang}/versions`,
     },
     {
       name: "levels",
       en: "List Of Levels",
       fa: "لیست سطوح",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen`,
+      link: `/${lang}/levels/citizen`,
     },
     {
       name: "about",
       en: "about us",
       fa: "درباره ما",
       font: "font-normal",
-      link: `/${params.lang}/about`,
+      link: `/${lang}/about`,
     },
     {
       name: "contact",
       en: "contact us",
       fa: "تماس با ما",
       font: "font-normal",
-      link: `/${params.lang}/contact`,
+      link: `/${lang}/contact`,
     },
         {
       name: "whitepaper",
       en: "One Pager",
       fa: "وان پیجر",
       font: "font-normal",
-      link: `/${params.lang}/whitepaper`,
+      link: `/${lang}/whitepaper`,
     },
     {
       name: "citizen-baguette",
       en: "citizen rank-1",
       fa: "شهروند رتبه یک",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen/${params.levelName}/${params.tabs}`,
+      link: `/${lang}/levels/citizen/citizen-baguette/general-info`,
     },
     {
       name: "reporter-baguette",
       en: "reporter rank-1",
       fa: "خبرنگار رتبه یک",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen/${params.levelName}/${params.tabs}`,
+      link: `/${lang}/levels/citizen/reporter-baguette/general-info`,
     },
     {
       name: "participation-baguette",
       en: "participation rank-1",
       fa: "مشارکت‌کننده رتبه یک",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen/${params.levelName}/${params.tabs}`,
+      link: `/${lang}/levels/citizen/participation-baguette/general-info`,
     },
     {
       name: "developer-baguette",
       en: "developer rank-1",
       fa: "توسعه‌دهنده رتبه یک",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen/${params.levelName}/${params.tabs}`,
+      link: `/${lang}/levels/citizen/developer-baguette/general-info`,
     },
     {
       name: "inspector-baguette",
       en: "inspector rank-1",
       fa: "بازرس رتبه یک",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen/${params.levelName}/${params.tabs}`,
+      link: `/${lang}/levels/citizen/inspector-baguette/general-info`,
     },
     {
       name: "businessman-baguette",
       en: "businessman rank-1",
       fa: "بازرگان رتبه یک",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen/${params.levelName}/${params.tabs}`,
+      link: `/${lang}/levels/citizen/businessman-baguette/general-info`,
     },
     {
       name: "lawyer-baguette",
       en: "lawyer rank-1",
       fa: "وکیل رتبه یک",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen/${params.levelName}/${params.tabs}`,
+      link: `/${lang}/levels/citizen/lawyer-baguette/general-info`,
     },
     {
       name: "city-council-baguette",
       en: "city council rank-1",
       fa: "شورای شهر رتبه یک",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen/${params.levelName}/${params.tabs}`,
+      link: `/${lang}/levels/citizen/city-council-baguette/general-info`,
     },
     {
       name: "the-mayor-baguette",
       en: "the mayor rank-1",
       fa: "شهردار رتبه یک",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen/${params.levelName}/${params.tabs}`,
+      link: `/${lang}/levels/citizen/the-mayor-baguette/general-info`,
     },
     {
       name: "governor-baguette",
       en: "governor rank-1",
       fa: "استاندار رتبه یک",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen/${params.levelName}/${params.tabs}`,
+      link: `/${lang}/levels/citizen/governor-baguette/general-info`,
     },
     {
       name: "minister-baguette",
       en: "minister rank-1",
       fa: "وزیر رتبه یک",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen/${params.levelName}/${params.tabs}`,
+      link: `/${lang}/levels/citizen/minister-baguette/general-info`,
     },
     {
       name: "judge-baguette",
       en: "judge rank-1",
       fa: "قاضی رتبه یک",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen/${params.levelName}/${params.tabs}`,
+      link: `/${lang}/levels/citizen/judge-baguette/general-info`,
     },
     {
       name: "legislator-baguette",
       en: "legislator rank-1",
       fa: "قانون‌گذار رتبه یک",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen/${params.levelName}/${params.tabs}`,
+      link: `/${lang}/levels/citizen/legislator-baguette/general-info`,
     },
     {
       name: "general-info",
       en: "general info",
       fa: "اطلاعات اولیه سطح",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen/${params.levelName}/${params.tabs}`,
+      link: `/${lang}/levels/citizen/${params.levelName || "citizen-baguette"}/general-info`,
     },
     {
       name: "licenses",
       en: "licenses",
       fa: "مجوزها و دسترسی‌ها",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen/${params.levelName}/${params.tabs}`,
+      link: `/${lang}/levels/citizen/${params.levelName || "citizen-baguette"}/licenses`,
     },
     {
       name: "gem",
       en: "gem",
       fa: "نگین سطح",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen/${params.levelName}/${params.tabs}`,
+      link: `/${lang}/levels/citizen/${params.levelName || "citizen-baguette"}/gem`,
     },
     {
       name: "gift",
       en: "gift",
       fa: "هدیه همراه",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen/${params.levelName}/${params.tabs}`,
+      link: `/${lang}/levels/citizen/${params.levelName || "citizen-baguette"}/gift`,
     },
     {
       name: "prize",
       en: "prize",
       fa: "پاداش رسیدن به سطح",
       font: "font-normal",
-      link: `/${params.lang}/levels/citizen/${params.levelName}/${params.tabs}`,
+      link: `/${lang}/levels/citizen/${params.levelName || "citizen-baguette"}/prize`,
     },
      {
       name: "news",
       en: "news",
       fa: "اخبار",
       font: "font-normal",
-      link: `/${params.lang}/news`,
+      link: `/${lang}/news`,
     },
      {
       name: "categories",
       en: "news categories",
       fa: "دسته بندی اخبار",
       font: "font-normal",
-      link: `/${params.lang}/news/categories`,
+      link: `/${lang}/news/categories`,
     },
          {
       name: `${params.category}`,
       en: `${params.category}`,
       fa: decodeURIComponent(articleCat || ""),
       font: "font-normal",
-      link: `/${params.lang}/news/categories/${params.category}`,
+      link: newsCategoryHref || `/${lang}/news/categories`,
     },
     {
       name: "articles",
       en: "articles",
       fa: "مقالات",
       font: "font-normal",
-      link: `/${params.lang}/articles`,
+      link: `/${lang}/articles`,
     },
     {
       name: "categories",
       en: "articles categories",
       fa: "دسته بندی مقالات",
       font: "font-normal",
-      link: `/${params.lang}/articles/categories`,
+      link: `/${lang}/articles/categories`,
     },
     {
       name: `${params.category}`,
       en: decodeURIComponent(articleCat || ""),
       fa: decodeURIComponent(articleCat || ""),
       font: "font-normal",
-      link: `/${params.lang}/articles/categories/${params.category}`,
+      link: `/${lang}/articles/categories/${params.category}`,
     },
     {
       name: `${params.slug}`,
       en: `${title}`,
       fa: `${title}`,
       font: "font-normal",
-      link: `/${params.lang}/articles/categories/${params.category}/${params.slug}`,
+      link: `/${lang}/articles/categories/${params.category}/${params.slug}`,
     },
        
   ];
@@ -461,7 +464,7 @@ export default function BreadCrumb({ params, eventTitle, title, articleCat }: { 
       en: "Home",
       fa: "صفحه نخست",
       font: "font-normal",
-      link: `/${params.lang}`,
+      link: `/${lang}`,
     },
   ];
 

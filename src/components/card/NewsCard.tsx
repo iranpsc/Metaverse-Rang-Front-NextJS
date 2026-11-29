@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Calender, Timer } from "@/components/svgs/SvgEducation";
+import { getNewsArticlePath } from "@/components/utils/newsUrl";
 
 type News = {
   id: number;
@@ -26,7 +27,8 @@ const NewsCard: React.FC<NewsCardProps> = ({
     lang,
     variant = "list",
 }) => {
-    const href = `/${lang}/news/categories/${item.categorySlug}/${item.slug}`;
+    const href = getNewsArticlePath(lang, item.categorySlug, item.slug);
+    if (!href) return null;
     const [linkLoading, setLinkLoading] = useState(false);
     return (
         <div>

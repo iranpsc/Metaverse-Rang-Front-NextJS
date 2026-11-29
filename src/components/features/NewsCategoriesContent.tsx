@@ -2,6 +2,7 @@ import SearchComponent from "@/components/Search/SearchComponent";
 import CategoriesList from "@/components/features/CategoriesList";
 import { supabase } from "@/utils/lib/supabaseClient";
 import fallbackNewsData from "@/components/utils/news.json";
+import { getNewsCategoryPath } from "@/components/utils/newsUrl";
 
 type NormalizedNews = {
   id: number;
@@ -106,6 +107,7 @@ export default async function NewsCategoriesContent({
 
   const categoryImages: Record<string, string> = {};
   const categorySlugs: Record<string, string> = {};
+  const ambiguousCategorySlugs = new Set<string>();
   const subcategoryCounts: Record<string, number> = {};
 
   news.forEach((n: NormalizedNews) => {
@@ -113,7 +115,16 @@ export default async function NewsCategoriesContent({
       if (n.categoryImage && !categoryImages[n.category]) {
         categoryImages[n.category] = n.categoryImage;
       }
-      categorySlugs[n.category] = n.categorySlug ? n.categorySlug : encodeURIComponent(n.category);
+
+      if (n.categorySlug && !ambiguousCategorySlugs.has(n.category)) {
+        const knownSlug = categorySlugs[n.category];
+        if (knownSlug && knownSlug !== n.categorySlug) {
+          delete categorySlugs[n.category];
+          ambiguousCategorySlugs.add(n.category);
+        } else {
+          categorySlugs[n.category] = n.categorySlug;
+        }
+      }
     }
   });
 
@@ -126,6 +137,18 @@ export default async function NewsCategoriesContent({
   const baseUrl = "https://metarang.com";
   const langPrefix = lang ? `/${lang}` : "";
   const fullPageUrl = `${baseUrl}${langPrefix}/news/categories`;
+
+  const categoryItems = categories.flatMap((cat, index) => {
+    const categoryPath = getNewsCategoryPath(lang, categorySlugs[cat as string]);
+    if (!categoryPath) return [];
+    return [{
+      "@type": "ListItem",
+      position: index + 1,
+      url: `${baseUrl}${categoryPath}`,
+      name: cat,
+      image: categoryImages[cat as string] || undefined,
+    }];
+  });
 
   const schemaData = {
     "@context": "https://schema.org",
@@ -148,14 +171,8 @@ export default async function NewsCategoriesContent({
       {
         "@type": "ItemList",
         name: "دسته‌بندی‌های اخبار",
-        numberOfItems: categories.length,
-        itemListElement: categories.map((cat, index) => ({
-          "@type": "ListItem",
-          position: index + 1,
-          url: `${baseUrl}${langPrefix}/news/categories/${categorySlugs[cat as string]}`,
-          name: cat,
-          image: categoryImages[cat as string] || undefined,
-        })),
+        numberOfItems: categoryItems.length,
+        itemListElement: categoryItems,
       },
     ],
   };

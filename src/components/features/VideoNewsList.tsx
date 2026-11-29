@@ -7,6 +7,7 @@ import { supabase } from "@/utils/lib/supabaseClient";
 import { Calender, Timer } from "@/components/svgs/SvgEducation";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import { loadNewsFallback } from "@/components/utils/loadNewsFallback";
+import { getNewsArticlePath } from "@/components/utils/newsUrl";
 
 
 interface VideoItem {
@@ -62,6 +63,7 @@ export default function VideoNewsInlinePlayer({
         // استفاده از دیتای fallback و فیلتر کردن خبرهایی که ویدئو دارند
         const fallbackData = (await loadNewsFallback())
           .filter((item: any) => item.video && item.video !== "" && item.video !== null)
+          .filter((item: any) => getNewsArticlePath(params.lang, item.categorySlug, item.slug))
           .map((item: any) => ({
             id: item.id,
             title: item.title,
@@ -88,15 +90,18 @@ export default function VideoNewsInlinePlayer({
         return;
       }
 
-      if (data?.length) {
-        setVideos(data);
-        setActive(data[0]);
+      const validVideos = data.filter((item) =>
+        getNewsArticlePath(params.lang, item.categorySlug, item.slug),
+      );
+      if (validVideos.length) {
+        setVideos(validVideos);
+        setActive(validVideos[0]);
         setHasPlayed(false);
       }
     };
 
     fetchVideos();
-  }, [limit]);
+  }, [limit, params.lang]);
 
   // autoplay فقط بعد از play
   useEffect(() => {
@@ -108,6 +113,8 @@ export default function VideoNewsInlinePlayer({
   }, [hasPlayed, active]);
 
   if (!active) return null;
+  const activeHref = getNewsArticlePath(params.lang, active.categorySlug, active.slug);
+  if (!activeHref) return null;
 
   return (
     <section className="w-full bg-white dark:bg-[#0b0b0b] py-10 lg:py-20">
@@ -120,7 +127,7 @@ export default function VideoNewsInlinePlayer({
           <div>
            
               <div className="bg-primary/60 /70 flex">
-                <Link href={`/${params.lang}/news/categories/${active.categorySlug}/${active.slug}`}>
+                <Link href={activeHref}>
                   <h2 className="text-white text-lg font-bold dark:text-gray-1  p-4">
                     {active.title}
                   </h2>
@@ -139,6 +146,8 @@ export default function VideoNewsInlinePlayer({
             <div className="space-y-3 max-h-[385px] light-scrollbar dark:dark-scrollbar overflow-y-auto pe-1">
               {videos.map((item) => {
                 const isActive = item.id === active?.id;
+                const itemHref = getNewsArticlePath(params.lang, item.categorySlug, item.slug);
+                if (!itemHref) return null;
 
                 return (
                   <div 
@@ -167,7 +176,7 @@ export default function VideoNewsInlinePlayer({
                     {/* TITLE */}
                     <div className="flex flex-col justify-between w-2/3 text-right py-1 ps-1">
                       {isActive && hasPlayed ? (
-                        <Link href={`/${params.lang}/news/categories/${item.categorySlug}/${item.slug}`}>
+                        <Link href={itemHref}>
                           <p className="text-sm line-clamp-2 text-primary  hover:underline">
                             {item.title}
                           </p>

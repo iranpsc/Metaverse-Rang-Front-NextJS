@@ -44,6 +44,7 @@ export async function generateMetadata({
     return {
       title: `${findByUniqueId(mainData, 587)} | ${findByUniqueId(mainData, 148)}`,
       description,
+      alternates: { canonical: `https://metarang.com/${lang}/levels/citizen` },
       openGraph: {
         type: "website",
         title: findByUniqueId(mainData, 587),

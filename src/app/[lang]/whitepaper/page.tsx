@@ -51,15 +51,23 @@ export async function generateMetadata({
     const url = `${baseUrl}/${lang}/whitepaper`;
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
+    const pageTitle = `${findByUniqueId(mainData, 1756).trim()} | ${findByUniqueId(mainData, 148).trim()}`;
+    const title = pageTitle.length > 70
+      ? `${pageTitle.slice(0, 67).trimEnd()}...`
+      : pageTitle;
+    const description = findByUniqueId(mainData, 1757).trim().slice(0, 155);
+
     return {
-      title: `${findByUniqueId(mainData, 1756).slice(0, 145)} | ${findByUniqueId(mainData, 148)}`,
-      description: findByUniqueId(mainData, 1757).slice(0,155),
+      // Use an absolute title so the parent metadata template cannot push the
+      // final document title beyond the SEO crawl limit.
+      title: { absolute: title },
+      description,
         alternates: {
     canonical: url,
   },
       openGraph: {
-        title: findByUniqueId(mainData, 1756).slice(0, 69),
-        description: findByUniqueId(mainData, 1757),
+        title,
+        description,
         url,
         siteName: "Metaverse Rang",
         locale: lang === "fa" ? "fa_IR" : "en_US",
@@ -76,7 +84,7 @@ export async function generateMetadata({
       twitter: {
         card: "summary_large_image",
         title: "PSC token",
-        description: findByUniqueId(mainData, 1757),
+        description,
         images: [imageUrl],
       },
     };
@@ -104,6 +112,9 @@ export default async function ArticlesPage({
     ]);
 
     const mainData = await getMainFile(langData);
+    // Keep the JSON-LD description in the page scope; generateMetadata has
+    // its own independently resolved description above.
+    const description = findByUniqueId(mainData, 1757).trim().slice(0, 155);
 
     const langPrefix = lang ? `/${lang}` : "";
     const fullPageUrl = `${baseUrl}${langPrefix}/whitepaper`;
@@ -135,7 +146,7 @@ export default async function ArticlesPage({
           "@id": `${fullPageUrl}#webpage`,
           url: fullPageUrl,
           name: "PSC Token by MetaRang",
-          description: findByUniqueId(mainData, 1757),
+          description,
           isPartOf: {
             "@id": `${baseUrl}#website`
           },
@@ -149,7 +160,7 @@ export default async function ArticlesPage({
           "@id": `${fullPageUrl}#psc-token`,
           name: "PSC Token | Metarang",
           alternateName: "PSC",
-          description: findByUniqueId(mainData, 1757).slice(0.155),
+          description,
           issuer: {
             "@id": `${baseUrl}#organization`
           }

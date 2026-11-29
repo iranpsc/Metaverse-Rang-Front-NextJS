@@ -180,7 +180,7 @@ export default function VideoCard({
       <div className="relative w-[95%] z-1 pb-2 flex flex-row justify-between items-center pointer-events-none">
         <Link
           aria-label="citizen"
-          href={`/${params.lang}/citizen/${item.creator.code}`}
+          href={`/${params.lang}/citizens/${item.creator.code}`}
           className="pointer-events-auto"
         >
           <div className="flex flex-row justify-start items-center gap-2">
