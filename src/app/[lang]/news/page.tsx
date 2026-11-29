@@ -237,7 +237,7 @@ export default async function NewsPage({ params }: NewsPageProps) {
 
       return (
         <section className="w-full relative lg:pt-0 bg-bg-primary " dir={langData.direction}>
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />zz
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
           <div className="px-5 2xl:px-10 mt-[60px] lg:mt-0">
             <BreadCrumb params={params} />
           </div>
