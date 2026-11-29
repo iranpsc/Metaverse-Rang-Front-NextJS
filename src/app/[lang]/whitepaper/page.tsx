@@ -58,7 +58,9 @@ export async function generateMetadata({
     const description = findByUniqueId(mainData, 1757).trim().slice(0, 155);
 
     return {
-      title,
+      // Use an absolute title so the parent metadata template cannot push the
+      // final document title beyond the SEO crawl limit.
+      title: { absolute: title },
       description,
         alternates: {
     canonical: url,
