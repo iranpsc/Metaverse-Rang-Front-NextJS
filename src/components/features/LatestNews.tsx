@@ -261,6 +261,7 @@ const LatestNews: React.FC<LatestNewsProps> = ({
                       <span className="border-2 border-solid border-dark-gray py-2 px-5 rounded-full w-max">
                         <span className="text-xs lg:text-base font-medium dark:text-[#F2F2F2]">
                           {item.category}
+                        </span>
                       </span>
                     )}
 
