@@ -40,6 +40,7 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
 
     // استفاده از cached function برای DataVideo
     const DataVideo = await getCachedSingleVideoData(resolvedParams.videoId);
+    const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(resolvedParams.videoId)}`;
 
     // اگر ویدئو پیدا نشد، 404 نمایش بده
     if (!DataVideo) {
