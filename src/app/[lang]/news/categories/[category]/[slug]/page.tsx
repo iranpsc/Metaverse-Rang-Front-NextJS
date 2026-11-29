@@ -26,6 +26,7 @@ import NewsTags from "../../../../../../components/features/NewsTags";
 import fallbackNewsData from "@/components/utils/news.json";
 import WindowsNews from "../../../../../../components/features/PromoNewsSection"
 import Link from "next/link";
+import { getNewsArticlePath } from "@/components/utils/newsUrl";
 
 interface NewsPageProps {
   params: Promise<{
@@ -225,7 +226,8 @@ export async function generateMetadata({ params }: NewsPageProps) {
       };
     }
 
-    if (category !== news.categorySlug) {
+    const articlePath = getNewsArticlePath(lang, news.categorySlug, news.slug);
+    if (!articlePath || category !== news.categorySlug || slug !== news.slug) {
       return {
         title: "خبر یافت نشد",
         description: "آدرس خبر معتبر نیست",
@@ -233,7 +235,7 @@ export async function generateMetadata({ params }: NewsPageProps) {
       };
     }
 
-    const canonicalUrl = `https://metarang.com/${lang}/news/categories/${news.categorySlug}/${news.slug}`;
+    const canonicalUrl = `https://metarang.com${articlePath}`;
 
     return {
       title: `${news.title} | ${findByUniqueId(mainData, 148)}`,
@@ -322,7 +324,7 @@ export default async function NewsPage({ params }: NewsPageProps) {
     }
 
     // چک کردن category
-    if (category !== news.categorySlug) {
+    if (category !== news.categorySlug || slug !== news.slug || !getNewsArticlePath(lang, news.categorySlug, news.slug)) {
       const [langData, langArray, mainData] = await Promise.all([
         getTranslation(lang),
         getLangArray(),
@@ -361,6 +363,17 @@ export default async function NewsPage({ params }: NewsPageProps) {
     ]);
 
     // JSON-LD Schema
+    const articlePath = getNewsArticlePath(lang, news.categorySlug, news.slug);
+    if (!articlePath) {
+      const [langData, langArray, mainData] = await Promise.all([
+        getTranslation(lang),
+        getLangArray(),
+        getMainFile(await getTranslation(lang)),
+      ]);
+      return <NotFoundPage lang={lang} params={resolvedParams} langData={langData} langArray={langArray} mainData={mainData} />;
+    }
+    const canonicalUrl = `https://metarang.com${articlePath}`;
+
     const schema = {
       "@context": "https://schema.org",
       "@type": "NewsArticle",
@@ -372,9 +385,10 @@ export default async function NewsPage({ params }: NewsPageProps) {
         name: news.author?.name ?? "نویسنده",
       },
       datePublished: news.date,
+      url: canonicalUrl,
       mainEntityOfPage: {
         "@type": "WebPage",
-        "@id": `https://metarang.com/${lang}/news/categories/${category}/${slug}`,
+        "@id": canonicalUrl,
       },
       publisher: {
         "@type": "Organization",
