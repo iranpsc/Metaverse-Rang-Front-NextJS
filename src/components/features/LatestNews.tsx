@@ -8,6 +8,7 @@ import { ArrowRight } from "@/components/svgs"; // اگر داری نگه دار
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import { Calender, Timer, View } from "@/components/svgs/SvgEducation";
 import { formatNumber } from "@/components/utils/formatNumber";
+import { getNewsArticlePath } from "@/components/utils/newsUrl";
 type Tag = { label: string; slug: string };
 
 type Author = {
@@ -113,12 +114,15 @@ const LatestNews: React.FC<LatestNewsProps> = ({
     return <div className="py-10 text-center dark:text-white">خبری برای نمایش وجود ندارد.</div>;
   }
 
-  const featured = sortedArticles[0];
-  const sideNews = sortedArticles.slice(1, 4);
-  const getCategorySlug = (item: { categorySlug?: string; category?: string }) =>
-    item.categorySlug ||
-    item.category?.toLowerCase().replace(/\s+/g, "-") ||
-    "general";
+  const validArticles = sortedArticles.filter((item) =>
+    getNewsArticlePath(params.lang, item.categorySlug, item.slug),
+  );
+  if (validArticles.length === 0) {
+    return <div className="py-10 text-center dark:text-white">خبری با مسیر معتبر برای نمایش وجود ندارد.</div>;
+  }
+  const featured = validArticles[0];
+  const featuredHref = getNewsArticlePath(params.lang, featured.categorySlug, featured.slug)!;
+  const sideNews = validArticles.slice(1, 4);
 
   return (
     <section className="w-full max-w-7xl mx-auto">
@@ -149,7 +153,7 @@ const LatestNews: React.FC<LatestNewsProps> = ({
         {/* خبر ویژه (بزرگ) */}
         {featured && (
           <div className={activeLoadingId === featured.id ? "rotating-border-card cursor-not-allowed p-1 w-full  lg:w-1/2  dark:bg-matn-2-800 rounded-md overflow-hidden   duration-300" : " p-1 w-full  lg:w-1/2  dark:bg-matn-2-800 rounded-md overflow-hidden  duration-300"}>
-            <Link onClickCapture={() => setActiveLoadingId(featured.id)} href={`/${params.lang}/news/categories/${getCategorySlug(featured)}/${featured.slug}`}   >
+            <Link onClickCapture={() => setActiveLoadingId(featured.id)} href={featuredHref}   >
 
               <div className="relative aspect-square overflow-hidden rounded-md">
                 {featured.image ? (
@@ -175,9 +179,9 @@ const LatestNews: React.FC<LatestNewsProps> = ({
                 <div className="absolute bottom-0 left-0 right-0 p-5 xl:p-[32px] text-white w-full flex flex-col gap-4 items-center">
                   {featured.category && (
                     <div className="border-2 border-solid border-dark-gray py-2 px-5 rounded-full w-max ">
-                      <Link href={`/${params.lang}/news/categories/${getCategorySlug(featured)}`} className="text-xs lg:text-base font-medium dark:text-[#F2F2F2]">
+                      <span className="text-xs lg:text-base font-medium dark:text-[#F2F2F2]">
                         {featured.category}
-                      </Link>
+                      </span>
                     </div>
                   )}
                   <p className="text-xl md:text-2xl font-rokh text-center font-bold line-clamp-2 leading-9">
@@ -220,11 +224,13 @@ const LatestNews: React.FC<LatestNewsProps> = ({
         <div className=" flex flex-col gap-[28px] w-full lg:w-1/2">
           {sideNews.map((item) => {
             const isLoading = activeLoadingId === item.id;
+            const itemHref = getNewsArticlePath(params.lang, item.categorySlug, item.slug);
+            if (!itemHref) return null;
 
             return (
               <Link
                 key={String(item.id)}
-                href={`/${params.lang}/news/categories/${getCategorySlug(item)}/${item.slug}`}
+                href={itemHref}
                 onClickCapture={() => setActiveLoadingId(item.id)}
                 className={`relative bg-white dark:bg-gray-1  lg:bg-bg-primary!  rounded-lg h-auto p-4 lg:p-1  ${isLoading ? "rotating-border-card cursor-not-allowed" : ""
                   }`}
@@ -252,14 +258,10 @@ const LatestNews: React.FC<LatestNewsProps> = ({
 
                   <div className="flex flex-col items-center lg:items-start gap-4 w-full lg:w-[60%] p-3 lg:ps-5 h-full bg-white lg:bg-bg-primary! dark:bg-gray-1  lg: z-10 ">
                     {item.category && (
-                      <Link
-                        href={`/${params.lang}/news/categories/${getCategorySlug(item)}`}
-                        className="border-2 border-solid border-dark-gray py-2 px-5 rounded-full w-max"
-                      >
+                      <span className="border-2 border-solid border-dark-gray py-2 px-5 rounded-full w-max">
                         <span className="text-xs lg:text-base font-medium dark:text-[#F2F2F2]">
                           {item.category}
-                        </span>
-                      </Link>
+                      </span>
                     )}
 
                     <p className="font-bold text-sm text-center lg:text-start lg:text-lg line-clamp-2 dark:text-white">
