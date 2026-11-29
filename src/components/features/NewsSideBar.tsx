@@ -7,6 +7,7 @@ import { ArrowRight } from "@/components/svgs";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import NewsSideCard from "../card/NewsSideCard";
 import { loadNewsFallback } from "@/components/utils/loadNewsFallback";
+import { getNewsArticlePath } from "@/components/utils/newsUrl";
 
 
 interface SideCardProps {
@@ -51,6 +52,7 @@ const SideCard: React.FC<SideCardProps> = ({ params, mainData }) => {
           const dateB = b.date ? parseInt(b.date.replace(/\//g, "")) : 0;
           return dateB - dateA;
         })
+        .filter((item) => getNewsArticlePath(params.lang, item.categorySlug, item.slug))
         .slice(0, 5);
       
       setLatestNews(fallbackData);
@@ -58,7 +60,7 @@ const SideCard: React.FC<SideCardProps> = ({ params, mainData }) => {
       return;
     }
 
-    setLatestNews(data);
+    setLatestNews(data.filter((item) => getNewsArticlePath(params.lang, item.categorySlug, item.slug)));
     setLoading(false);
   };
 
@@ -97,16 +99,21 @@ const SideCard: React.FC<SideCardProps> = ({ params, mainData }) => {
         </Link>
       </div>
 
-      {latestNews.map((item) => (
-        <NewsSideCard
-          key={item.slug}
-          news={item}
-          mainData={findByUniqueId(mainData, 191)}
-          href={`/${params.lang}/news/categories/${item.categorySlug}/${item.slug}`}
-          activeLoadingId={activeLoadingId}
-          setActiveLoadingId={setActiveLoadingId}
-        />
-      ))}
+      {latestNews.map((item) => {
+        const href = getNewsArticlePath(params.lang, item.categorySlug, item.slug);
+        if (!href) return null;
+
+        return (
+          <NewsSideCard
+            key={item.slug}
+            news={item}
+            mainData={findByUniqueId(mainData, 191)}
+            href={href}
+            activeLoadingId={activeLoadingId}
+            setActiveLoadingId={setActiveLoadingId}
+          />
+        );
+      })}
     </section>
   );
 };
