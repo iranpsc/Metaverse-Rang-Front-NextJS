@@ -51,15 +51,21 @@ export async function generateMetadata({
     const url = `${baseUrl}/${lang}/whitepaper`;
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
+    const pageTitle = `${findByUniqueId(mainData, 1756).trim()} | ${findByUniqueId(mainData, 148).trim()}`;
+    const title = pageTitle.length > 70
+      ? `${pageTitle.slice(0, 67).trimEnd()}...`
+      : pageTitle;
+    const description = findByUniqueId(mainData, 1757).trim().slice(0, 155);
+
     return {
-      title: `${findByUniqueId(mainData, 1756).slice(0, 145)} | ${findByUniqueId(mainData, 148)}`,
-      description: findByUniqueId(mainData, 1757).slice(0,155),
+      title,
+      description,
         alternates: {
     canonical: url,
   },
       openGraph: {
-        title: findByUniqueId(mainData, 1756).slice(0, 69),
-        description: findByUniqueId(mainData, 1757),
+        title,
+        description,
         url,
         siteName: "Metaverse Rang",
         locale: lang === "fa" ? "fa_IR" : "en_US",
@@ -149,7 +155,7 @@ export default async function ArticlesPage({
           "@id": `${fullPageUrl}#psc-token`,
           name: "PSC Token | Metarang",
           alternateName: "PSC",
-          description: findByUniqueId(mainData, 1757).slice(0.155),
+          description,
           issuer: {
             "@id": `${baseUrl}#organization`
           }
