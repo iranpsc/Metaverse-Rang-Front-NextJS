@@ -6,6 +6,7 @@ import { supabase } from "@/utils/lib/supabaseClient";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import NewsNavCard from "../card/NewsNavCard";
 import { loadNewsFallback } from "@/components/utils/loadNewsFallback";
+import { getNewsArticlePath } from "@/components/utils/newsUrl";
 
 
 interface PrevNextNewsProps {
@@ -76,12 +77,17 @@ const PrevNextNews = ({ params, news: propNews, mainData }: PrevNextNewsProps) =
 
   if (loading) return null;
 
+  // Previous/next links must use the same validated canonical route builder.
+  const navigableNews = news.filter((item) =>
+    getNewsArticlePath(params.lang, item.categorySlug, item.slug),
+  );
+
   // مقاله فعلی
-  const currentIndex = news.findIndex((a) => a.slug === params.slug);
+  const currentIndex = navigableNews.findIndex((a) => a.slug === params.slug);
   if (currentIndex === -1) return null;
 
-  const prevNews = currentIndex > 0 ? news[currentIndex - 1] : null;
-  const nextNews = currentIndex < news.length - 1 ? news[currentIndex + 1] : null;
+  const prevNews = currentIndex > 0 ? navigableNews[currentIndex - 1] : null;
+  const nextNews = currentIndex < navigableNews.length - 1 ? navigableNews[currentIndex + 1] : null;
 
   // اگر هیچ مقاله قبلی و بعدی نبود
   if (!prevNews && !nextNews) return null;
@@ -101,7 +107,7 @@ const PrevNextNews = ({ params, news: propNews, mainData }: PrevNextNewsProps) =
           <div className="w-full">
             {prevNews ? (
               <NewsNavCard
-                href={`/${params.lang}/news/categories/${prevNews.categorySlug}/${prevNews.slug}`}
+                href={getNewsArticlePath(params.lang, prevNews.categorySlug, prevNews.slug)!}
                 news={prevNews}
                 activeLoadingId={activeLoadingId}
                 setActiveLoadingId={setActiveLoadingId}
@@ -126,7 +132,7 @@ const PrevNextNews = ({ params, news: propNews, mainData }: PrevNextNewsProps) =
           <div className="w-full">
             {nextNews ? (
               <NewsNavCard
-                href={`/${params.lang}/news/categories/${nextNews.categorySlug}/${nextNews.slug}`}
+                href={getNewsArticlePath(params.lang, nextNews.categorySlug, nextNews.slug)!}
                 news={nextNews}
                 activeLoadingId={activeLoadingId}
                 setActiveLoadingId={setActiveLoadingId}
