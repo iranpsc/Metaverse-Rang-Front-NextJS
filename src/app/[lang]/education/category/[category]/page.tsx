@@ -76,10 +76,10 @@ export default async function EducationCategory({ params }: EducationCategoryPro
     const educationSingleCategorySchema = {
       "@context": "https://schema.org",
       "@type": "ItemList",
-      url: `https://metarang.com/${lang}/education/category/${CategoryData.slug}`,
+      url: canonicalUrl,
       name: findByUniqueId(mainData, 455) + " " + CategoryData.name,
       description: CategoryData.shortDescription,
-      mainEntityOfPage: `https://metarang.com/${lang}/education/category/${CategoryData.slug}`,
+      mainEntityOfPage: `https://metarang.com/${lang}/education/category/${resolvedParams.category}`,
       itemListElement: CategoryData.subcategories.map((item: any, index: number) => ({
         "@type": "ListItem",
         position: index + 1,
@@ -132,9 +132,12 @@ export async function generateMetadata({ params }: EducationCategoryProps) {
     const mainData = await getMainFile(langData);
     const CategoryData = await getEducationSingleCategory(resolvedParams.category);
 
+    const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}`;
+
     return {
       title: findByUniqueId(mainData, 455) + " " + CategoryData.name + " | " + findByUniqueId(mainData, 148) ,
       description: await makeLessCharacter(CategoryData.description),
+      alternates: { canonical: canonicalUrl },
       openGraph: {
         type: "website",
         title: findByUniqueId(mainData, 455) + " " + CategoryData.name,
