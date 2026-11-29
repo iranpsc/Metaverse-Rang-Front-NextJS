@@ -20,11 +20,25 @@ export default function SideBarContent({ tabsMenu, isClosed, params }) {
     setLoading(false);
   }, [pathname]);
 
+  const getValidLevelHref = (item) => {
+    const routeName =
+      typeof item?.route_name === "string" ? item.route_name.trim() : "";
+    if (
+      !routeName ||
+      routeName === "home" ||
+      routeName === "." ||
+      routeName === ".." ||
+      /[\\/\\\\?#]/u.test(routeName)
+    ) {
+      return null;
+    }
+
+    return `/${params.lang}/levels/citizen/${encodeURIComponent(routeName)}/general-info`;
+  };
+
   const handleItemMouseDown = (e, item) => {
     e.stopPropagation();
-    const href = item.route_name && item.route_name !== "home"
-      ? `/${params.lang}/levels/citizen/${item.route_name}/general-info`
-      : `/${params.lang}`;
+    const href = getValidLevelHref(item) || `/${params.lang}`;
 
     if (e.button === 1) {
       window.open(href, "_blank");
@@ -62,7 +76,7 @@ export default function SideBarContent({ tabsMenu, isClosed, params }) {
           const isHome = item.route_name === "home";
           const isActive = isHome
             ? pathname === `/${params.lang}` || pathname === `/${params.lang}/`
-            : pathname.startsWith(`/${params.lang}/levels/citizen/${item.route_name}/`);
+            : Boolean(getValidLevelHref(item)) && pathname.startsWith(getValidLevelHref(item).replace(/\/general-info$/, "/"));
           const activeGemColor = isActive && !isHome ? getGemPrimaryColor(item) : undefined;
 
           return (
@@ -90,7 +104,7 @@ export default function SideBarContent({ tabsMenu, isClosed, params }) {
                             item={item}
                             params={params}
                             picSize={28}
-                            href={`/${params.lang}/levels/citizen/${item.route_name}/general-info`}
+                            href={getValidLevelHref(item) || undefined}
                             showGlow
                             isActive={isActive}
                             preventNavigation
