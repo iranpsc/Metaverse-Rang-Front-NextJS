@@ -1,5 +1,6 @@
 "use client";
 import { usePathname } from "next/navigation";
+import { getNewsCategoryPath } from "@/components/utils/newsUrl";
 import { ArrowMenu } from "@/svgs/index";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -26,6 +27,7 @@ export default function BreadCrumb({ params, eventTitle, title, articleCat }: { 
   const [userName, setUserName] = useState("");
   const pathname = usePathname();
   const lang = params?.lang || pathname.split("/").filter(Boolean)[0];
+  const newsCategoryHref = getNewsCategoryPath(lang, params?.category);
   const [linkLoading, setLinkLoading] = useState(false);
   // دریافت نام کاربر برای مسیرهای citizens
   useEffect(() => {
@@ -420,7 +422,7 @@ export default function BreadCrumb({ params, eventTitle, title, articleCat }: { 
       en: `${params.category}`,
       fa: decodeURIComponent(articleCat || ""),
       font: "font-normal",
-      link: `/${lang}/news/categories/${params.category}`,
+      link: newsCategoryHref || `/${lang}/news/categories`,
     },
     {
       name: "articles",
