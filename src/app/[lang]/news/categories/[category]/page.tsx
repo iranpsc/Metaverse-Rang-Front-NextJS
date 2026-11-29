@@ -191,11 +191,11 @@ export async function generateMetadata({ params }: NewsCategoryPageProps) {
 export default async function NewsCategoryPage({ params }: NewsCategoryPageProps) {
   const resolvedParams = await params;
   const { lang } = resolvedParams;
-  try {
-    const categorySlug = decodeURIComponent(resolvedParams.category);
-    const categoryPath = getNewsCategoryPath(lang, categorySlug);
-    if (!categoryPath) notFound();
+  const categorySlug = decodeURIComponent(resolvedParams.category);
+  const categoryPath = getNewsCategoryPath(lang, categorySlug);
+  if (!categoryPath) notFound();
 
+  try {
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
 
