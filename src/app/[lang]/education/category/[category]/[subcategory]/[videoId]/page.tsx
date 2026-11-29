@@ -87,17 +87,13 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
       "@context": "http://schema.org",
       "@type": "WebSite",
       name: `${DataVideo.title} | ${findByUniqueId(mainData, 148)}`,
-      url: `https://metarang.com/${lang}/education/category/${decodeURIComponent(
-        resolvedParams.category
-      )}/${resolvedParams.subcategory}/${DataVideo.slug}`,
+      url: canonicalUrl,
       description: await makeLessCharacter(DataVideo.description),
       mainEntity: {
         "@type": "VideoObject",
         name: DataVideo.title,
         thumbnailUrl: DataVideo.image_url,
-        url: `https://metarang.com/${lang}/education/category/${decodeURIComponent(
-          resolvedParams.category
-        )}/${resolvedParams.subcategory}/${DataVideo.slug}`,
+        url: canonicalUrl,
         uploadDate: DataVideo.upload_date || "",
         publisher: {
           "@type": "Organization",
@@ -251,14 +247,17 @@ export async function generateMetadata({ params }:EducationVideoProps) {
           title: "ویدئو یافت نشد",
           description: "ویدئو مورد نظر یافت نشد",
           locale: lang.toLowerCase() === "fa" ? "fa_IR" : "en_US",
-          url: `https://metarang.com/${lang}/education/category/${resolvedParams.category}/${resolvedParams.subcategory}/${resolvedParams.videoId}`,
+          url: canonicalUrl,
         },
       };
     }
 
+    const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(resolvedParams.videoId)}`;
+
     return {
       title: `${DataVideo.title} | ${findByUniqueId(mainData, 148)}`,
       description: await makeLessCharacter(DataVideo.description),
+      alternates: { canonical: canonicalUrl },
       openGraph: {
         type: "website",
         title: DataVideo.title,
