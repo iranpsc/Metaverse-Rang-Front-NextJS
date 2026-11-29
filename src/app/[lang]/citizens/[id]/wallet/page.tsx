@@ -87,7 +87,7 @@ export default async function CitizenWalletHistory({
       ? `${kyc.fname} ${kyc.lname}`
       : profileData?.data?.name || (isFa ? "شهروند" : "Citizen");
 
-    const canonicalUrl = `https://metarang.com/${lang}/citizens/${id}/wallet-history`;
+    const canonicalUrl = `https://metarang.com/${lang}/citizens/${id}/wallet`;
 
     const jsonLd = {
       "@context": "https://schema.org",
@@ -244,7 +244,7 @@ export async function generateMetadata({
       ? "جدول و نمودار تاریخچه دارایی‌های کاربر"
       : "Citizen wallet asset history summary and chart";
 
-    const canonicalUrl = `https://metarang.com/${lang}/citizens/${id}/wallet-history`;
+    const canonicalUrl = `https://metarang.com/${lang}/citizens/${id}/wallet`;
     const ogImage =
       profileData.data?.profilePhotos?.[0]?.url || "https://s3.metarang.com/metarang/logo/metarang-logo-512.png";
 
@@ -257,9 +257,9 @@ export async function generateMetadata({
       alternates: {
         canonical: canonicalUrl,
         languages: {
-          "fa-IR": `https://metarang.com/fa/citizens/${id}/wallet-history`,
-          "en-US": `https://metarang.com/en/citizens/${id}/wallet-history`,
-          "x-default": `https://metarang.com/fa/citizens/${id}/wallet-history`,
+          "fa-IR": `https://metarang.com/fa/citizens/${id}/wallet`,
+          "en-US": `https://metarang.com/en/citizens/${id}/wallet`,
+          "x-default": `https://metarang.com/fa/citizens/${id}/wallet`,
         },
       },
       openGraph: {

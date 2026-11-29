@@ -3,7 +3,7 @@ import BreadCrumb from "@/components/shared/BreadCrumb";
 import CategoryHeader from "../../../../../components/ui/header/ArticleCategoryHeader";
 // import CategoryItemsGrid from "../../../../../components/features/CategoryItemsGrid";
 import SearchComponent from "@/components/Search/SearchComponent";
-import { getTranslation, getMainFile } from "@/components/utils/actions";
+import { getTranslation, getMainFile, getLangArray } from "@/components/utils/actions";
 import { supabase } from "@/utils/lib/supabaseClient";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
@@ -13,6 +13,8 @@ import NewsSubCategoryContent from "@/components/features/NewsSubCategoryContent
 import fallbackNewsData from "@/components/utils/news.json";
 import { Suspense } from "react";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
+import { notFound } from "next/navigation";
+import { getNewsArticlePath, getNewsCategoryPath } from "@/components/utils/newsUrl";
 
 interface NewsCategoryPageProps {
   params: Promise<{ lang: string; category: string; }>;
@@ -108,9 +110,21 @@ export async function generateMetadata({ params }: NewsCategoryPageProps) {
   const resolvedParams = await params;
   const { lang } = resolvedParams;
   const categorySlug = decodeURIComponent(resolvedParams.category);
+  const categoryPath = getNewsCategoryPath(lang, categorySlug);
   const siteUrl = "https://metarang.com";
+  if (!categoryPath) {
+    return { title: "Not Found", robots: { index: false, follow: false } };
+  }
 
   try {
+    const activeLanguages = await getLangArray();
+    if (!activeLanguages.some((language: { code: string }) => language.code === lang)) {
+      return {
+        title: "Not Found",
+        robots: { index: false, follow: false },
+      };
+    }
+
     // The news query does not depend on translations. Run both concurrently
     // to avoid serial network waits delaying the document title.
     const [langData, newsResult] = await Promise.all([
@@ -126,7 +140,7 @@ export async function generateMetadata({ params }: NewsCategoryPageProps) {
         title: `دسته ${categorySlug} | اخبار`,
         description: `خبری در دسته ${categorySlug} یافت نشد`,
         alternates: {
-          canonical: `${siteUrl}/${lang}/news/categories/${categorySlug}`,
+          canonical: `${siteUrl}${categoryPath}`,
         },
       };
     }
@@ -139,12 +153,12 @@ export async function generateMetadata({ params }: NewsCategoryPageProps) {
       title: `${resolvedCategory} | ${findByUniqueId(mainData, 148)}`,
       description,
       alternates: {
-        canonical: `${siteUrl}/${lang}/news/categories/${categorySlug}`,
+        canonical: `${siteUrl}${categoryPath}`,
       },
       openGraph: {
         title: `${resolvedCategory} | اخبار`,
         description,
-        url: `${siteUrl}/${lang}/news/categories/${categorySlug}`,
+        url: `${siteUrl}${categoryPath}`,
         siteName: "MetaRang",
         type: "website",
         locale: lang === "fa" ? "fa_IR" : "en_US",
@@ -166,8 +180,9 @@ export async function generateMetadata({ params }: NewsCategoryPageProps) {
         ? `آخرین اخبار دسته ${categorySlug} در متارنگ`
         : `Latest news in the ${categorySlug} category on MetaRang`,
       alternates: {
-        canonical: `${siteUrl}/${lang}/news/categories/${categorySlug}`,
+        canonical: `${siteUrl}${categoryPath}`,
       },
+      robots: { index: false, follow: false },
     };
   }
 }
@@ -176,9 +191,11 @@ export async function generateMetadata({ params }: NewsCategoryPageProps) {
 export default async function NewsCategoryPage({ params }: NewsCategoryPageProps) {
   const resolvedParams = await params;
   const { lang } = resolvedParams;
-  try {
-    const categorySlug = decodeURIComponent(resolvedParams.category);
+  const categorySlug = decodeURIComponent(resolvedParams.category);
+  const categoryPath = getNewsCategoryPath(lang, categorySlug);
+  if (!categoryPath) notFound();
 
+  try {
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
 
@@ -218,7 +235,12 @@ export default async function NewsCategoryPage({ params }: NewsCategoryPageProps
       0
     );
     const baseUrl = "https://metarang.com";
-    const categoryUrl = `${baseUrl}/${lang}/news/categories/${categorySlug}`;
+    const categoryUrl = `${baseUrl}${categoryPath}`;
+
+    const schemaNews = newsData.filter((item) =>
+      item.categorySlug === categorySlug &&
+      getNewsArticlePath(lang, item.categorySlug, item.slug),
+    );
 
     const jsonLd = {
       "@context": "https://schema.org",
@@ -268,8 +290,9 @@ export default async function NewsCategoryPage({ params }: NewsCategoryPageProps
           "@type": "ItemList",
           "name": `اخبار دسته ${category}`,
           "itemListOrder": "Descending",
-          "numberOfItems": newsData.length,
-          "itemListElement": newsData.map((n, index) => {
+          "numberOfItems": schemaNews.length,
+          "itemListElement": schemaNews.map((n, index) => {
+            const articlePath = getNewsArticlePath(lang, n.categorySlug, n.slug)!;
             // تبدیل تاریخ شمسی به ISO (اگر تاریخ به فرمت شمسی باشد)
             let publishedDate = new Date().toISOString();
             if (n.date) {
@@ -293,7 +316,7 @@ export default async function NewsCategoryPage({ params }: NewsCategoryPageProps
                 "headline": n.title,
                 "description":
                   n.description || categoryDec || "خبر جدید از متاورس رنگ",
-                "url": `${baseUrl}/${lang}/news/${n.slug}`,
+                "url": `${baseUrl}${articlePath}`,
                 "datePublished": publishedDate,
                 "dateModified": publishedDate,
                 "image": n.image || `${baseUrl}/default.png`,
@@ -311,7 +334,7 @@ export default async function NewsCategoryPage({ params }: NewsCategoryPageProps
                 },
                 "mainEntityOfPage": {
                   "@type": "WebPage",
-                  "@id": `${baseUrl}/${lang}/news/${n.slug}`,
+                  "@id": `${baseUrl}${articlePath}`,
                 },
                 "inLanguage": lang === "fa" ? "fa-IR" : "en-US",
                 "isAccessibleForFree": true,

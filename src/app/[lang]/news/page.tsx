@@ -9,7 +9,7 @@ import CustomErrorPage from "@/components/error/CustomErrorPage";
 import NewsCategoriesSection from "../../../components/features/NewsCategoriesSection";
 import VideoNewsList from "../../../components/features/VideoNewsList";
 import { supabase } from "@/utils/lib/supabaseClient";
-import { getTranslation, getMainFile } from "@/components/utils/actions";
+import { getTranslation, getMainFile, getLangArray } from "@/components/utils/actions";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 
 // ایمپورت دیتای استاتیک به عنوان fallback
@@ -118,6 +118,14 @@ export async function generateMetadata({ params }: NewsPageProps) {
   const resolvedParams = await params;
   const { lang } = resolvedParams;
   try {
+    const activeLanguages = await getLangArray();
+    if (!activeLanguages.some((language: { code: string }) => language.code === lang)) {
+      return {
+        title: "Not Found",
+        robots: { index: false, follow: false },
+      };
+    }
+
     const url = `${baseUrl}/${lang}/news`;
 
     return {
@@ -126,6 +134,7 @@ export async function generateMetadata({ params }: NewsPageProps) {
         lang === "fa"
           ? "آخرین اخبار و بروزرسانی‌های متاورس رنگ را در این صفحه دنبال کنید."
           : "Follow the latest news and updates of Metarang — Iran's first national metaverse.",
+      alternates: { canonical: url },
       openGraph: {
         title:
           lang === "fa"
@@ -166,6 +175,7 @@ export async function generateMetadata({ params }: NewsPageProps) {
     return {
       title: "خطا",
       description: "مشکلی در بارگذاری صفحه رخ داده است",
+      robots: { index: false, follow: false },
     };
   }
 }
@@ -227,7 +237,7 @@ export default async function NewsPage({ params }: NewsPageProps) {
 
       return (
         <section className="w-full relative lg:pt-0 bg-bg-primary " dir={langData.direction}>
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />zz
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
           <div className="px-5 2xl:px-10 mt-[60px] lg:mt-0">
             <BreadCrumb params={params} />
           </div>

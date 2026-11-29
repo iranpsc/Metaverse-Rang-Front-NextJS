@@ -38,6 +38,19 @@ export default function LevelCard({
     }
   };
 
+  const routeName = typeof item.route_name === "string" ? item.route_name.trim() : "";
+  const safeRouteName =
+    routeName &&
+    routeName !== "." &&
+    routeName !== ".." &&
+    !/[\\/\\\\?#]/u.test(routeName)
+      ? encodeURIComponent(routeName)
+      : null;
+  // A level without a usable route stays within the real level catalogue.
+  const levelHref = safeRouteName
+    ? `/${params.lang}/levels/citizen/${safeRouteName}/general-info`
+    : `/${params.lang}/levels/citizen`;
+
   const isLoading = activeLoadingId === item.id;
   const gemGlowColor = getGemGlowColor(item) || "#8e00df";
   const gemGlowStyle = { "--level-gem-glow": gemGlowColor } as CSSProperties;
@@ -47,7 +60,7 @@ export default function LevelCard({
       <Link
         onClickCapture={() => setActiveLoadingId(item.id)}
         className={`${isLoading ? "level-card-loading cursor-not-allowed border-solid border-primary bg-white dark:bg-gray-1 dark:border-primary" : ""} w-full max-w-[296px] lg:max-w-[333px] py-[25px] transition-colors duration-200 hoverCardLevel flex flex-col items-center rounded-[20px] box-border border-solid border-transparent border hover:border-primary hover:bg-white dark:hover:bg-gray-1 dark:hover:border-primary`}
-        href={`/${params.lang}/levels/citizen/${item.route_name}/general-info`}
+        href={levelHref}
       >
         <Image
           src={imageSrc}
