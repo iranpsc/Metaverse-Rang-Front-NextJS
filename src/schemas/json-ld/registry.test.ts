@@ -62,8 +62,14 @@ function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown 
     return {
       "@type": "PostalAddress",
       streetAddress: "1 Test Street",
+      addressLocality: "Test City",
+      addressRegion: "Test Region",
       addressCountry: "DE",
     };
+  }
+
+  if (name === "contentLocation") {
+    return { "@type": "Place", name: "Test place" };
   }
 
   if (["items", "questions", "breadcrumbs", "interactionStatistic"].includes(name)) {
@@ -87,6 +93,10 @@ function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown 
     return { "@type": "Person", name: "Test person" };
   }
 
+  if (name === "property") {
+    return { "@type": "Residence", name: "Test property" };
+  }
+
   if ([
     "author",
     "publisher",
@@ -95,10 +105,11 @@ function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown 
     "organizer",
     "creator",
     "mainEntity",
-    "contentLocation",
-    "property",
   ].includes(name)) {
-    return { "@type": "Thing", name: "Test entity" };
+    return {
+      "@type": name === "author" ? "Person" : name === "mainEntity" ? "Organization" : "Organization",
+      name: "Test entity",
+    };
   }
 
   if (["price", "numberOfItems"].includes(name)) return 1;
@@ -251,11 +262,16 @@ describe("JSON-LD registry", () => {
     expect(video.publisher).toBeUndefined();
   });
 
+  it("names the real-estate Offer template according to its actual Schema.org type", () => {
+    expect(getJsonLdSchemaDefinition("real-estate-offer").expectedType).toBe("Offer");
+  });
+
   it("uses a supported Schema.org type in the whitepaper graph", () => {
     const whitepaper = generateJsonLd("whitepaper-page", createSchemaFixture("whitepaper-page"));
     const graph = whitepaper["@graph"] as Array<Record<string, unknown>>;
     expect(graph.some((node) => node["@type"] === "Cryptocurrency")).toBe(false);
     expect(graph.some((node) => node["@type"] === "Thing")).toBe(true);
+    expect(graph.find((node) => node["@type"] === "Thing")).not.toHaveProperty("issuer");
   });
 
   it("requires a complete PostalAddress for LocalBusiness", () => {
