@@ -45,6 +45,6 @@
     "embedUrl": "{{embedUrl}}",
     "url": "{{canonicalUrl}}",
     "interactionStatistic": "{{interactionStatistic}}",
-    "creator": "{{publisher}}"
+    "creator": "{{creator}}"
   }
 }
