@@ -361,18 +361,17 @@ export function validateJsonLdRegistry(): string[] {
   return issues;
 }
 
-export function generateJsonLd(
+export function validateJsonLdData(
   schemaId: JsonLdSchemaId,
-  values: JsonLdValues,
+  data: unknown,
 ): Record<string, unknown> {
   const definition = getJsonLdSchemaDefinition(schemaId);
-  const resolved = resolveTemplateValue(definition.template, values);
 
-  if (!resolved || typeof resolved !== "object" || Array.isArray(resolved)) {
-    throw new TypeError(`JSON-LD "${schemaId}" template must resolve to an object.`);
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new TypeError(`JSON-LD "${schemaId}" payload must be an object.`);
   }
 
-  const generated = resolved as Record<string, unknown>;
+  const generated = data as Record<string, unknown>;
 
   for (const field of definition.requiredFields) {
     const value = getValueAtPath(generated, field);
@@ -502,6 +501,15 @@ export function generateJsonLd(
   }
 
   return generated;
+}
+
+export function generateJsonLd(
+  schemaId: JsonLdSchemaId,
+  values: JsonLdValues,
+): Record<string, unknown> {
+  const definition = getJsonLdSchemaDefinition(schemaId);
+  const resolved = resolveTemplateValue(definition.template, values);
+  return validateJsonLdData(schemaId, resolved);
 }
 
 export function serializeJsonLd(data: Record<string, unknown>): string {
