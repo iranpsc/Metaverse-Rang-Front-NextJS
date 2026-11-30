@@ -481,7 +481,7 @@ test.describe("public static route browser crawl @seo", () => {
           const responseHtml = await response!.text();
           const schemaScripts = Array.from(
             responseHtml.matchAll(
-              /<script\\b[^>]*type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi,
+              /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
             ),
             (match) => match[1],
           );
