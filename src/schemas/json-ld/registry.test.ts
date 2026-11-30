@@ -320,6 +320,22 @@ describe("JSON-LD registry", () => {
     ).toThrow(/creator/);
   });
 
+  it("keeps ItemList numberOfItems consistent with its entries", () => {
+    expect(() =>
+      generateJsonLd("item-list", {
+        name: "Test list",
+        canonicalUrl: fixtureUrl,
+        numberOfItems: 2,
+        items: [{
+          "@type": "ListItem",
+          position: 1,
+          name: "One",
+          item: fixtureUrl,
+        }],
+      }),
+    ).toThrow(/numberOfItems/);
+  });
+
   it("uses a supported Schema.org type in the whitepaper graph", () => {
     const whitepaper = generateJsonLd("whitepaper-page", createSchemaFixture("whitepaper-page"));
     const graph = whitepaper["@graph"] as Array<Record<string, unknown>>;
