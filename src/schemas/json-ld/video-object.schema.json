@@ -6,7 +6,6 @@
     "@context",
     "@type",
     "name",
-    "description",
     "thumbnailUrl",
     "uploadDate"
   ],
