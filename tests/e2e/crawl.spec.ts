@@ -1,5 +1,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import {
+  getJsonLdRouteConfig,
+  getJsonLdSchemaDefinition,
+  validateJsonLdData,
+} from "../../src/schemas/json-ld/registry";
 
 const translationAdminApiURL = (process.env.PLAYWRIGHT_TRANSLATION_API_URL || "https://admin.metarang.com").replace(/\/$/, "");
 
@@ -80,7 +85,7 @@ type ApiLanguage = {
 type CrawlFailure = {
   locale: string;
   route: string;
-  stage: "language-api" | "language-metadata" | "translation-dictionary" | "page-crawl";
+  stage: "language-api" | "language-metadata" | "translation-dictionary" | "page-crawl" | "schema-validation";
   reason: string;
 };
 
@@ -91,6 +96,8 @@ type CrawlPageResult = {
   status: number | null;
   title: string;
   outcome: "passed" | "failed";
+  schemaCount: number;
+  schemaIds: string[];
   reason?: string;
 };
 
@@ -224,6 +231,8 @@ test.describe("public static route browser crawl @seo", () => {
       route: string;
       routeType: "static" | "dynamic";
       title: string;
+      schemaCount: number;
+      schemaIds: string[];
     }> = [];
     const pageResults: CrawlPageResult[] = [];
     const dictionaryChecks: Array<{ locale: string; url: string; ok: boolean; reason?: string }> = [];
@@ -375,6 +384,7 @@ test.describe("public static route browser crawl @seo", () => {
           outcome: "failed",
         };
         pageResults.push(pageResult);
+        let currentStage: CrawlFailure["stage"] = "page-crawl";
 
         const onPageError = (error: Error) => {
           const message = error.message || String(error);
@@ -459,12 +469,77 @@ test.describe("public static route browser crawl @seo", () => {
             expect(canonical, `${routeUrl} canonical URL must be absolute`).toMatch(/^https?:\/\//);
           }
 
+          // Validate actual server-rendered JSON-LD, not only the schema templates.
+          currentStage = "schema-validation";
+          const routeSchemaConfig = getJsonLdRouteConfig(routeUrl);
+          if (!routeSchemaConfig || !routeSchemaConfig.indexable) {
+            throw new Error(`No indexable JSON-LD manifest entry found for ${routeUrl}.`);
+          }
+
+          const schemaScripts = await page.locator('script[type="application/ld+json"]').allTextContents();
+          if (schemaScripts.length === 0) {
+            throw new Error(`No JSON-LD script was rendered for indexable route ${routeUrl}.`);
+          }
+
+          const emittedSchemaIds: string[] = [];
+          for (let scriptIndex = 0; scriptIndex < schemaScripts.length; scriptIndex++) {
+            let payload: Record<string, unknown>;
+            try {
+              payload = JSON.parse(schemaScripts[scriptIndex]) as Record<string, unknown>;
+            } catch (error) {
+              throw new Error(
+                `JSON-LD script #${scriptIndex + 1} is not valid JSON: ${error instanceof Error ? error.message : String(error)}`
+              );
+            }
+
+            const candidateSchemaIds = routeSchemaConfig.schemaIds.filter((schemaId) => {
+              const definition = getJsonLdSchemaDefinition(schemaId);
+              return definition.expectedType === "@graph"
+                ? Array.isArray(payload["@graph"])
+                : payload["@type"] === definition.expectedType;
+            });
+
+            if (candidateSchemaIds.length === 0) {
+              throw new Error(`JSON-LD script #${scriptIndex + 1} has an undeclared schema type on ${routeUrl}.`);
+            }
+
+            let validatedSchemaId: string | undefined;
+            const validationErrors: string[] = [];
+            for (const schemaId of candidateSchemaIds) {
+              try {
+                validateJsonLdData(schemaId, payload);
+                validatedSchemaId = schemaId;
+                break;
+              } catch (error) {
+                validationErrors.push(error instanceof Error ? error.message : String(error));
+              }
+            }
+
+            if (!validatedSchemaId) {
+              throw new Error(`JSON-LD script #${scriptIndex + 1} failed validation: ${validationErrors.join(" | ")}`);
+            }
+
+            emittedSchemaIds.push(validatedSchemaId);
+          }
+
+          const requiredSchemaIds = routeSchemaConfig.schemaIds.filter((schemaId) => schemaId !== "item-list");
+          const missingSchemaIds = requiredSchemaIds.filter((schemaId) => !emittedSchemaIds.includes(schemaId));
+          if (missingSchemaIds.length > 0) {
+            throw new Error(`Missing required JSON-LD schema output: ${missingSchemaIds.join(", ")}.`);
+          }
+
+          pageResult.schemaCount = schemaScripts.length;
+          pageResult.schemaIds = emittedSchemaIds;
+          currentStage = "page-crawl";
+
           expect(jsErrors, `${routeUrl} must not throw uncaught JavaScript errors`).toEqual([]);
           checked.push({
             locale: language.code,
             route: routePath,
             routeType: routeCase.type,
             title,
+            schemaCount: pageResult.schemaCount,
+            schemaIds: pageResult.schemaIds,
           });
           pageResult.outcome = "passed";
         } catch (error) {
@@ -474,7 +549,7 @@ test.describe("public static route browser crawl @seo", () => {
           failures.push({
             locale: language.code,
             route: routeUrl,
-            stage: "page-crawl",
+            stage: currentStage,
             reason,
           });
         } finally {
@@ -503,6 +578,8 @@ test.describe("public static route browser crawl @seo", () => {
       routeCountPerLanguage: uniqueRouteCount,
       expectedPageCount: languages.length * publicRoutes.length,
       checkedCount: checked.length,
+      schemaValidatedPageCount: pageResults.filter((result) => result.schemaCount > 0).length,
+      schemaScriptCount: pageResults.reduce((total, result) => total + result.schemaCount, 0),
       checked,
       pageResults,
       dictionaryChecks,
@@ -523,7 +600,7 @@ test.describe("public static route browser crawl @seo", () => {
 
     // Print every attempted URL at the end of the run, not only successful pages.
     console.log("\n========== STATIC CRAWL RESULTS ==========");
-    console.log(`Languages: ${languages.map(({ code }) => code).join(", ")} | Routes per language: ${publicRoutes.length} (static: ${staticPublicRoutes.length}, dynamic: ${dynamicPublicRoutes.length}) | Attempted: ${pageResults.length} | Passed: ${checked.length} | Failed: ${pageResults.length - checked.length}`);
+    console.log(`Languages: ${languages.map(({ code }) => code).join(", ")} | Routes per language: ${publicRoutes.length} (static: ${staticPublicRoutes.length}, dynamic: ${dynamicPublicRoutes.length}) | Attempted: ${pageResults.length} | Passed: ${checked.length} | Failed: ${pageResults.length - checked.length} | JSON-LD pages: ${pageResults.filter((result) => result.schemaCount > 0).length} | JSON-LD scripts: ${pageResults.reduce((total, result) => total + result.schemaCount, 0)}`);
     for (const result of pageResults) {
       const status = result.status === null ? "NO RESPONSE" : String(result.status);
       const suffix = result.outcome === "passed"
