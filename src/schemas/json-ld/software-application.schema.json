@@ -22,7 +22,8 @@
     "offers": "object",
     "offers.price": "number",
     "aggregateRating": "object",
-    "review": "object"
+    "review": "object",
+    "offers.priceCurrency": "currency-code"
   },
   "placeholders": [
     "name",
