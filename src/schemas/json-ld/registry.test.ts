@@ -76,14 +76,18 @@ function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown 
   }
 
   if (["items", "questions", "breadcrumbs", "interactionStatistic"].includes(name)) {
-    return [{
+    const item = {
       "@type": name === "questions" ? "Question" : name === "interactionStatistic" ? "InteractionCounter" : "ListItem",
       position: 1,
       name: "Test item",
       item: fixtureUrl,
       userInteractionCount: 1,
       interactionType: "https://schema.org/LikeAction",
-    }];
+    };
+    if (name === "items" && schemaId === "breadcrumb") {
+      return [item, { ...item, position: 2, name: "Second item" }];
+    }
+    return [item];
   }
 
   if (name === "sameAs") return [fixtureUrl];
