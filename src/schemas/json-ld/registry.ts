@@ -437,6 +437,33 @@ export function validateJsonLdData(
     }
   }
 
+  if (schemaId === "software-application") {
+    const offers = generated.offers as Record<string, unknown> | undefined;
+    const aggregateRating = generated.aggregateRating as Record<string, unknown> | undefined;
+    const review = generated.review as Record<string, unknown> | undefined;
+    const hasValidAggregateRating =
+      aggregateRating?.["@type"] === "AggregateRating" &&
+      typeof aggregateRating.ratingValue === "number" &&
+      (typeof aggregateRating.ratingCount === "number" ||
+        typeof aggregateRating.reviewCount === "number");
+    const hasValidReview =
+      review?.["@type"] === "Review" &&
+      typeof review.reviewRating === "object" &&
+      review.reviewRating !== null &&
+      typeof review.author === "object" &&
+      review.author !== null;
+
+    if (
+      offers?.["@type"] !== "Offer" ||
+      !matchesFieldType(offers.price, "number") ||
+      (!hasValidAggregateRating && !hasValidReview)
+    ) {
+      throw new TypeError(
+        "Google SoftwareApplication rich results require offers.price and either aggregateRating or review.",
+      );
+    }
+  }
+
   if (schemaId === "video-object" && generated.creator !== undefined) {
     const creator = generated.creator as Record<string, unknown>;
     if (
