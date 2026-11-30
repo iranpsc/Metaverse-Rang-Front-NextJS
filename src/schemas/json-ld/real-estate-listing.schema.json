@@ -1,0 +1,53 @@
+{
+  "schemaId": "real-estate-listing",
+  "version": "1.0.0",
+  "expectedType": "RealEstateListing",
+  "requiredFields": [
+    "@context",
+    "@type",
+    "name",
+    "url",
+    "offers.price",
+    "offers.itemOffered"
+  ],
+  "fieldTypes": {
+    "@context": "string",
+    "@type": "string",
+    "name": "string",
+    "url": "url",
+    "description": "string",
+    "datePosted": "iso-date",
+    "mainEntity": "object",
+    "offers": "object",
+    "offers.price": "number",
+    "offers.priceCurrency": "string",
+    "offers.availability": "url",
+    "offers.itemOffered": "object"
+  },
+  "placeholders": [
+    "name",
+    "canonicalUrl",
+    "description",
+    "datePosted",
+    "property",
+    "price",
+    "priceCurrency",
+    "availability"
+  ],
+  "template": {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    "name": "{{name}}",
+    "url": "{{canonicalUrl}}",
+    "description": "{{description}}",
+    "datePosted": "{{datePosted}}",
+    "mainEntity": "{{property}}",
+    "offers": {
+      "@type": "Offer",
+      "price": "{{price}}",
+      "priceCurrency": "{{priceCurrency}}",
+      "availability": "{{availability}}",
+      "itemOffered": "{{property}}"
+    }
+  }
+}
