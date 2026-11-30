@@ -482,6 +482,7 @@ export function validateJsonLdData(
       );
     }
 
+    let previousPosition = 0;
     items.forEach((item, index) => {
       if (!item || typeof item !== "object" || Array.isArray(item)) {
         throw new TypeError(
@@ -509,7 +510,9 @@ export function validateJsonLdData(
       if (
         itemRecord["@type"] !== "ListItem" ||
         !Number.isInteger(itemRecord.position) ||
-        Number(itemRecord.position) !== index + 1 ||
+        Number(itemRecord.position) < 1 ||
+        (schemaId === "breadcrumb" && Number(itemRecord.position) !== index + 1) ||
+        (schemaId === "item-list" && Number(itemRecord.position) <= previousPosition) ||
         (schemaId === "breadcrumb" ? !hasName : !hasName && !nestedItemHasName) ||
         (schemaId === "breadcrumb" && (index < items.length - 1 || itemTarget !== undefined) && !itemTargetIsValid)
       ) {
@@ -517,6 +520,7 @@ export function validateJsonLdData(
           `JSON-LD "${schemaId}" itemListElement[${index}] must be a ListItem with a positive position and name.`,
         );
       }
+      previousPosition = Number(itemRecord.position);
     });
   }
 
