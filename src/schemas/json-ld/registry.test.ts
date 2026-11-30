@@ -291,7 +291,7 @@ describe("JSON-LD registry", () => {
 
   it("requires an international phone number and ISO country code for LocalBusiness", () => {
     const validBusiness = generateJsonLd("local-business", createSchemaFixture("local-business"));
-    expect(validBusiness.telephone).toMatch(/^\\+[1-9]\\d{6,14}$/);
+    expect(validBusiness.telephone).toMatch(/^\+[1-9]\d{6,14}$/);
     expect(
       (validBusiness.address as Record<string, unknown>).addressCountry,
     ).toMatch(/^[A-Z]{2}$/);
