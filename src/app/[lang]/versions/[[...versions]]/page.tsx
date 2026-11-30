@@ -277,19 +277,6 @@ export default async function VersionPage({ params }: VersionPageProps) {
     const versionDescription = currentVersion
       ? stripHtmlTags(currentVersion.description).slice(0, 155)
       : undefined;
-    const versionImage = (() => {
-      if (typeof currentVersion?.image !== "string" || !currentVersion.image.trim()) return undefined;
-      try {
-        const parsed = new URL(currentVersion.image, "https://metarang.com");
-        return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.toString() : undefined;
-      } catch {
-        return undefined;
-      }
-    })();
-    const softwareVersion = typeof currentVersion?.version === "string"
-      ? currentVersion.version
-      : undefined;
-
     return (
       <>
         <JsonLdScript schemaId="webpage" values={{
