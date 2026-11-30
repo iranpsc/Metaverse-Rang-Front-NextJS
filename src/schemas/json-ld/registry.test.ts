@@ -10,6 +10,7 @@ import {
   getJsonLdRouteConfig,
   getJsonLdSchemaDefinition,
   serializeJsonLd,
+  validateJsonLdData,
   validateJsonLdRegistry,
   type JsonLdSchemaId,
 } from "./registry";
@@ -294,6 +295,18 @@ describe("JSON-LD registry", () => {
         address: { "@type": "PostalAddress", addressCountry: "DE" },
       }),
     ).toThrow(/PostalAddress|address\.streetAddress/);
+  });
+
+  it("validates already-rendered JSON-LD payloads with the same registry rules", () => {
+    const validArticle = generateJsonLd("article", createSchemaFixture("article"));
+    expect(validateJsonLdData("article", validArticle)).toEqual(validArticle);
+
+    expect(() =>
+      validateJsonLdData("article", {
+        ...validArticle,
+        datePublished: "2026-01-15",
+      }),
+    ).toThrow(/datePublished/);
   });
 
   it("renders JSON-LD in server HTML and preserves parseable JSON", () => {
