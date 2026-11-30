@@ -74,7 +74,7 @@ export default async function EducationCategory({ params }: EducationCategoryPro
 
     const categoryPageUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}`;
     const categoryDescription = (CategoryData.description || "").trim().slice(0, 200);
-    const categoryName = `${findByUniqueId(mainData, 455) || ""} ${CategoryData.name || ""}`.trim();
+    const categoryName = `${findByUniqueId(mainData, 455) || ""} ${CategoryData.name || resolvedParams.category}`.trim();
     const categoryItems = (Array.isArray(CategoryData.subcategories) ? CategoryData.subcategories : [])
       .filter((item: any) => typeof item?.slug === "string" && item.slug.trim())
       .map((item: any, index: number) => ({
