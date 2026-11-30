@@ -21,8 +21,7 @@
     "url": "url",
     "publisher": "object",
     "interactionStatistic": "array",
-    "embedUrl": "url",
-    "creator": "object"
+    "embedUrl": "url"
   },
   "placeholders": [
     "name",
@@ -31,7 +30,7 @@
     "uploadDate",
     "contentUrl",
     "embedUrl",
-    "url",
+    "canonicalUrl",
     "publisher",
     "interactionStatistic"
   ],
