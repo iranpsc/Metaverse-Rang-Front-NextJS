@@ -288,7 +288,7 @@ function matchesFieldType(value: unknown, fieldType: string): boolean {
     case "country-code":
       return typeof value === "string" && /^[A-Z]{2}$/.test(value);
     case "international-phone":
-      return typeof value === "string" && /^\\+[1-9]\\d{6,14}$/.test(value);
+      return typeof value === "string" && /^\+[1-9]\d{6,14}$/.test(value);
     case "array":
       return Array.isArray(value) && value.length > 0 &&
         value.every((item) => item !== null && item !== undefined);
