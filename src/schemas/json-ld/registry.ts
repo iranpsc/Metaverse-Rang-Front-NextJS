@@ -11,7 +11,7 @@ import faqPage from "./faq-page.schema.json";
 import financialProduct from "./financial-product.schema.json";
 import itemList from "./item-list.schema.json";
 import organization from "./organization.schema.json";
-import professionalService from "./professional-service.schema.json";
+import localBusiness from "./local-business.schema.json";
 import profilePage from "./profile-page.schema.json";
 import realEstateListing from "./real-estate-listing.schema.json";
 import softwareApplication from "./software-application.schema.json";
@@ -53,7 +53,7 @@ const definitions = {
   "financial-product": financialProduct,
   "item-list": itemList,
   organization,
-  "professional-service": professionalService,
+  "local-business": localBusiness,
   "profile-page": profilePage,
   "real-estate-listing": realEstateListing,
   "software-application": softwareApplication,
