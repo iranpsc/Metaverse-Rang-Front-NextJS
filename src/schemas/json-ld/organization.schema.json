@@ -20,7 +20,8 @@
     "name",
     "canonicalUrl",
     "logoUrl",
-    "description"
+    "description",
+    "entityId"
   ],
   "template": {
     "@context": "https://schema.org",
@@ -28,6 +29,7 @@
     "name": "{{name}}",
     "url": "{{canonicalUrl}}",
     "logo": "{{logoUrl}}",
-    "description": "{{description}}"
+    "description": "{{description}}",
+    "@id": "{{entityId}}"
   }
 }
