@@ -19,6 +19,7 @@ For isolated local setup, copy `.env.example` to `.env.local`. Keep real product
 | `npm run test:integration` | Run Vitest tests under `src/app`, `src/components`, and `src/test` (API route tests, utility integration tests, MSW API contracts, and available RTL tests) |
 | `npm run test:e2e` | Run Playwright browser tests |
 | `npm run test:seo` | Run tests tagged `@seo`, including the locale-aware route crawl |
+| `npm run test:crawl` | Run the translation-aware public route crawl directly |
 | `npm run test:security` | Run tests tagged `@security` |
 | `npm run test:e2e:ui` | Open the Playwright UI runner |
 
