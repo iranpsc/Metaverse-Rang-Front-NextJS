@@ -254,6 +254,7 @@ export default async function NewsCategoryPage({ params }: NewsCategoryPageProps
       return {
         "@type": "ListItem",
         position: index + 1,
+        name: item.title,
         item: {
           "@type": "NewsArticle",
           headline: item.title,
