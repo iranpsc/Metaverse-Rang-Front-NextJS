@@ -7,7 +7,7 @@
       "pattern": "/",
       "page": "page.tsx",
       "schemaIds": [
-        "professional-service"
+        "local-business"
       ],
       "indexable": true
     },
@@ -84,7 +84,7 @@
       "pattern": "/citizens",
       "page": "citizens/page.tsx",
       "schemaIds": [
-        "professional-service"
+        "local-business"
       ],
       "indexable": true
     },
@@ -92,7 +92,7 @@
       "pattern": "/citizens/[id]",
       "page": "citizens/[id]/page.tsx",
       "schemaIds": [
-        "citizen-person"
+        "profile-page"
       ],
       "indexable": true
     },
@@ -264,7 +264,7 @@
       "pattern": "/versions/[[...versions]]",
       "page": "versions/[[...versions]]/page.tsx",
       "schemaIds": [
-        "software-application"
+        "webpage"
       ],
       "indexable": true
     },
