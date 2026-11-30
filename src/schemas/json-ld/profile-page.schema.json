@@ -5,8 +5,7 @@
   "requiredFields": [
     "@context",
     "@type",
-    "name",
-    "url"
+    "mainEntity"
   ],
   "fieldTypes": {
     "@context": "string",
