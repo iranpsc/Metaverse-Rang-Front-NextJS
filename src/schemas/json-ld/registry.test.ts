@@ -1,0 +1,235 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import JsonLdScript from "./JsonLdScript";
+import {
+  generateJsonLd,
+  getJsonLdRouteConfig,
+  getJsonLdSchemaDefinition,
+  serializeJsonLd,
+  validateJsonLdRegistry,
+  type JsonLdSchemaId,
+} from "./registry";
+
+const schemaIds: JsonLdSchemaId[] = [
+  "about-page",
+  "article",
+  "article-news",
+  "breadcrumb",
+  "collection-page",
+  "citizen-person",
+  "citizen-workspace-page",
+  "contact-page",
+  "event",
+  "faq-page",
+  "financial-product",
+  "item-list",
+  "organization",
+  "professional-service",
+  "profile-page",
+  "real-estate-listing",
+  "software-application",
+  "video-object",
+  "webpage",
+  "website",
+  "whitepaper-page",
+];
+
+const fixtureUrl = "https://example.com/resource";
+const fixtureDate = "2026-01-15T10:30:00+00:00";
+
+function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown {
+  if (["startDate", "endDate", "uploadDate", "datePublished", "dateModified"].includes(name)) {
+    return fixtureDate;
+  }
+
+  if (name === "location") {
+    return {
+      "@type": "Place",
+      name: "Test location",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "1 Test Street",
+        addressCountry: "DE",
+      },
+    };
+  }
+
+  if (name === "address") {
+    return {
+      "@type": "PostalAddress",
+      streetAddress: "1 Test Street",
+      addressCountry: "DE",
+    };
+  }
+
+  if (["items", "questions", "breadcrumbs", "interactionStatistic"].includes(name)) {
+    return [{
+      "@type": name === "questions" ? "Question" : name === "interactionStatistic" ? "InteractionCounter" : "ListItem",
+      position: 1,
+      name: "Test item",
+      item: fixtureUrl,
+      userInteractionCount: 1,
+      interactionType: "https://schema.org/LikeAction",
+    }];
+  }
+
+  if (name === "sameAs") return [fixtureUrl];
+  if (name === "images") return [fixtureUrl];
+
+  if ([
+    "author",
+    "publisher",
+    "organization",
+    "provider",
+    "organizer",
+    "mainEntity",
+    "contentLocation",
+    "property",
+  ].includes(name)) {
+    return { "@type": "Thing", name: "Test entity" };
+  }
+
+  if (["price", "numberOfItems"].includes(name)) return 1;
+
+  if (
+    name.toLowerCase().includes("url") ||
+    name.endsWith("Id") ||
+    ["baseUrl", "canonicalUrl", "profileUrl"].includes(name)
+  ) {
+    return fixtureUrl;
+  }
+
+  if (name === "imageUrl" && ["article", "article-news"].includes(schemaId)) {
+    return [fixtureUrl];
+  }
+
+  return "Test value";
+}
+
+function createSchemaFixture(schemaId: JsonLdSchemaId) {
+  const definition = getJsonLdSchemaDefinition(schemaId);
+  return Object.fromEntries(
+    definition.placeholders.map((placeholder) => [
+      placeholder,
+      fixtureForPlaceholder(placeholder, schemaId),
+    ]),
+  );
+}
+
+describe("JSON-LD registry", () => {
+  it("has no duplicate routes, unknown schema references, or placeholder declaration errors", () => {
+    expect(validateJsonLdRegistry()).toEqual([]);
+  });
+
+  it.each(schemaIds)("generates valid JSON objects for the %s schema template", (schemaId) => {
+    const generated = generateJsonLd(schemaId, createSchemaFixture(schemaId));
+    expect(generated["@context"]).toBe("https://schema.org");
+
+    const definition = getJsonLdSchemaDefinition(schemaId);
+    if (definition.expectedType === "@graph") {
+      expect(Array.isArray(generated["@graph"])).toBe(true);
+      expect((generated["@graph"] as Array<Record<string, unknown>>).length).toBeGreaterThan(0);
+      expect(
+        (generated["@graph"] as Array<Record<string, unknown>>).every(
+          (node) => typeof node["@type"] === "string",
+        ),
+      ).toBe(true);
+    } else {
+      expect(generated["@type"]).toBe(definition.expectedType);
+    }
+
+    expect(() => JSON.parse(JSON.stringify(generated))).not.toThrow();
+  });
+
+  it("resolves localized static and dynamic route patterns from the manifest", () => {
+    expect(getJsonLdRouteConfig("/fa")?.pattern).toBe("/");
+    expect(getJsonLdRouteConfig("/en/news/example-article")?.pattern).toBe(
+      "/news/categories/[category]/[slug]",
+    );
+    expect(getJsonLdRouteConfig("/fa/versions/1.2.3")?.pattern).toBe(
+      "/versions/[[...versions]]",
+    );
+    expect(getJsonLdRouteConfig("/about")).toBeUndefined();
+    expect(getJsonLdRouteConfig("/not-a-locale/news")).toBeUndefined();
+  });
+
+  it("keeps the admin routes non-indexable and without schema output", () => {
+    for (const pathname of ["/fa/admin", "/fa/news/admin"]) {
+      expect(getJsonLdRouteConfig(pathname)).toMatchObject({
+        indexable: false,
+        schemaIds: [],
+      });
+    }
+  });
+
+  it("requires ISO 8601 date values for Article and NewsArticle date fields", () => {
+    for (const schemaId of ["article", "article-news"] as const) {
+      const definition = getJsonLdSchemaDefinition(schemaId);
+      expect(definition.fieldTypes.datePublished).toBe("iso-date");
+      expect(definition.fieldTypes.dateModified).toBe("iso-date");
+    }
+
+    expect(() =>
+      generateJsonLd("article", {
+        headline: "Invalid date fixture",
+        canonicalUrl: fixtureUrl,
+        datePublished: "not-a-date",
+      }),
+    ).toThrow(/datePublished/);
+  });
+
+  it("renders JSON-LD in server HTML and preserves parseable JSON", () => {
+    const html = renderToStaticMarkup(
+      createElement(JsonLdScript, {
+        schemaId: "website",
+        values: {
+          name: "MetaRang",
+          canonicalUrl: "https://metarang.com/fa",
+          lang: "fa-IR",
+          entityId: "https://metarang.com/#website",
+          publisherId: "https://metarang.com/#organization",
+        },
+      }),
+    );
+
+    const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    expect(match?.[1]).toBeTruthy();
+    expect(JSON.parse(match![1])).toMatchObject({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "MetaRang",
+      url: "https://metarang.com/fa",
+    });
+  });
+
+  it("escapes script-breaking characters without changing JSON semantics", () => {
+    const serialized = serializeJsonLd({
+      "@context": "https://schema.org",
+      "@type": "Thing",
+      name: "</script><script>alert(1)</script> & test",
+    });
+
+    expect(serialized).not.toContain("</script>");
+    expect(JSON.parse(serialized).name).toBe("</script><script>alert(1)</script> & test");
+  });
+
+  it("rejects malformed required URLs and missing required properties", () => {
+    expect(() =>
+      generateJsonLd("webpage", {
+        name: "Test page",
+        canonicalUrl: "javascript:alert(1)",
+        lang: "en",
+        websiteUrl: fixtureUrl,
+      }),
+    ).toThrow(/url/);
+
+    expect(() =>
+      generateJsonLd("webpage", {
+        canonicalUrl: fixtureUrl,
+        lang: "en",
+        websiteUrl: fixtureUrl,
+      }),
+    ).toThrow(/name/);
+  });
+});
