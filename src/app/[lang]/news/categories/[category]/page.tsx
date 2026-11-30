@@ -243,8 +243,6 @@ export default async function NewsCategoryPage({ params }: NewsCategoryPageProps
       getNewsArticlePath(lang, item.categorySlug, item.slug),
     );
 
-    const baseUrl = "https://metarang.com";
-    const categoryUrl = `${baseUrl}${categoryPath}`;
     const categoryDescription = (categoryDec || `آخرین اخبار مرتبط با ${category}`).trim().slice(0, 200);
     const categoryArticleItems = schemaNews.map((item, index) => {
       const articlePath = getNewsArticlePath(lang, item.categorySlug, item.slug);
