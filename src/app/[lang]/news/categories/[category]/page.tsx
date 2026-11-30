@@ -3,7 +3,7 @@ import BreadCrumb from "@/components/shared/BreadCrumb";
 import CategoryHeader from "../../../../../components/ui/header/ArticleCategoryHeader";
 // import CategoryItemsGrid from "../../../../../components/features/CategoryItemsGrid";
 import SearchComponent from "@/components/Search/SearchComponent";
-import { getTranslation, getMainFile } from "@/components/utils/actions";
+import { getTranslation, getMainFile, getLangArray } from "@/components/utils/actions";
 import { supabase } from "@/utils/lib/supabaseClient";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
@@ -13,7 +13,8 @@ import NewsSubCategoryContent from "@/components/features/NewsSubCategoryContent
 import fallbackNewsData from "@/components/utils/news.json";
 import { Suspense } from "react";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
-import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
+import { notFound } from "next/navigation";
+import { getNewsArticlePath, getNewsCategoryPath } from "@/components/utils/newsUrl";
 
 interface NewsCategoryPageProps {
   params: Promise<{ lang: string; category: string; }>;
@@ -109,9 +110,21 @@ export async function generateMetadata({ params }: NewsCategoryPageProps) {
   const resolvedParams = await params;
   const { lang } = resolvedParams;
   const categorySlug = decodeURIComponent(resolvedParams.category);
+  const categoryPath = getNewsCategoryPath(lang, categorySlug);
   const siteUrl = "https://metarang.com";
+  if (!categoryPath) {
+    return { title: "Not Found", robots: { index: false, follow: false } };
+  }
 
   try {
+    const activeLanguages = await getLangArray();
+    if (!activeLanguages.some((language: { code: string }) => language.code === lang)) {
+      return {
+        title: "Not Found",
+        robots: { index: false, follow: false },
+      };
+    }
+
     // The news query does not depend on translations. Run both concurrently
     // to avoid serial network waits delaying the document title.
     const [langData, newsResult] = await Promise.all([
@@ -127,7 +140,7 @@ export async function generateMetadata({ params }: NewsCategoryPageProps) {
         title: `دسته ${categorySlug} | اخبار`,
         description: `خبری در دسته ${categorySlug} یافت نشد`,
         alternates: {
-          canonical: `${siteUrl}/${lang}/news/categories/${categorySlug}`,
+          canonical: `${siteUrl}${categoryPath}`,
         },
       };
     }
@@ -140,12 +153,12 @@ export async function generateMetadata({ params }: NewsCategoryPageProps) {
       title: `${resolvedCategory} | ${findByUniqueId(mainData, 148)}`,
       description,
       alternates: {
-        canonical: `${siteUrl}/${lang}/news/categories/${categorySlug}`,
+        canonical: `${siteUrl}${categoryPath}`,
       },
       openGraph: {
         title: `${resolvedCategory} | اخبار`,
         description,
-        url: `${siteUrl}/${lang}/news/categories/${categorySlug}`,
+        url: `${siteUrl}${categoryPath}`,
         siteName: "MetaRang",
         type: "website",
         locale: lang === "fa" ? "fa_IR" : "en_US",
@@ -167,8 +180,9 @@ export async function generateMetadata({ params }: NewsCategoryPageProps) {
         ? `آخرین اخبار دسته ${categorySlug} در متارنگ`
         : `Latest news in the ${categorySlug} category on MetaRang`,
       alternates: {
-        canonical: `${siteUrl}/${lang}/news/categories/${categorySlug}`,
+        canonical: `${siteUrl}${categoryPath}`,
       },
+      robots: { index: false, follow: false },
     };
   }
 }
@@ -177,9 +191,11 @@ export async function generateMetadata({ params }: NewsCategoryPageProps) {
 export default async function NewsCategoryPage({ params }: NewsCategoryPageProps) {
   const resolvedParams = await params;
   const { lang } = resolvedParams;
-  try {
-    const categorySlug = decodeURIComponent(resolvedParams.category);
+  const categorySlug = decodeURIComponent(resolvedParams.category);
+  const categoryPath = getNewsCategoryPath(lang, categorySlug);
+  if (!categoryPath) notFound();
 
+  try {
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
 
@@ -219,38 +235,122 @@ export default async function NewsCategoryPage({ params }: NewsCategoryPageProps
       0
     );
     const baseUrl = "https://metarang.com";
-    const categoryUrl = `${baseUrl}/${lang}/news/categories/${encodeURIComponent(categorySlug)}`;
-    const newsListItems = newsData
-      .filter((item: NormalizedNews) => Boolean(item?.title && item?.slug))
-      .map((item: NormalizedNews, index: number) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        item: {
-          "@type": "WebPage",
-          name: item.title,
-          url: `${categoryUrl}/${encodeURIComponent(item.slug)}`,
+    const categoryUrl = `${baseUrl}${categoryPath}`;
+
+    const schemaNews = newsData.filter((item) =>
+      item.categorySlug === categorySlug &&
+      getNewsArticlePath(lang, item.categorySlug, item.slug),
+    );
+
+    const jsonLd = {
+      "@context": "https://schema.org",
+      "@graph": [
+        /* ================= Breadcrumb ================= */
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "صفحه اصلی",
+              "item": `${baseUrl}/${lang}`,
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "اخبار",
+              "item": `${baseUrl}/${lang}/news`,
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": category,
+              "item": categoryUrl,
+            },
+          ],
         },
-      }));
+
+        /* ================= Collection Page ================= */
+        {
+          "@type": "CollectionPage",
+          "@id": `${categoryUrl}#webpage`,
+          "url": categoryUrl,
+          "name": `${category} | ${findByUniqueId(mainData, 148)}`,
+          "description": categoryDec || `آخرین اخبار مرتبط با ${category}`,
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "MetaRang",
+            "url": baseUrl,
+          },
+          "inLanguage": lang === "fa" ? "fa-IR" : "en-US",
+        },
+
+        /* ================= News List ================= */
+        {
+          "@type": "ItemList",
+          "name": `اخبار دسته ${category}`,
+          "itemListOrder": "Descending",
+          "numberOfItems": schemaNews.length,
+          "itemListElement": schemaNews.map((n, index) => {
+            const articlePath = getNewsArticlePath(lang, n.categorySlug, n.slug)!;
+            // تبدیل تاریخ شمسی به ISO (اگر تاریخ به فرمت شمسی باشد)
+            let publishedDate = new Date().toISOString();
+            if (n.date) {
+              // اگر تاریخ به فرمت "1404.09.05" باشد
+              const parts = n.date.split(/[-/.]/);
+              if (parts.length === 3) {
+                // تبدیل تقریبی - توجه: این یک تبدیل دقیق نیست، فقط برای جلوگیری از خطا
+                publishedDate = `${parseInt(parts[0]) - 621}/${
+                  parts[1].padStart(2, "0")
+                }/${parts[2].padStart(2, "0")}T00:00:00Z`;
+              } else {
+                publishedDate = n.date;
+              }
+            }
+
+            return {
+              "@type": "ListItem",
+              "position": index + 1,
+              "item": {
+                "@type": "NewsArticle",
+                "headline": n.title,
+                "description":
+                  n.description || categoryDec || "خبر جدید از متاورس رنگ",
+                "url": `${baseUrl}${articlePath}`,
+                "datePublished": publishedDate,
+                "dateModified": publishedDate,
+                "image": n.image || `${baseUrl}/default.png`,
+                "author": {
+                  "@type": "Organization",
+                  "name": "MetaRang",
+                },
+                "publisher": {
+                  "@type": "Organization",
+                  "name": "MetaRang",
+                  "logo": {
+                    "@type": "ImageObject",
+                    "url": `${baseUrl}/_next/image?url=%2Flogo.png&w=120&q=75`,
+                  },
+                },
+                "mainEntityOfPage": {
+                  "@type": "WebPage",
+                  "@id": `${baseUrl}${articlePath}`,
+                },
+                "inLanguage": lang === "fa" ? "fa-IR" : "en-US",
+                "isAccessibleForFree": true,
+              },
+            };
+          }),
+        },
+      ],
+    };
 
     return (
       <section className="w-full bg-bg-primary ">
-        <JsonLdScript schemaId="breadcrumb" values={{ items: [
-          { "@type": "ListItem", position: 1, name: lang === "fa" ? "صفحه اصلی" : "Home", item: `${baseUrl}/${lang}` },
-          { "@type": "ListItem", position: 2, name: lang === "fa" ? "اخبار" : "News", item: `${baseUrl}/${lang}/news` },
-          { "@type": "ListItem", position: 3, name: category, item: categoryUrl },
-        ] }} />
-        <JsonLdScript schemaId="collection-page" values={{
-          name: `${category} | ${findByUniqueId(mainData, 148)}`,
-          canonicalUrl: categoryUrl,
-          description: categoryDec,
-          lang: lang === "fa" ? "fa-IR" : "en-US",
-        }} />
-        {newsListItems.length > 0 ? <JsonLdScript schemaId="item-list" values={{
-          name: lang === "fa" ? `اخبار دسته ${category}` : `${category} news`,
-          canonicalUrl: categoryUrl,
-          numberOfItems: newsListItems.length,
-          items: newsListItems,
-        }} /> : null}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <CleanAutoRetryParam />
 
         <div className="px-5 mt-[60px] lg:mt-0">

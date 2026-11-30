@@ -8,6 +8,7 @@ import { ArrowRight } from "@/components/svgs";
 import { Calender, Timer, View } from "@/components/svgs/SvgEducation";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import { formatNumber } from "@/components/utils/formatNumber";
+import { getNewsArticlePath } from "@/components/utils/newsUrl";
 import { supabase } from "@/utils/lib/supabaseClient";
 import { loadNewsFallback } from "@/components/utils/loadNewsFallback";
 
@@ -138,10 +139,7 @@ const sortedPopular = useMemo(() => {
     .slice(0, 4);
 }, [effectiveNews]);
 
-  const getCategorySlug = (item: News) =>
-    item.categorySlug ||
-    item.category?.toLowerCase().replace(/\s+/g, "-") ||
-    "general";
+
 
   // ── Skeleton ها ────────────────────────────────────────────────
   const FeaturedSkeleton = () => (
@@ -198,8 +196,15 @@ if (showSkeleton) {
     );
   }
 
-  const featured = sortedPopular[0];
-  const sideNews = sortedPopular.slice(1);
+  const validPopular = sortedPopular.filter((item) =>
+    getNewsArticlePath(params.lang, item.categorySlug, item.slug),
+  );
+  if (validPopular.length === 0) {
+    return <div className="py-10 text-center text-matn-2-500 dark:text-matn-2-400">خبر محبوبی با مسیر معتبر برای نمایش وجود ندارد.</div>;
+  }
+  const featured = validPopular[0];
+  const featuredHref = getNewsArticlePath(params.lang, featured.categorySlug, featured.slug)!;
+  const sideNews = validPopular.slice(1);
 
   return (
     <section className="w-full max-w-7xl mx-auto">
@@ -238,7 +243,7 @@ if (showSkeleton) {
           >
             <Link
               onClickCapture={() => setActiveLoadingId(featured.id)}
-              href={`/${params.lang}/news/categories/${getCategorySlug(featured)}/${featured.slug}`}
+              href={featuredHref}
             >
               <div className="relative aspect-square overflow-hidden rounded-md">
                 {featured.image ? (
@@ -262,12 +267,9 @@ if (showSkeleton) {
                 <div className="absolute bottom-0 left-0 right-0 p-5 xl:p-[32px] text-white w-full flex flex-col gap-4 items-center">
                   {featured.category && (
                     <div className="border-2 border-solid border-dark-gray py-2 px-5 rounded-full w-max">
-                      <Link
-                        href={`/${params.lang}/news/categories/${getCategorySlug(featured)}`}
-                        className="text-xs lg:text-base font-medium dark:text-[#F2F2F2]"
-                      >
+                      <span className="text-xs lg:text-base font-medium dark:text-[#F2F2F2]">
                         {featured.category}
-                      </Link>
+                      </span>
                     </div>
                   )}
                   <p className="text-xl md:text-2xl font-rokh text-center font-bold line-clamp-2 leading-9">
@@ -314,11 +316,13 @@ if (showSkeleton) {
         <div className="flex flex-col gap-[28px] w-full lg:w-1/2">
           {sideNews.map((item) => {
             const isLoading = activeLoadingId === item.id;
+            const itemHref = getNewsArticlePath(params.lang, item.categorySlug, item.slug);
+            if (!itemHref) return null;
 
             return (
               <Link
                 key={String(item.id)}
-                href={`/${params.lang}/news/categories/${getCategorySlug(item)}/${item.slug}`}
+                href={itemHref}
                 onClickCapture={() => setActiveLoadingId(item.id)}
                 className={`relative bg-white dark:bg-gray-1  lg:bg-bg-primary!  rounded-lg h-auto p-4 lg:p-1 ${isLoading ? "rotating-border-card cursor-not-allowed" : ""
                   }`}
@@ -345,14 +349,11 @@ if (showSkeleton) {
 
                   <div className="flex flex-col items-center lg:items-start gap-4 w-full lg:w-[60%] p-3 lg:ps-5 h-full bg-white lg:bg-gray-1 dark:bg-gray-1  lg:bg-bg-primary! z-10">
                     {item.category && (
-                      <Link
-                        href={`/${params.lang}/news/categories/${getCategorySlug(item)}`}
-                        className="border-2 border-solid border-dark-gray py-2 px-5 rounded-full w-max"
-                      >
+                      <span className="border-2 border-solid border-dark-gray py-2 px-5 rounded-full w-max">
                         <span className="text-xs lg:text-base font-medium dark:text-[#F2F2F2]">
                           {item.category}
                         </span>
-                      </Link>
+                      </span>
                     )}
 
                     <p className="font-bold text-sm text-center lg:text-start lg:text-lg line-clamp-2 dark:text-white">

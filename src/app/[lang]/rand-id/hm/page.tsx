@@ -33,6 +33,14 @@ export async function generateMetadata({
   try {
     const { lang } = await params;
 
+    const activeLanguages = await getLangArray();
+    if (!activeLanguages.some((language: { code: string }) => language.code === lang)) {
+      return {
+        title: "Not Found",
+        robots: { index: false, follow: false },
+      };
+    }
+
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
 
@@ -68,6 +76,7 @@ export async function generateMetadata({
     return {
       title: "خطا",
       description: "مشکلی در بارگذاری اطلاعات صفحه رخ داده است",
+      robots: { index: false, follow: false },
     };
   }
 }
@@ -377,9 +386,8 @@ export default async function RounPage({ params }: RounPageProps) {
         <CleanAutoRetryParam />
         <div className="px-3 lg:px-10">
           <BreadCrumb
-            params={lang}
+            params={resolvedParams}
             title={title}
-
           /></div>
         <SearchComponent params={resolvedParams} mainData={mainData} />
         <RondId

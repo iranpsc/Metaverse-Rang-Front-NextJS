@@ -26,45 +26,7 @@ import NewsTags from "../../../../../../components/features/NewsTags";
 import fallbackNewsData from "@/components/utils/news.json";
 import WindowsNews from "../../../../../../components/features/PromoNewsSection"
 import Link from "next/link";
-import JsonLdScript from "../../../../../../schemas/json-ld/JsonLdScript";
-
-function toPublicImageUrl(value: unknown): string | undefined {
-  if (typeof value !== "string" || !value.trim()) return undefined;
-  try {
-    const url = new URL(value, "https://metarang.com");
-    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function toPublicImageUrlArray(value: unknown): string[] | undefined {
-  const url = toPublicImageUrl(value);
-  return url ? [url] : undefined;
-}
-
-function toGoogleIsoDate(value: unknown): string | undefined {
-  if (typeof value !== "string" || !/^(19|20|21)\d{2}-\d{2}-\d{2}(?:T.*)?$/.test(value)) {
-    return undefined;
-  }
-  const [datePart] = value.split("T");
-  const [yearText, monthText, dayText] = datePart.split("-");
-  const year = Number(yearText);
-  const month = Number(monthText);
-  const day = Number(dayText);
-  const calendarDate = new Date(Date.UTC(year, month - 1, day));
-  if (
-    calendarDate.getUTCFullYear() !== year ||
-    calendarDate.getUTCMonth() !== month - 1 ||
-    calendarDate.getUTCDate() !== day
-  ) {
-    return undefined;
-  }
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
-}
-
-
+import { getNewsArticlePath } from "@/components/utils/newsUrl";
 
 interface NewsPageProps {
   params: Promise<{
@@ -217,12 +179,18 @@ async function fetchCategoryNewsWithFallback(categorySlug: string, currentSlug: 
 export async function generateMetadata({ params }: NewsPageProps) {
   const resolvedParams = await params;
   const { lang } = resolvedParams;
-    const [ langData] = await Promise.all([
-    getTranslation(lang),
 
-  ]);
-  const mainData = await getMainFile(langData);
   try {
+    const activeLanguages = await getLangArray();
+    if (!activeLanguages.some((language: { code: string }) => language.code === lang)) {
+      return {
+        title: "Not Found",
+        robots: { index: false, follow: false },
+      };
+    }
+
+    const langData = await getTranslation(lang);
+    const mainData = await getMainFile(langData);
     function cleanDescription(html: any, limit = 255) {
       if (!html) return "";
 
@@ -258,7 +226,8 @@ export async function generateMetadata({ params }: NewsPageProps) {
       };
     }
 
-    if (category !== news.categorySlug) {
+    const articlePath = getNewsArticlePath(lang, news.categorySlug, news.slug);
+    if (!articlePath || category !== news.categorySlug || slug !== news.slug) {
       return {
         title: "خبر یافت نشد",
         description: "آدرس خبر معتبر نیست",
@@ -266,15 +235,15 @@ export async function generateMetadata({ params }: NewsPageProps) {
       };
     }
 
-    const canonicalUrl = `https://metarang.com/${lang}/news/categories/${news.categorySlug}/${news.slug}`;
+    const canonicalUrl = `https://metarang.com${articlePath}`;
 
     return {
       title: `${news.title} | ${findByUniqueId(mainData, 148)}`,
-      description: news.description ? cleanDescription(news.description) : undefined,
+      description: cleanDescription(news.description || "اخبار متاورس رنگ"),
       alternates: { canonical: canonicalUrl },
       openGraph: {
         title: news.title,
-        description: news.description ? cleanDescription(news.description) : undefined,
+        description: cleanDescription(news.description || "اخبار متاورس رنگ"),
         url: canonicalUrl,
         type: "article",
         images: news.image ? [{ url: news.image }] : [],
@@ -282,7 +251,7 @@ export async function generateMetadata({ params }: NewsPageProps) {
       twitter: {
         card: "summary_large_image",
         title: news.title,
-        description: news.description ? cleanDescription(news.description) : undefined,
+        description: cleanDescription(news.description || "اخبار متاورس رنگ"),
         images: news.image ? [news.image] : [],
       },
       robots: { index: true, follow: true },
@@ -293,6 +262,7 @@ export async function generateMetadata({ params }: NewsPageProps) {
     return {
       title: "خطا",
       description: "مشکلی در بارگذاری صفحه رخ داده است",
+      robots: { index: false, follow: false },
     };
   }
 }
@@ -354,7 +324,7 @@ export default async function NewsPage({ params }: NewsPageProps) {
     }
 
     // چک کردن category
-    if (category !== news.categorySlug) {
+    if (category !== news.categorySlug || slug !== news.slug || !getNewsArticlePath(lang, news.categorySlug, news.slug)) {
       const [langData, langArray, mainData] = await Promise.all([
         getTranslation(lang),
         getLangArray(),
@@ -392,45 +362,58 @@ export default async function NewsPage({ params }: NewsPageProps) {
       getMainFile(await getTranslation(lang)),
     ]);
 
+    // JSON-LD Schema
+    const articlePath = getNewsArticlePath(lang, news.categorySlug, news.slug);
+    if (!articlePath) {
+      const [langData, langArray, mainData] = await Promise.all([
+        getTranslation(lang),
+        getLangArray(),
+        getMainFile(await getTranslation(lang)),
+      ]);
+      return <NotFoundPage lang={lang} params={resolvedParams} langData={langData} langArray={langArray} mainData={mainData} />;
+    }
+    const canonicalUrl = `https://metarang.com${articlePath}`;
+
+    const schema = {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      headline: news.title,
+      description: cleanDescription(news.description || "اخبار متاورس رنگ"),
+      image: news.image ? [news.image] : undefined,
+      author: {
+        "@type": "Person",
+        name: news.author?.name ?? "نویسنده",
+      },
+      datePublished: news.date,
+      url: canonicalUrl,
+      mainEntityOfPage: {
+        "@type": "WebPage",
+        "@id": canonicalUrl,
+      },
+      publisher: {
+        "@type": "Organization",
+        name: "متاورس رنگ",
+        logo: {
+          "@type": "ImageObject",
+          url: "https://s3.metarang.com/metarang/logo/metarang-logo-512.png",
+        },
+      },
+    };
+
     return (
       <div className="w-full relative bg-bg-primary " dir={langData.direction}>
-        <JsonLdScript
-          schemaId="article-news"
-          values={{
-            headline: news.title,
-            canonicalUrl: `https://metarang.com/${lang}/news/categories/${category}/${slug}`,
-            datePublished: toGoogleIsoDate(news.date),
-            description: news.description ? cleanDescription(news.description) : undefined,
-            imageUrl: toPublicImageUrlArray(news.image),
-            lang,
-            author: news.author?.name
-              ? {
-                  "@type": "Person",
-                  name: news.author.name,
-                }
-              : undefined,
-            mainEntityOfPage: {
-              "@type": "WebPage",
-              "@id": `https://metarang.com/${lang}/news/categories/${category}/${slug}`,
-            },
-            publisher: {
-              "@type": "Organization",
-              name: "متاورس رنگ",
-              logo: {
-                "@type": "ImageObject",
-                url: "https://s3.metarang.com/metarang/logo/metarang-logo-512.png",
-              },
-            },
-          }}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
         />
         <div className="fixed z-1000 inset-e-10 bottom-[100px]">
           <Link aria-label="SocialLink" href={"#em"} className="bg-primary  rounded-full w-[60px] h-[60px]  flex items-center justify-center">
 
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path className="stroke-white dark:stroke-black  stroke-2" d="M22 11.5V15.5C22 19 20 20.5 17 20.5H7C4 20.5 2 19 2 15.5V8.5C2 5 4 3.5 7 3.5H12" stroke-width="2" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" />
-              <path className="stroke-white dark:stroke-black stroke-2" d="M7 9L11 11.5C12.048 12.2897 13.952 11.2897 15 10.5" stroke-width="2" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M19.0062 1.96875C17.9029 1.96875 17.0062 2.86542 17.0062 3.96875V4.93208C17.0062 5.13542 16.9195 5.44542 16.8162 5.61875L16.4329 6.25542C16.1962 6.64875 16.3595 7.08542 16.7929 7.23208C18.2295 7.71208 19.7795 7.71208 21.2162 7.23208C21.6195 7.09875 21.7962 6.62208 21.5762 6.25542L21.1929 5.61875C21.0929 5.44542 21.0062 5.13542 21.0062 4.93208V3.96875C21.0062 2.86875 20.1062 1.96875 19.0062 1.96875Z" stroke="#18C08F" stroke-miterlimit="10" stroke-linecap="round" />
-              <path className="stroke-white dark:stroke-black" d="M19.623 2.06844C19.5196 2.03844 19.413 2.0151 19.303 2.00177C18.983 1.96177 18.6763 1.9851 18.3896 2.06844C18.4863 1.82177 18.7263 1.64844 19.0063 1.64844C19.2863 1.64844 19.5263 1.82177 19.623 2.06844Z" stroke-width="2" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" />
+              <path className="stroke-white dark:stroke-black  stroke-2" d="M22 11.5V15.5C22 19 20 20.5 17 20.5H7C4 20.5 2 19 2 15.5V8.5C2 5 4 3.5 7 3.5H12" stroke-width="2" stroke-miterlimit="10" strokeLinecap="round" strokeLinejoin="round" />
+              <path className="stroke-white dark:stroke-black stroke-2" d="M7 9L11 11.5C12.048 12.2897 13.952 11.2897 15 10.5" stroke-width="2" stroke-miterlimit="10" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M19.0062 1.96875C17.9029 1.96875 17.0062 2.86542 17.0062 3.96875V4.93208C17.0062 5.13542 16.9195 5.44542 16.8162 5.61875L16.4329 6.25542C16.1962 6.64875 16.3595 7.08542 16.7929 7.23208C18.2295 7.71208 19.7795 7.71208 21.2162 7.23208C21.6195 7.09875 21.7962 6.62208 21.5762 6.25542L21.1929 5.61875C21.0929 5.44542 21.0062 5.13542 21.0062 4.93208V3.96875C21.0062 2.86875 20.1062 1.96875 19.0062 1.96875Z" stroke="#18C08F" stroke-miterlimit="10" strokeLinecap="round" />
+              <path className="stroke-white dark:stroke-black" d="M19.623 2.06844C19.5196 2.03844 19.413 2.0151 19.303 2.00177C18.983 1.96177 18.6763 1.9851 18.3896 2.06844C18.4863 1.82177 18.7263 1.64844 19.0063 1.64844C19.2863 1.64844 19.5263 1.82177 19.623 2.06844Z" stroke-width="2" stroke-miterlimit="10" strokeLinecap="round" strokeLinejoin="round" />
               <path className="stroke-white dark:stroke-black" d="M20.0068 7.35156C20.0068 7.90156 19.5568 8.35156 19.0068 8.35156C18.7335 8.35156 18.4802 8.23823 18.3002 8.05823C18.1202 7.87823 18.0068 7.6249 18.0068 7.35156" stroke-miterlimit="10" />
             </svg>
 

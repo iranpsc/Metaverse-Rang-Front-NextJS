@@ -17,44 +17,6 @@ import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 import NotFoundPage from "@/components/error/NotFoundPage"; // فرض کردم صفحه 404 اینجاست
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
-import JsonLdScript from "../../../../../../../schemas/json-ld/JsonLdScript";
-
-function toAbsoluteHttpUrl(value: unknown): string | undefined {
-  if (typeof value !== "string" || !value.trim()) return undefined;
-  try {
-    const parsed = new URL(value, "https://metarang.com");
-    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.toString() : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function toGoogleIsoDate(value: unknown): string | undefined {
-  if (
-    typeof value !== "string" ||
-    !/^(19|20|21)\d{2}-\d{2}-\d{2}(?:T.*)?$/.test(value)
-  ) {
-    return undefined;
-  }
-
-  const [datePart] = value.split("T");
-  const [yearText, monthText, dayText] = datePart.split("-");
-  const year = Number(yearText);
-  const month = Number(monthText);
-  const day = Number(dayText);
-  const calendarDate = new Date(Date.UTC(year, month - 1, day));
-
-  if (
-    calendarDate.getUTCFullYear() !== year ||
-    calendarDate.getUTCMonth() !== month - 1 ||
-    calendarDate.getUTCDate() !== day
-  ) {
-    return undefined;
-  }
-
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
-}
 
 // Cache کردن getSingleVideoData برای جلوگیری از درخواست‌های تکراری در generateMetadata و صفحه اصلی
 const getCachedSingleVideoData = cache(async (videoId: string) => {
@@ -78,6 +40,7 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
 
     // استفاده از cached function برای DataVideo
     const DataVideo = await getCachedSingleVideoData(resolvedParams.videoId);
+    const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(resolvedParams.videoId)}`;
 
     // اگر ویدئو پیدا نشد، 404 نمایش بده
     if (!DataVideo) {
@@ -121,56 +84,89 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
 
 
 
-    const videoPageUrl = `https://metarang.com/${lang}/education/category/${decodeURIComponent(
-      resolvedParams.category
-    )}/${resolvedParams.subcategory}/${DataVideo.slug}`;
-    const videoThumbnailUrl = toAbsoluteHttpUrl(DataVideo.image_url);
-    const videoContentUrl = toAbsoluteHttpUrl(DataVideo.video_url);
-    const videoUploadDate = toGoogleIsoDate(DataVideo.upload_date);
-    const videoDescription = await makeLessCharacter(DataVideo.description);
+    const singleVideoSchema = {
+      "@context": "http://schema.org",
+      "@type": "WebSite",
+      name: `${DataVideo.title} | ${findByUniqueId(mainData, 148)}`,
+      url: canonicalUrl,
+      description: await makeLessCharacter(DataVideo.description),
+      mainEntity: {
+        "@type": "VideoObject",
+        name: DataVideo.title,
+        thumbnailUrl: DataVideo.image_url,
+        url: canonicalUrl,
+        uploadDate: DataVideo.upload_date || "",
+        publisher: {
+          "@type": "Organization",
+          name: DataVideo.creator.name || DataVideo.creator.code,
+        },
+        interactionStatistic: [
+          {
+            "@type": "InteractionCounter",
+            interactionType: "http://schema.org/LikeAction",
+            userInteractionCount: DataVideo.likes_count,
+          },
+          {
+            "@type": "InteractionCounter",
+            interactionType: "http://schema.org/DislikeAction",
+            userInteractionCount: DataVideo.dislikes_count,
+          },
+          {
+            "@type": "InteractionCounter",
+            interactionType: "http://schema.org/WatchAction",
+            userInteractionCount: DataVideo.views_count,
+          },
+        ],
+      },
+    };
 
-    const relatedVideoItems = (Array.isArray(DataVideos?.videos) ? DataVideos.videos : [])
-      .filter((video: any) => typeof video?.title === "string" && video.title.trim() && video.slug)
-      .map((video: any, index: number) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      item: {
-        "@type": "WebPage",
+    const relatedVideosSchema = {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: "Related Videos",
+      itemListElement: DataVideos.videos.map((video: any, index: number) => ({
+        "@type": "VideoObject",
+        position: index + 1,
         name: video.title,
+        thumbnailUrl: video.image_url,
         url: `https://metarang.com/${lang}/education/category/${decodeURIComponent(
           resolvedParams.category
         )}/${resolvedParams.subcategory}/${video.slug}`,
-      },
-    }));
+        uploadDate: video.upload_date || "",
+        publisher: {
+          "@type": "Organization",
+          name: video.creator.name || video.creator.code,
+        },
+        interactionStatistic: [
+          {
+            "@type": "InteractionCounter",
+            interactionType: "http://schema.org/LikeAction",
+            userInteractionCount: video.likes_count,
+          },
+          {
+            "@type": "InteractionCounter",
+            interactionType: "http://schema.org/DislikeAction",
+            userInteractionCount: video.dislikes_count,
+          },
+          {
+            "@type": "InteractionCounter",
+            interactionType: "http://schema.org/WatchAction",
+            userInteractionCount: video.views_count,
+          },
+        ],
+      })),
+    };
 
     return (
       <>
-        {DataVideo.title?.trim() && videoDescription && videoThumbnailUrl && videoUploadDate ? (
-          <JsonLdScript
-            schemaId="video-object"
-            values={{
-              name: DataVideo.title,
-              description: videoDescription,
-              thumbnailUrl: videoThumbnailUrl,
-              uploadDate: videoUploadDate,
-              contentUrl: videoContentUrl,
-              creator: DataVideo.creator?.name
-                ? { "@type": "Person", name: DataVideo.creator.name }
-                : undefined,
-            }}
-          />
-        ) : null}
-        {relatedVideoItems.length > 0 ? (
-          <JsonLdScript
-            schemaId="item-list"
-            values={{
-              name: lang === "fa" ? "ویدئوهای مرتبط" : "Related Videos",
-              canonicalUrl: videoPageUrl,
-              numberOfItems: relatedVideoItems.length,
-              items: relatedVideoItems,
-            }}
-          />
-        ) : null}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(singleVideoSchema) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(relatedVideosSchema) }}
+        />
         <CleanAutoRetryParam />
         <div className="flex w-full" dir={langData.direction}>
 
@@ -221,6 +217,7 @@ export async function generateMetadata({ params }:EducationVideoProps) {
   try {
     // استفاده از cached function برای DataVideo
     const DataVideo = await getCachedSingleVideoData(resolvedParams.videoId);
+    const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(resolvedParams.videoId)}`;
 
     function stripHtmlTags(str: string): string {
       if (!str) return "";
@@ -246,13 +243,14 @@ export async function generateMetadata({ params }:EducationVideoProps) {
     if (!DataVideo) {
       return {
         title: "ویدئو یافت نشد",
+        robots: { index: false, follow: false },
         description: "ویدئو مورد نظر یافت نشد",
         openGraph: {
           type: "website",
           title: "ویدئو یافت نشد",
           description: "ویدئو مورد نظر یافت نشد",
           locale: lang.toLowerCase() === "fa" ? "fa_IR" : "en_US",
-          url: `https://metarang.com/${lang}/education/category/${resolvedParams.category}/${resolvedParams.subcategory}/${resolvedParams.videoId}`,
+          url: canonicalUrl,
         },
       };
     }
@@ -260,12 +258,13 @@ export async function generateMetadata({ params }:EducationVideoProps) {
     return {
       title: `${DataVideo.title} | ${findByUniqueId(mainData, 148)}`,
       description: await makeLessCharacter(DataVideo.description),
+      alternates: { canonical: canonicalUrl },
       openGraph: {
         type: "website",
         title: DataVideo.title,
         description: await makeLessCharacter(DataVideo.description),
         locale: lang.toLowerCase() === "fa" ? "fa_IR" : "en_US",
-        url: `https://metarang.com/${lang}/education/category/${resolvedParams.category}/${resolvedParams.subcategory}/${resolvedParams.videoId}`,
+        url: canonicalUrl,
         images: [
           {
             url: DataVideo.image_url,

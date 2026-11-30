@@ -120,6 +120,7 @@ export async function generateMetadata({ params }: CitizensPageProps) {
     return {
       title: await `${findByUniqueId(mainData, 165)} |  ${findByUniqueId(mainData, 148)}` ,
       description: await makeLessCharacter(),
+      alternates: { canonical: `https://metarang.com/${lang}/education` },
       openGraph: {
         type: "website",
         title: findByUniqueId(mainData, 593),

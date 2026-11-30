@@ -1,8 +1,8 @@
-import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 import SearchComponent from "@/components/Search/SearchComponent";
 import CategoriesList from "@/components/features/CategoriesList";
 import { supabase } from "@/utils/lib/supabaseClient";
 import fallbackNewsData from "@/components/utils/news.json";
+import { getNewsCategoryPath } from "@/components/utils/newsUrl";
 
 type NormalizedNews = {
   id: number;
@@ -107,6 +107,7 @@ export default async function NewsCategoriesContent({
 
   const categoryImages: Record<string, string> = {};
   const categorySlugs: Record<string, string> = {};
+  const ambiguousCategorySlugs = new Set<string>();
   const subcategoryCounts: Record<string, number> = {};
 
   news.forEach((n: NormalizedNews) => {
@@ -114,7 +115,16 @@ export default async function NewsCategoriesContent({
       if (n.categoryImage && !categoryImages[n.category]) {
         categoryImages[n.category] = n.categoryImage;
       }
-      categorySlugs[n.category] = n.categorySlug ? n.categorySlug : encodeURIComponent(n.category);
+
+      if (n.categorySlug && !ambiguousCategorySlugs.has(n.category)) {
+        const knownSlug = categorySlugs[n.category];
+        if (knownSlug && knownSlug !== n.categorySlug) {
+          delete categorySlugs[n.category];
+          ambiguousCategorySlugs.add(n.category);
+        } else {
+          categorySlugs[n.category] = n.categorySlug;
+        }
+      }
     }
   });
 
@@ -128,25 +138,48 @@ export default async function NewsCategoriesContent({
   const langPrefix = lang ? `/${lang}` : "";
   const fullPageUrl = `${baseUrl}${langPrefix}/news/categories`;
 
-  const categoryItems = categories
-    .filter((category) => Boolean(category && categorySlugs[category as string]))
-    .map((category, index) => ({
-      "@type": "ListItem", position: index + 1,
-      item: { "@type": "CollectionPage", name: category,
-        url: `${baseUrl}${langPrefix}/news/categories/${categorySlugs[category as string]}` },
-    }));
+  const categoryItems = categories.flatMap((cat, index) => {
+    const categoryPath = getNewsCategoryPath(lang, categorySlugs[cat as string]);
+    if (!categoryPath) return [];
+    return [{
+      "@type": "ListItem",
+      position: index + 1,
+      url: `${baseUrl}${categoryPath}`,
+      name: cat,
+      image: categoryImages[cat as string] || undefined,
+    }];
+  });
+
+  const schemaData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "صفحه اصلی", item: `${baseUrl}${langPrefix}` },
+          { "@type": "ListItem", position: 2, name: "اخبار", item: `${baseUrl}${langPrefix}/news` },
+          { "@type": "ListItem", position: 3, name: "دسته‌بندی اخبار", item: fullPageUrl },
+        ],
+      },
+      {
+        "@type": "CollectionPage",
+        "@id": `${fullPageUrl}#webpage`,
+        url: fullPageUrl,
+        name: "دسته‌بندی اخبار متاورس رنگ",
+        isPartOf: { "@type": "WebSite", name: "MetaRang", url: baseUrl },
+      },
+      {
+        "@type": "ItemList",
+        name: "دسته‌بندی‌های اخبار",
+        numberOfItems: categoryItems.length,
+        itemListElement: categoryItems,
+      },
+    ],
+  };
 
   return (
     <>
-      <JsonLdScript schemaId="breadcrumb" values={{ items: [
-        { "@type": "ListItem", position: 1, name: lang === "fa" ? "صفحه اصلی" : "Home", item: `${baseUrl}${langPrefix}` },
-        { "@type": "ListItem", position: 2, name: lang === "fa" ? "اخبار" : "News", item: `${baseUrl}${langPrefix}/news` },
-        { "@type": "ListItem", position: 3, name: lang === "fa" ? "دسته‌بندی اخبار" : "News categories", item: fullPageUrl },
-      ] }} />
-      {categoryItems.length > 0 ? <JsonLdScript schemaId="item-list" values={{
-        name: lang === "fa" ? "دسته‌بندی‌های اخبار" : "News categories", canonicalUrl: fullPageUrl,
-        numberOfItems: categoryItems.length, items: categoryItems,
-      }} /> : null}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }} />
 
       <div className="my-8">
         <SearchComponent searchLevel="news" articles={news} params={params} mainData={mainData} />

@@ -86,7 +86,7 @@ export default async function CitizenFeaturesSummary({
       : profileData?.data?.name || "Citizen";
 
     const isFa = lang === "fa";
-    const canonicalUrl = `https://metarang.com/${lang}/citizens/${id}/features-summary`;
+    const canonicalUrl = `https://metarang.com/${lang}/citizens/${id}/summary`;
 
     const jsonLdValues = {
       pageName: isFa

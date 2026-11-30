@@ -9,7 +9,6 @@ import {
 } from "@/components/utils/actions";
 
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
-import JsonLdScript from "../../../schemas/json-ld/JsonLdScript";
 import PoweredBy from "@/components/features/onepager/PoweredBy";
 import EcosystemIntro from "@/components/features/onepager/EcosystemIntro";
 import WhyMetarang from "@/components/shared/slider/WhyMetarang"
@@ -52,15 +51,23 @@ export async function generateMetadata({
     const url = `${baseUrl}/${lang}/whitepaper`;
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
+    const pageTitle = `${findByUniqueId(mainData, 1756).trim()} | ${findByUniqueId(mainData, 148).trim()}`;
+    const title = pageTitle.length > 70
+      ? `${pageTitle.slice(0, 67).trimEnd()}...`
+      : pageTitle;
+    const description = findByUniqueId(mainData, 1757).trim().slice(0, 155);
+
     return {
-      title: `${findByUniqueId(mainData, 1756).slice(0, 145)} | ${findByUniqueId(mainData, 148)}`,
-      description: findByUniqueId(mainData, 1757).slice(0,155),
+      // Use an absolute title so the parent metadata template cannot push the
+      // final document title beyond the SEO crawl limit.
+      title: { absolute: title },
+      description,
         alternates: {
     canonical: url,
   },
       openGraph: {
-        title: findByUniqueId(mainData, 1756).slice(0, 69),
-        description: findByUniqueId(mainData, 1757),
+        title,
+        description,
         url,
         siteName: "Metaverse Rang",
         locale: lang === "fa" ? "fa_IR" : "en_US",
@@ -77,7 +84,7 @@ export async function generateMetadata({
       twitter: {
         card: "summary_large_image",
         title: "PSC token",
-        description: findByUniqueId(mainData, 1757),
+        description,
         images: [imageUrl],
       },
     };
@@ -105,12 +112,79 @@ export default async function ArticlesPage({
     ]);
 
     const mainData = await getMainFile(langData);
+    // Keep the JSON-LD description in the page scope; generateMetadata has
+    // its own independently resolved description above.
+    const description = findByUniqueId(mainData, 1757).trim().slice(0, 155);
 
     const langPrefix = lang ? `/${lang}` : "";
     const fullPageUrl = `${baseUrl}${langPrefix}/whitepaper`;
 
 
+    const schemaData = {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": `${baseUrl}#organization`,
+          name: "MetaRang",
+          url: baseUrl,
+          logo: imageUrl
+        },
 
+        {
+          "@type": "WebSite",
+          "@id": `${baseUrl}#website`,
+          url: baseUrl,
+          name: "MetaRang",
+          publisher: {
+            "@id": `${baseUrl}#organization`
+          }
+        },
+
+        {
+          "@type": "WebPage",
+          "@id": `${fullPageUrl}#webpage`,
+          url: fullPageUrl,
+          name: "PSC Token by MetaRang",
+          description,
+          isPartOf: {
+            "@id": `${baseUrl}#website`
+          },
+          about: {
+            "@id": `${fullPageUrl}#psc-token`
+          }
+        },
+
+        {
+          "@type": "Cryptocurrency",
+          "@id": `${fullPageUrl}#psc-token`,
+          name: "PSC Token | Metarang",
+          alternateName: "PSC",
+          description,
+          issuer: {
+            "@id": `${baseUrl}#organization`
+          }
+        },
+
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Home",
+              item: baseUrl
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "PSC Token",
+              item: fullPageUrl
+            }
+          ]
+        }
+      ]
+    };
     
 
     // ✅ محتوای اصلی (دقیقاً مثل نسخه‌ی خودت)
@@ -208,26 +282,9 @@ export default async function ArticlesPage({
         </div>
 
         {/* ✅ اسکیمای SSR معتبر و داینامیک */}
-        <JsonLdScript
-          schemaId="whitepaper-page"
-          values={{
-            baseUrl,
-            organizationId: `${baseUrl}#organization`,
-            organizationName: "MetaRang",
-            logoUrl: imageUrl,
-            websiteId: `${baseUrl}#website`,
-            websiteName: "MetaRang",
-            pageId: `${fullPageUrl}#webpage`,
-            canonicalUrl: fullPageUrl,
-            pageName: "PSC Token by MetaRang",
-            pageDescription: findByUniqueId(mainData, 1757),
-            tokenId: `${fullPageUrl}#psc-token`,
-            tokenName: "PSC Token | Metarang",
-            tokenAlternateName: "PSC",
-            tokenDescription: findByUniqueId(mainData, 1757).slice(0, 155),
-            breadcrumbHomeName: "Home",
-            breadcrumbTokenName: "PSC Token",
-          }}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
         />
       </section>
     );
