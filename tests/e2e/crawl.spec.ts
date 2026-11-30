@@ -478,14 +478,24 @@ test.describe("public static route browser crawl @seo", () => {
             throw new Error(`No indexable JSON-LD manifest entry found for ${routeUrl}.`);
           }
 
+          const responseHtml = await response!.text();
+          const schemaScripts = Array.from(
+            responseHtml.matchAll(
+              /<script\\b[^>]*type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi,
+            ),
+            (match) => match[1],
+          );
           const schemaScriptLocator = page.locator('script[type="application/ld+json"]');
           await expect(
             schemaScriptLocator.first(),
             routeUrl + " must render JSON-LD in the initial HTML",
           ).toBeAttached({ timeout: 10_000 });
-          const schemaScripts = await schemaScriptLocator.allTextContents();
+          expect(
+            await schemaScriptLocator.count(),
+            `${routeUrl} DOM JSON-LD count must match the initial HTML`,
+          ).toBe(schemaScripts.length);
           if (schemaScripts.length === 0) {
-            throw new Error(`No JSON-LD script was rendered for indexable route ${routeUrl}.`);
+            throw new Error(`No JSON-LD script was rendered in the initial HTML for ${routeUrl}.`);
           }
 
           const emittedSchemaIds: string[] = [];
