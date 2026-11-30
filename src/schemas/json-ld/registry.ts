@@ -472,6 +472,12 @@ export function generateJsonLd(
     }
 
     items.forEach((item, index) => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        throw new TypeError(
+          `JSON-LD "${schemaId}" itemListElement[${index}] must be a ListItem object.`,
+        );
+      }
+
       const itemRecord = item as Record<string, unknown>;
       const nestedItem = itemRecord.item;
       const nestedItemHasName =
@@ -483,9 +489,6 @@ export function generateJsonLd(
         typeof itemRecord.name === "string" && Boolean(itemRecord.name.trim());
 
       if (
-        !item ||
-        typeof item !== "object" ||
-        Array.isArray(item) ||
         itemRecord["@type"] !== "ListItem" ||
         !Number.isInteger(itemRecord.position) ||
         Number(itemRecord.position) < 1 ||
@@ -495,7 +498,7 @@ export function generateJsonLd(
           `JSON-LD "${schemaId}" itemListElement[${index}] must be a ListItem with a positive position and name.`,
         );
       }
-    });;
+    });;;
   }
 
   return generated;
