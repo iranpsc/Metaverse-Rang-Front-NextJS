@@ -613,10 +613,15 @@ test.describe("public static route browser crawl @seo", () => {
         .filter((pattern) => !coveredPatterns.has(pattern))
         .map((pattern) => `${language.code}:${pattern}`);
     });
-    expect(
-      schemaCoverageFailures,
-      "Every indexable manifest route must be crawled in every active language",
-    ).toEqual([]);
+    for (const missingRoute of schemaCoverageFailures) {
+      const [locale, ...patternParts] = missingRoute.split(":");
+      failures.push({
+        locale,
+        route: patternParts.join(":"),
+        stage: "schema-validation",
+        reason: "Indexable manifest route was not successfully crawled for this active language.",
+      });
+    }
 
     const summary = {
       languageCodes: languages.map(({ code }) => code),
