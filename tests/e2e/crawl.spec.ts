@@ -539,6 +539,13 @@ test.describe("public static route browser crawl @seo", () => {
             emittedSchemaIds.push(validatedSchemaId);
           }
 
+          const duplicateSchemaIds = emittedSchemaIds.filter(
+            (schemaId, index) => emittedSchemaIds.indexOf(schemaId) !== index,
+          );
+          if (duplicateSchemaIds.length > 0) {
+            throw new Error(`Duplicate JSON-LD schema output: ${[...new Set(duplicateSchemaIds)].join(", ")}.`);
+          }
+
           const requiredSchemaIds = routeSchemaConfig.schemaIds.filter((schemaId) => schemaId !== "item-list");
           const missingSchemaIds = requiredSchemaIds.filter((schemaId) => !emittedSchemaIds.includes(schemaId));
           if (missingSchemaIds.length > 0) {
