@@ -108,7 +108,7 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
       thumbnailUrl: videoThumbnail,
       uploadDate: videoUploadDate,
       canonicalUrl,
-      publisher: creatorName ? { "@type": "Organization", name: creatorName } : undefined,
+      creator: creatorName ? { "@type": "Organization", name: creatorName } : undefined,
       interactionStatistic: interactionStatistics.length > 0 ? interactionStatistics : undefined,
     };
 
