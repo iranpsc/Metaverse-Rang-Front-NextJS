@@ -287,6 +287,8 @@ function matchesFieldType(value: unknown, fieldType: string): boolean {
       return isValidIsoDateTime(value);
     case "country-code":
       return typeof value === "string" && /^[A-Z]{2}$/.test(value);
+    case "currency-code":
+      return typeof value === "string" && /^[A-Z]{3}$/.test(value);
     case "international-phone":
       return typeof value === "string" && /^\+[1-9]\d{6,14}$/.test(value);
     case "array":
