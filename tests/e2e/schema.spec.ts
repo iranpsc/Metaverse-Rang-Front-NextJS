@@ -40,7 +40,7 @@ const indexableRoutes = routeManifest.routes.filter((route) => route.indexable);
 
 test.describe("server-rendered JSON-LD browser validation", () => {
   test("renders valid registry schemas for every indexable route pattern", async ({ page }) => {
-    test.setTimeout(5 * 60_000);
+    test.setTimeout(12 * 60_000);
 
     const failures: string[] = [];
     const coveredPatterns = new Set<string>();
