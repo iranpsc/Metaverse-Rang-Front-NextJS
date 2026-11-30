@@ -5,6 +5,7 @@ import {
   getJsonLdSchemaDefinition,
   validateJsonLdData,
 } from "../../src/schemas/json-ld/registry";
+import routeManifest from "../../src/schemas/json-ld/index.manifest.json";
 
 const translationAdminApiURL = (process.env.PLAYWRIGHT_TRANSLATION_API_URL || "https://admin.metarang.com").replace(/\/$/, "");
 
@@ -98,6 +99,7 @@ type CrawlPageResult = {
   outcome: "passed" | "failed";
   schemaCount: number;
   schemaIds: string[];
+  schemaPattern: string | null;
   reason?: string;
 };
 
@@ -233,6 +235,7 @@ test.describe("public static route browser crawl @seo", () => {
       title: string;
       schemaCount: number;
       schemaIds: string[];
+      schemaPattern: string | null;
     }> = [];
     const pageResults: CrawlPageResult[] = [];
     const dictionaryChecks: Array<{ locale: string; url: string; ok: boolean; reason?: string }> = [];
@@ -384,6 +387,7 @@ test.describe("public static route browser crawl @seo", () => {
           outcome: "failed",
           schemaCount: 0,
           schemaIds: [],
+          schemaPattern: null,
         };
         pageResults.push(pageResult);
         let currentStage: CrawlFailure["stage"] = "page-crawl";
@@ -477,6 +481,7 @@ test.describe("public static route browser crawl @seo", () => {
           if (!routeSchemaConfig || !routeSchemaConfig.indexable) {
             throw new Error(`No indexable JSON-LD manifest entry found for ${routeUrl}.`);
           }
+          pageResult.schemaPattern = routeSchemaConfig.pattern;
 
           const responseHtml = await response!.text();
           const schemaScripts = Array.from(
@@ -564,6 +569,7 @@ test.describe("public static route browser crawl @seo", () => {
             title,
             schemaCount: pageResult.schemaCount,
             schemaIds: pageResult.schemaIds,
+            schemaPattern: pageResult.schemaPattern,
           });
           pageResult.outcome = "passed";
         } catch (error) {
@@ -594,6 +600,24 @@ test.describe("public static route browser crawl @seo", () => {
       });
     }
 
+    const expectedSchemaPatterns = routeManifest.routes
+      .filter((route) => route.indexable)
+      .map((route) => route.pattern);
+    const schemaCoverageFailures = languages.flatMap((language) => {
+      const coveredPatterns = new Set(
+        pageResults
+          .filter((result) => result.locale === language.code && result.schemaPattern)
+          .map((result) => result.schemaPattern as string),
+      );
+      return expectedSchemaPatterns
+        .filter((pattern) => !coveredPatterns.has(pattern))
+        .map((pattern) => `${language.code}:${pattern}`);
+    });
+    expect(
+      schemaCoverageFailures,
+      "Every indexable manifest route must be crawled in every active language",
+    ).toEqual([]);
+
     const summary = {
       languageCodes: languages.map(({ code }) => code),
       blockedExternalApiRequests: [...blockedExternalApiRequests],
@@ -604,6 +628,7 @@ test.describe("public static route browser crawl @seo", () => {
       checkedCount: checked.length,
       schemaValidatedPageCount: pageResults.filter((result) => result.schemaCount > 0).length,
       schemaScriptCount: pageResults.reduce((total, result) => total + result.schemaCount, 0),
+      schemaRoutePatternCount: new Set(pageResults.map((result) => result.schemaPattern).filter(Boolean)).size,
       checked,
       pageResults,
       dictionaryChecks,
