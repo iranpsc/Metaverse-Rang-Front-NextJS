@@ -98,7 +98,7 @@ export default async function CitizensPage({ params }: CitizensPageProps) {
 
     return (
       <>
-        <JsonLdScript schemaId="professional-service" values={citizenListSchemaValues} />
+        <JsonLdScript schemaId="local-business" values={citizenListSchemaValues} />
         <div className=" w-full" dir={langData.direction}>
           <CleanAutoRetryParam />
           <section
