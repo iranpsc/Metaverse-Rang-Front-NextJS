@@ -91,16 +91,33 @@ function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown 
     return { "@type": "Place", name: "Test place" };
   }
 
-  if (["items", "questions", "breadcrumbs", "interactionStatistic"].includes(name)) {
+  if (name === "questions") {
+    return [{
+      "@type": "Question",
+      name: "Test question",
+      acceptedAnswer: { "@type": "Answer", text: "Test answer" },
+    }];
+  }
+
+  if (name === "interactionStatistic") {
+    return [{
+      "@type": "InteractionCounter",
+      userInteractionCount: 1,
+      interactionType: "https://schema.org/LikeAction",
+    }];
+  }
+
+  if (name === "items" || name === "breadcrumbs") {
     const item = {
-      "@type": name === "questions" ? "Question" : name === "interactionStatistic" ? "InteractionCounter" : "ListItem",
+      "@type": "ListItem",
       position: 1,
       name: "Test item",
       item: fixtureUrl,
-      userInteractionCount: 1,
-      interactionType: "https://schema.org/LikeAction",
     };
-    if (name === "items" && schemaId === "breadcrumb") {
+    if (
+      (name === "items" && schemaId === "breadcrumb") ||
+      name === "breadcrumbs"
+    ) {
       return [item, { ...item, position: 2, name: "Second item" }];
     }
     return [item];
@@ -373,6 +390,41 @@ describe("JSON-LD registry", () => {
         }],
       }),
     ).toThrow(/numberOfItems/);
+  });
+
+  it("requires accepted answers for FAQPage questions", () => {
+    expect(() =>
+      generateJsonLd("faq-page", {
+        name: "Test FAQ",
+        canonicalUrl: fixtureUrl,
+        questions: [{ "@type": "Question", name: "Unanswered question" }],
+      }),
+    ).toThrow(/acceptedAnswer/);
+  });
+
+  it("validates BreadcrumbList nodes nested inside @graph schemas", () => {
+    const valid = generateJsonLd(
+      "citizen-workspace-page",
+      createSchemaFixture("citizen-workspace-page"),
+    );
+    const invalid = {
+      ...valid,
+      "@graph": (valid["@graph"] as Array<Record<string, unknown>>).map((node) =>
+        node["@type"] === "BreadcrumbList"
+          ? {
+              ...node,
+              itemListElement: [{
+                "@type": "ListItem",
+                position: 1,
+                name: "Only one breadcrumb",
+                item: fixtureUrl,
+              }],
+            }
+          : node,
+      ),
+    };
+
+    expect(() => validateJsonLdData("citizen-workspace-page", invalid)).toThrow(/at least two/);
   });
 
   it("uses a supported Schema.org type in the whitepaper graph", () => {
