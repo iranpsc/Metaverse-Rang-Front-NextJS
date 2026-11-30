@@ -96,6 +96,7 @@ function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown 
   if (["price", "numberOfItems"].includes(name)) return 1;
 
   if (
+    name === "image" ||
     name.toLowerCase().includes("url") ||
     name.endsWith("Id") ||
     ["baseUrl", "canonicalUrl", "profileUrl"].includes(name)
@@ -176,6 +177,37 @@ describe("JSON-LD registry", () => {
         datePublished: "not-a-date",
       }),
     ).toThrow(/datePublished/);
+  });
+
+
+  it("uses Google ProfilePage markup for citizen profiles", () => {
+    const route = getJsonLdRouteConfig("/fa/citizens/hm-2000001");
+    expect(route?.schemaIds).toContain("profile-page");
+  });
+
+  it("does not emit incomplete SoftwareApplication rich-result markup for version pages", () => {
+    const route = getJsonLdRouteConfig("/fa/versions");
+    expect(route?.schemaIds).not.toContain("software-application");
+  });
+
+  it("does not use the deprecated ProfessionalService type", () => {
+    expect(getJsonLdSchemaDefinition("professional-service").expectedType).not.toBe(
+      "ProfessionalService",
+    );
+  });
+
+  it("validates the nested ListItem structure required by Google breadcrumbs", () => {
+    expect(() =>
+      generateJsonLd("breadcrumb", {
+        items: [{ "@type": "ListItem", name: "Missing position" }],
+      }),
+    ).toThrow(/itemListElement|position/);
+  });
+
+  it("keeps the Google-required VideoObject fields mandatory", () => {
+    expect(getJsonLdSchemaDefinition("video-object").requiredFields).toEqual(
+      expect.arrayContaining(["name", "description", "thumbnailUrl", "uploadDate"]),
+    );
   });
 
   it("renders JSON-LD in server HTML and preserves parseable JSON", () => {
