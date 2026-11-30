@@ -90,11 +90,9 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
     const videoUploadDate = toValidIsoDate(DataVideo.upload_date);
     const videoTitle = typeof DataVideo.title === "string" ? DataVideo.title.trim() : "";
     const creatorName =
-      typeof DataVideo.creator?.name === "string" && DataVideo.creator.name.trim()
-        ? DataVideo.creator.name.trim()
-        : typeof DataVideo.creator?.code === "string"
-          ? DataVideo.creator.code.trim()
-          : "";
+      typeof DataVideo.creator?.name === "string" ? DataVideo.creator.name.trim() : "";
+    const creatorCode =
+      typeof DataVideo.creator?.code === "string" ? DataVideo.creator.code.trim() : "";
 
     const interactionStatistics = [
       { "@type": "InteractionCounter", interactionType: "https://schema.org/LikeAction", userInteractionCount: Number(DataVideo.likes_count) },
@@ -108,7 +106,7 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
       thumbnailUrl: videoThumbnail,
       uploadDate: videoUploadDate,
       canonicalUrl,
-      creator: creatorName ? { "@type": "Organization", name: creatorName } : undefined,
+      creator: creatorName || creatorCode ? { "@type": "Organization", ...(creatorName ? { name: creatorName } : {}), ...(creatorCode ? { alternateName: creatorCode } : {}) } : undefined,
       interactionStatistic: interactionStatistics.length > 0 ? interactionStatistics : undefined,
     };
 
@@ -119,9 +117,8 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
         const uploadDate = toValidIsoDate(video?.upload_date);
         const slug = typeof video?.slug === "string" ? video.slug.trim() : "";
         if (!title || !thumbnailUrl || !uploadDate || !slug) return undefined;
-        const creator = typeof video?.creator?.name === "string" && video.creator.name.trim()
-          ? video.creator.name.trim()
-          : typeof video?.creator?.code === "string" ? video.creator.code.trim() : "";
+        const creatorName = typeof video?.creator?.name === "string" ? video.creator.name.trim() : "";
+        const creatorCode = typeof video?.creator?.code === "string" ? video.creator.code.trim() : "";
         return {
           "@type": "ListItem",
           position: index + 1,
@@ -131,7 +128,7 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
             thumbnailUrl,
             uploadDate,
             url: `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(slug)}`,
-            ...(creator ? { creator: { "@type": "Organization", name: creator } } : {}),
+            ...(creatorName || creatorCode ? { creator: { "@type": "Organization", ...(creatorName ? { name: creatorName } : {}), ...(creatorCode ? { alternateName: creatorCode } : {}) } } : {}),
           },
         };
       })
