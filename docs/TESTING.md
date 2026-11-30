@@ -18,7 +18,7 @@ For isolated local setup, copy `.env.example` to `.env.local`. Keep real product
 | `npm run test:unit:watch` | Run Vitest in watch mode |
 | `npm run test:integration` | Run Vitest tests under `src/app`, `src/components`, and `src/test` (API route tests, utility integration tests, MSW API contracts, and available RTL tests) |
 | `npm run test:e2e` | Run Playwright browser tests |
-| `npm run test:seo` | Run tests tagged `@seo` |
+| `npm run test:seo` | Run tests tagged `@seo`, including the locale-aware route crawl |
 | `npm run test:security` | Run tests tagged `@security` |
 | `npm run test:e2e:ui` | Open the Playwright UI runner |
 
@@ -38,7 +38,7 @@ To test an already-running instance, set `PLAYWRIGHT_BASE_URL` explicitly. This 
 
 ## Current scope and limitations
 
-The initial E2E suite verifies the root locale redirect, the public robots file, the web manifest, and that the public manifest does not disclose internal environment-variable names. It is a foundation, not yet a full crawl of all application routes, visual regression suite, accessibility audit, or comprehensive security assessment.
+The isolated `test:e2e` suite verifies the root locale redirect, public robots file, web manifest, and that the public manifest does not disclose internal environment-variable names. The separate translation-aware SEO crawl exercises the configured public route inventory across active languages and now validates JSON-LD in the initial HTML. These suites are not a visual regression suite, accessibility audit, or comprehensive security assessment.
 
 API route tests currently live under `src/app` and use the existing Vitest/MSW setup. Add future integration tests there or introduce a dedicated test project when their runtime requirements differ.
 
