@@ -79,7 +79,7 @@ export default async function CitizensPage({ params }: CitizensPageProps) {
 
     const description = (findByUniqueId(mainData, 596) || "").trim().slice(0, 155);
     const citizenListSchemaValues = {
-      name: findByUniqueId(mainData, 593) || "Citizens",
+      name: `${findByUniqueId(mainData, 593) || "Citizens"} | ${findByUniqueId(mainData, 148) || "MetaRang"}`,
       canonicalUrl: `https://metarang.com/${lang}/citizens`,
       description,
       lang: lang === "fa" ? "fa-IR" : "en-US",
