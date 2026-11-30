@@ -93,9 +93,9 @@ export default async function EducationSubcategory({ params }:EducationSubcatego
             uploadDate,
             url: `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(slug)}`,
             ...(typeof video?.creator?.name === "string" && video.creator.name.trim()
-              ? { publisher: { "@type": "Organization", name: video.creator.name.trim() } }
+              ? { creator: { "@type": "Organization", name: video.creator.name.trim() } }
               : typeof video?.creator?.code === "string" && video.creator.code.trim()
-                ? { publisher: { "@type": "Organization", name: video.creator.code.trim() } }
+                ? { creator: { "@type": "Organization", name: video.creator.code.trim() } }
                 : {}),
           },
         };
