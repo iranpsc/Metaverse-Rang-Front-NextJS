@@ -5,7 +5,8 @@
   "requiredFields": [
     "@context",
     "@type",
-    "name"
+    "name",
+    "offers.price"
   ],
   "fieldTypes": {
     "@context": "string",
@@ -17,7 +18,11 @@
     "operatingSystem": "string",
     "author": "object",
     "softwareVersion": "string",
-    "image": "url"
+    "image": "url",
+    "offers": "object",
+    "offers.price": "number",
+    "aggregateRating": "object",
+    "review": "object"
   },
   "placeholders": [
     "name",
@@ -27,7 +32,10 @@
     "operatingSystem",
     "author",
     "softwareVersion",
-    "image"
+    "image",
+    "offers",
+    "aggregateRating",
+    "review"
   ],
   "template": {
     "@context": "https://schema.org",
@@ -39,6 +47,9 @@
     "operatingSystem": "{{operatingSystem}}",
     "author": "{{author}}",
     "softwareVersion": "{{softwareVersion}}",
-    "image": "{{image}}"
+    "image": "{{image}}",
+    "offers": "{{offers}}",
+    "aggregateRating": "{{aggregateRating}}",
+    "review": "{{review}}"
   }
 }
