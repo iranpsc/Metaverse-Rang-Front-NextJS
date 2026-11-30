@@ -43,6 +43,8 @@ const fixtureUrl = "https://example.com/resource";
 const fixtureDate = "2026-01-15T10:30:00+00:00";
 
 function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown {
+  if (name === "telephone" && schemaId === "local-business") return "+12025550123";
+
   if (["startDate", "endDate", "uploadDate", "datePublished", "dateModified"].includes(name)) {
     return fixtureDate;
   }
@@ -285,6 +287,14 @@ describe("JSON-LD registry", () => {
     expect(graph.some((node) => node["@type"] === "Cryptocurrency")).toBe(false);
     expect(graph.some((node) => node["@type"] === "Thing")).toBe(true);
     expect(graph.find((node) => node["@type"] === "Thing")).not.toHaveProperty("issuer");
+  });
+
+  it("requires an international phone number and ISO country code for LocalBusiness", () => {
+    const validBusiness = generateJsonLd("local-business", createSchemaFixture("local-business"));
+    expect(validBusiness.telephone).toMatch(/^\\+[1-9]\\d{6,14}$/);
+    expect(
+      (validBusiness.address as Record<string, unknown>).addressCountry,
+    ).toMatch(/^[A-Z]{2}$/);
   });
 
   it("requires a complete PostalAddress for LocalBusiness", () => {
