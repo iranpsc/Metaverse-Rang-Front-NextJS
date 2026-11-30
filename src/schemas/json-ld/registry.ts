@@ -498,7 +498,7 @@ export function generateJsonLd(
           `JSON-LD "${schemaId}" itemListElement[${index}] must be a ListItem with a positive position and name.`,
         );
       }
-    });;;
+    });
   }
 
   return generated;
