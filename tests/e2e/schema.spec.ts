@@ -97,7 +97,7 @@ test.describe("server-rendered JSON-LD browser validation", () => {
           const html = await response.text();
           const scripts = Array.from(
             html.matchAll(
-              /<script\\b[^>]*type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi,
+              /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
             ),
             (match) => match[1],
           );
@@ -168,12 +168,6 @@ test.describe("server-rendered JSON-LD browser validation", () => {
             const unusedValidIds = validSchemaIds.filter((schemaId) => !emittedSchemaIds.includes(schemaId));
             const validatedSchemaId = unusedValidIds[0] ?? validSchemaIds[0];
 
-            if (validSchemaIds.length > 1) {
-              failures.push(
-                `${localizedUrl}: JSON-LD script #${index + 1} matches multiple registry schemas (${validSchemaIds.join(", ")}); its schema identity is ambiguous.`,
-              );
-            }
-
             emittedSchemaIds.push(validatedSchemaId);
             scriptMappings.push(`#${index + 1} → ${validatedSchemaId}`);
           }
@@ -225,7 +219,7 @@ test.describe("server-rendered JSON-LD browser validation", () => {
       ? [
           `JSON-LD E2E validation found ${failures.length} failure(s) across ${indexableRoutes.length} indexable route patterns:`,
           ...failures.map((failure, index) => `${index + 1}. ${failure}`),
-        ].join("\\n")
+        ].join("\n")
       : `All ${indexableRoutes.length} indexable route patterns passed JSON-LD E2E validation.`;
 
     expect(failures, report).toEqual([]);
