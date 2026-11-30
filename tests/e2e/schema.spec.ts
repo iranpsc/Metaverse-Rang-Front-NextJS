@@ -24,6 +24,9 @@ function createRoutePath(pattern: string): string {
     /\[\[?\.\.\.([^\]]+)\]\]?|\[([^\]]+)\]/g,
     (_match, catchAll: string | undefined, single: string | undefined) => {
       const key = catchAll || single;
+      if (!key) {
+        throw new Error(`Could not resolve a dynamic segment in route pattern "${pattern}".`);
+      }
       const value = fixtures[key];
       if (!value) {
         throw new Error(`No E2E route fixture is defined for "${key}" in "${pattern}".`);
