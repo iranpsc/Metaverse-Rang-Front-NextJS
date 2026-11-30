@@ -437,6 +437,22 @@ export function validateJsonLdData(
     }
   }
 
+  if (schemaId === "video-object" && generated.creator !== undefined) {
+    const creator = generated.creator as Record<string, unknown>;
+    if (
+      !creator ||
+      (creator["@type"] !== "Person" && creator["@type"] !== "Organization") ||
+      !(
+        (typeof creator.name === "string" && creator.name.trim()) ||
+        (typeof creator.alternateName === "string" && creator.alternateName.trim())
+      )
+    ) {
+      throw new TypeError(
+        "Google VideoObject creator must be a Person or Organization with a name or alternateName.",
+      );
+    }
+  }
+
   if (schemaId === "profile-page") {
     const mainEntity = generated.mainEntity as Record<string, unknown> | undefined;
     if (
