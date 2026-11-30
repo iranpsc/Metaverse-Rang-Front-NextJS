@@ -65,10 +65,7 @@
         "@id": "{{tokenId}}",
         "name": "{{tokenName}}",
         "alternateName": "{{tokenAlternateName}}",
-        "description": "{{tokenDescription}}",
-        "issuer": {
-          "@id": "{{organizationId}}"
-        }
+        "description": "{{tokenDescription}}"
       },
       {
         "@type": "BreadcrumbList",
