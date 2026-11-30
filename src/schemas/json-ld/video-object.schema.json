@@ -31,7 +31,9 @@
     "uploadDate",
     "contentUrl",
     "embedUrl",
-    "creator"
+    "url",
+    "publisher",
+    "interactionStatistic"
   ],
   "template": {
     "@context": "https://schema.org",
@@ -42,6 +44,8 @@
     "uploadDate": "{{uploadDate}}",
     "contentUrl": "{{contentUrl}}",
     "embedUrl": "{{embedUrl}}",
-    "creator": "{{creator}}"
+    "url": "{{canonicalUrl}}",
+    "publisher": "{{publisher}}",
+    "interactionStatistic": "{{interactionStatistic}}"
   }
 }
