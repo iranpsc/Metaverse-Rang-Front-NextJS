@@ -41,3 +41,17 @@ To test an already-running instance, set `PLAYWRIGHT_BASE_URL` explicitly. This 
 The initial E2E suite verifies the root locale redirect, the public robots file, the web manifest, and that the public manifest does not disclose internal environment-variable names. It is a foundation, not yet a full crawl of all application routes, visual regression suite, accessibility audit, or comprehensive security assessment.
 
 API route tests currently live under `src/app` and use the existing Vitest/MSW setup. Add future integration tests there or introduce a dedicated test project when their runtime requirements differ.
+
+
+## JSON-LD schema validation
+
+| Command | Purpose |
+| --- | --- |
+| `npm run test:schema` | Run focused Vitest checks for every registered schema template, route-manifest references, localized route matching, indexability, SSR output, JSON parsing, and safe script serialization |
+| `npm run test:schema:e2e` | Run the locale-aware public-route crawl with JSON-LD validation enabled |
+
+The E2E crawl reads JSON-LD directly from each page's initial HTTP response HTML. It parses every script, verifies that its schema type is declared for that route, and validates required fields and field types using the central registry. It also checks that each indexable route emits its declared non-optional schemas. The `item-list` schema is optional when a page has no list entries.
+
+`test:schema:e2e` uses `playwright.translation.config.ts` and the same translation/API setup as the full SEO crawl. The `test:seo` suite also runs this crawl, so CI validates rendered JSON-LD when the SEO job runs.
+
+These automated checks cover the project's schema contracts and Google rich-result requirements encoded in the registry; they do not replace Google's live Rich Results Test. Run that tool against deployed, publicly accessible URLs after the branch is deployed.
