@@ -114,7 +114,7 @@ function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown 
     "mainEntity",
   ].includes(name)) {
     return {
-      "@type": name === "author" ? "Person" : name === "mainEntity" ? "Organization" : "Organization",
+      "@type": name === "author" ? "Person" : "Organization",
       name: "Test entity",
     };
   }
@@ -258,7 +258,7 @@ describe("JSON-LD registry", () => {
     expect(route?.schemaIds).toContain("webpage");
   });
 
-  it("does not use the deprecated ProfessionalService type", () => {
+  it("uses LocalBusiness instead of the deprecated ProfessionalService type", () => {
     expect(getJsonLdSchemaDefinition("local-business").expectedType).toBe(
       "LocalBusiness",
     );
@@ -267,7 +267,10 @@ describe("JSON-LD registry", () => {
   it("validates the nested ListItem structure required by Google breadcrumbs", () => {
     expect(() =>
       generateJsonLd("breadcrumb", {
-        items: [{ "@type": "ListItem", name: "Missing position" }],
+        items: [
+          { "@type": "ListItem", position: 1, name: "Home", item: fixtureUrl },
+          { "@type": "ListItem", name: "Missing position", item: fixtureUrl },
+        ],
       }),
     ).toThrow(/itemListElement|position/);
   });
