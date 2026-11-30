@@ -252,6 +252,15 @@ function isValidIsoDate(value: unknown): value is string {
   return !Number.isNaN(Date.parse(value));
 }
 
+function isValidIsoDateTime(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.includes("T") &&
+    /(?:Z|[+-](?:0\\d|1[0-4]):[0-5]\\d)$/.test(value) &&
+    isValidIsoDate(value)
+  );
+}
+
 function isHttpUrl(value: unknown): value is string {
   if (typeof value !== "string" || !value.trim()) return false;
   try {
@@ -274,6 +283,8 @@ function matchesFieldType(value: unknown, fieldType: string): boolean {
       return Array.isArray(value) && value.length > 0 && value.every(isHttpUrl);
     case "iso-date":
       return isValidIsoDate(value);
+    case "iso-datetime":
+      return isValidIsoDateTime(value);
     case "array":
       return Array.isArray(value) && value.length > 0 &&
         value.every((item) => item !== null && item !== undefined);
