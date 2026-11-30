@@ -92,14 +92,19 @@ export default async function CitizenSinglePage({
       <>
         {citizen ? (
           <JsonLdScript
-            schemaId="citizen-person"
+            schemaId="profile-page"
             values={{
               name: citizenName,
-              profileUrl: `https://metarang.com/${lang}/citizens/${id}`,
-              images: profileImages.length ? profileImages : undefined,
-              jobTitle: citizen.customs?.occupation || undefined,
+              canonicalUrl: `https://metarang.com/${lang}/citizens/${id}`,
               description: citizen.customs?.about?.slice(0, 155) || undefined,
-              alternateName: citizen.code || undefined,
+              mainEntity: {
+                "@type": "Person",
+                name: citizenName,
+                image: profileImages.length ? profileImages : undefined,
+                jobTitle: citizen.customs?.occupation || undefined,
+                description: citizen.customs?.about?.slice(0, 155) || undefined,
+                alternateName: citizen.code || undefined,
+              },
             }}
           />
         ) : null}
