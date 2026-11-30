@@ -135,6 +135,10 @@ function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown 
     return [fixtureUrl];
   }
 
+  if (name === "mainEntityOfPage") {
+    return { "@type": "WebPage", "@id": fixtureUrl };
+  }
+
   if (name === "mainEntity" && schemaId === "profile-page") {
     return { "@type": "Person", name: "Test person" };
   }
@@ -377,7 +381,9 @@ describe("JSON-LD registry", () => {
   });
 
   it("uses the RealEstateListing type for the real-estate listing template", () => {
-    expect(getJsonLdSchemaDefinition("real-estate-offer").expectedType).toBe("Offer");
+    expect(getJsonLdSchemaDefinition("real-estate-listing").expectedType).toBe(
+      "RealEstateListing",
+    );
   });
 
   it("validates the optional VideoObject creator when present", () => {
