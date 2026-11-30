@@ -423,6 +423,45 @@ export function generateJsonLd(
     }
   }
 
+  if (schemaId === "local-business") {
+    const address = generated.address as Record<string, unknown> | undefined;
+    if (
+      address?.["@type"] !== "PostalAddress" ||
+      typeof address.streetAddress !== "string" ||
+      !address.streetAddress.trim() ||
+      typeof address.addressCountry !== "string" ||
+      !address.addressCountry.trim()
+    ) {
+      throw new TypeError(
+        "Google LocalBusiness structured data requires a PostalAddress with streetAddress and addressCountry.",
+      );
+    }
+  }
+
+  if (schemaId === "breadcrumb" || schemaId === "item-list") {
+    const items = generated.itemListElement;
+    if (!Array.isArray(items) || items.length === 0) {
+      throw new TypeError(`JSON-LD "${schemaId}" requires a non-empty itemListElement array.`);
+    }
+
+    items.forEach((item, index) => {
+      if (
+        !item ||
+        typeof item !== "object" ||
+        Array.isArray(item) ||
+        (item as Record<string, unknown>)["@type"] !== "ListItem" ||
+        !Number.isInteger((item as Record<string, unknown>).position) ||
+        Number((item as Record<string, unknown>).position) < 1 ||
+        typeof (item as Record<string, unknown>).name !== "string" ||
+        !(item as Record<string, unknown>).name
+      ) {
+        throw new TypeError(
+          `JSON-LD "${schemaId}" itemListElement[${index}] must be a ListItem with a positive position and name.`,
+        );
+      }
+    });
+  }
+
   return generated;
 }
 
