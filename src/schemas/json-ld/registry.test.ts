@@ -167,15 +167,15 @@ describe("JSON-LD registry", () => {
   it("requires ISO 8601 date values for Article and NewsArticle date fields", () => {
     for (const schemaId of ["article", "article-news"] as const) {
       const definition = getJsonLdSchemaDefinition(schemaId);
-      expect(definition.fieldTypes.datePublished).toBe("iso-date");
-      expect(definition.fieldTypes.dateModified).toBe("iso-date");
+      expect(definition.fieldTypes.datePublished).toBe("iso-datetime");
+      expect(definition.fieldTypes.dateModified).toBe("iso-datetime");
     }
 
     expect(() =>
       generateJsonLd("article", {
         headline: "Invalid date fixture",
         canonicalUrl: fixtureUrl,
-        datePublished: "not-a-date",
+        datePublished: "2026-01-15",
       }),
     ).toThrow(/datePublished/);
   });
