@@ -131,7 +131,7 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
             thumbnailUrl,
             uploadDate,
             url: `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(slug)}`,
-            ...(creator ? { publisher: { "@type": "Organization", name: creator } } : {}),
+            ...(creator ? { creator: { "@type": "Organization", name: creator } } : {}),
           },
         };
       })
