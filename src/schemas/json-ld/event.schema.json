@@ -13,13 +13,15 @@
     "@context": "string",
     "@type": "string",
     "name": "string",
-    "startDate": "iso-date",
-    "endDate": "iso-date",
+    "startDate": "iso-datetime",
+    "endDate": "iso-datetime",
     "url": "url",
     "description": "string",
     "image": "url",
     "location": "object",
-    "organizer": "object"
+    "organizer": "object",
+    "location.address.streetAddress": "string",
+    "location.address.addressCountry": "country-code"
   },
   "placeholders": [
     "name",
