@@ -20,7 +20,7 @@
     "mainEntity": "object",
     "offers": "object",
     "offers.price": "number",
-    "offers.priceCurrency": "string",
+    "offers.priceCurrency": "currency-code",
     "offers.availability": "url",
     "offers.itemOffered": "object"
   },
