@@ -29,11 +29,13 @@ RUN --mount=type=cache,target=/app/.next/cache npm run build
 
 # Production stage
 ARG NODE_IMAGE=mirror-docker.runflare.com/node:22-alpine
-FROM ${NODE_IMAGE}
+FROM ${NODE_IMAGE} AS runner
 
 WORKDIR /app
 
-ENV NODE_ENV=production
+ENV NODE_ENV=production \
+    HOSTNAME=0.0.0.0 \
+    PORT=3000
 
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
