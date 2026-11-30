@@ -472,31 +472,30 @@ export function generateJsonLd(
     }
 
     items.forEach((item, index) => {
+      const itemRecord = item as Record<string, unknown>;
+      const nestedItem = itemRecord.item;
+      const nestedItemHasName =
+        typeof nestedItem === "object" &&
+        nestedItem !== null &&
+        !Array.isArray(nestedItem) &&
+        typeof (nestedItem as Record<string, unknown>).name === "string";
+      const hasName =
+        typeof itemRecord.name === "string" && Boolean(itemRecord.name.trim());
+
       if (
         !item ||
         typeof item !== "object" ||
         Array.isArray(item) ||
-        (item as Record<string, unknown>)["@type"] !== "ListItem" ||
-        !Number.isInteger((item as Record<string, unknown>).position) ||
-        Number((item as Record<string, unknown>).position) < 1 ||
-        (
-          schemaId === "breadcrumb"
-            ? typeof (item as Record<string, unknown>).name !== "string" ||
-              !(item as Record<string, unknown>).name
-            : !(
-                (typeof (item as Record<string, unknown>).name === "string" &&
-                  Boolean((item as Record<string, unknown>).name)) ||
-                (typeof (item as Record<string, unknown>).item === "object" &&
-                  item.item !== null &&
-                  typeof (item.item as Record<string, unknown>).name === "string")
-              )
-        )
+        itemRecord["@type"] !== "ListItem" ||
+        !Number.isInteger(itemRecord.position) ||
+        Number(itemRecord.position) < 1 ||
+        (schemaId === "breadcrumb" ? !hasName : !hasName && !nestedItemHasName)
       ) {
         throw new TypeError(
           `JSON-LD "${schemaId}" itemListElement[${index}] must be a ListItem with a positive position and name.`,
         );
       }
-    });
+    });;
   }
 
   return generated;
