@@ -233,6 +233,19 @@ describe("JSON-LD registry", () => {
     }
   });
 
+  it.each([
+    "src/components/features/ArticleCategoriesContent.tsx",
+    "src/components/features/NewsCategoriesContent.tsx",
+    "src/components/list/EducationCategoryAllContent.tsx",
+    "src/components/list/EducationListContent.tsx",
+    "src/components/features/levels/LevelsContent.tsx",
+    "src/app/[lang]/levels/citizen/[levelName]/layout.tsx",
+  ])("keeps shared schema component %s on the central registry", (relativePath) => {
+    const source = readFileSync(join(process.cwd(), relativePath), "utf8");
+    expect(source).toContain("<JsonLdScript");
+    expect(source).not.toContain('type="application/ld+json"');
+  });
+
   it.each(routeManifest.routes.filter((route) => !route.indexable))(
     "keeps the $pattern route free of JSON-LD output",
     (route) => {
