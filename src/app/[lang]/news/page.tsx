@@ -11,6 +11,7 @@ import VideoNewsList from "../../../components/features/VideoNewsList";
 import { supabase } from "@/utils/lib/supabaseClient";
 import { getTranslation, getMainFile, getLangArray } from "@/components/utils/actions";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
+import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 
 // ایمپورت دیتای استاتیک به عنوان fallback
 import fallbackNewsData from "@/components/utils/news.json";
@@ -187,6 +188,32 @@ export default async function NewsPage({ params }: NewsPageProps) {
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
     const newsUrl = `${baseUrl}/${lang}/news`;
+    const newsBreadcrumbValues = {
+      items: [
+        { "@type": "ListItem", position: 1, name: "صفحه اصلی", item: `${baseUrl}/${lang}` },
+        { "@type": "ListItem", position: 2, name: "اخبار", item: newsUrl },
+      ],
+    };
+    const newsOrganizationValues = {
+      name: "MetaRang",
+      canonicalUrl: baseUrl,
+      logoUrl: imageUrl,
+    };
+    const newsWebsiteValues = {
+      name: "MetaRang",
+      canonicalUrl: baseUrl,
+      lang: lang === "fa" ? "fa-IR" : "en-US",
+      entityId: `${baseUrl}#website`,
+      publisherId: `${baseUrl}#organization`,
+    };
+    const newsCollectionValues = {
+      name: lang === "fa" ? "اخبار متاورس رنگ" : "Metarang News",
+      canonicalUrl: newsUrl,
+      description: lang === "fa" ? "آخرین اخبار و رویدادهای متاورس رنگ" : "Latest news and updates from Metarang Metaverse",
+      lang: lang === "fa" ? "fa-IR" : "en-US",
+      websiteId: `${baseUrl}#website`,
+      aboutName: "News",
+    };
 
     // ─── دریافت اخبار با قابلیت fallback ───
     const { data: allNews, fromFallback } = await fetchNewsWithFallback();
@@ -197,47 +224,12 @@ export default async function NewsPage({ params }: NewsPageProps) {
       // می‌توانید یک آرایه خالی برگردانید یا صفحه خطای سفارشی نشان دهید
       // const emptyNews: NewsItem[] = [];
 
-      const jsonLd = {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "BreadcrumbList",
-            "itemListElement": [
-              { "@type": "ListItem", "position": 1, "name": "صفحه اصلی", "item": `${baseUrl}/${lang}` },
-              { "@type": "ListItem", "position": 2, "name": "اخبار", "item": newsUrl },
-            ],
-          },
-          {
-            "@type": "Organization",
-            "@id": `${baseUrl}#organization`,
-            "name": "MetaRang",
-            "url": baseUrl,
-            "logo": { "@type": "ImageObject", "url": imageUrl },
-          },
-          {
-            "@type": "WebSite",
-            "@id": `${baseUrl}#website`,
-            "url": baseUrl,
-            "name": "MetaRang",
-            "publisher": { "@id": `${baseUrl}#organization` },
-            "inLanguage": lang === "fa" ? "fa-IR" : "en-US",
-          },
-          {
-            "@type": "CollectionPage",
-            "@id": `${newsUrl}#webpage`,
-            "url": newsUrl,
-            "name": lang === "fa" ? "اخبار متاورس رنگ" : "Metarang News",
-            "description": lang === "fa" ? "آخرین اخبار و رویدادهای متاورس رنگ" : "Latest news and updates from Metarang Metaverse",
-            "isPartOf": { "@id": `${baseUrl}#website` },
-            "about": { "@type": "Thing", "name": "News" },
-            "inLanguage": lang === "fa" ? "fa-IR" : "en-US",
-          },
-        ],
-      };
-
       return (
         <section className="w-full relative lg:pt-0 bg-bg-primary " dir={langData.direction}>
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+          <JsonLdScript schemaId="breadcrumb" values={newsBreadcrumbValues} />
+          <JsonLdScript schemaId="organization" values={newsOrganizationValues} />
+          <JsonLdScript schemaId="website" values={newsWebsiteValues} />
+          <JsonLdScript schemaId="collection-page" values={newsCollectionValues} />
           <div className="px-5 2xl:px-10 mt-[60px] lg:mt-0">
             <BreadCrumb params={params} />
           </div>
@@ -279,77 +271,6 @@ export default async function NewsPage({ params }: NewsPageProps) {
       }
     });
 
-    const jsonLd = {
-      "@context": "https://schema.org",
-      "@graph": [
-        /* ================= Breadcrumb ================= */
-        {
-          "@type": "BreadcrumbList",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "صفحه اصلی",
-              "item": `${baseUrl}/${lang}`,
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "اخبار",
-              "item": newsUrl,
-            },
-          ],
-        },
-
-        /* ================= Organization ================= */
-        {
-          "@type": "Organization",
-          "@id": `${baseUrl}#organization`,
-          "name": "MetaRang",
-          "url": baseUrl,
-          "logo": {
-            "@type": "ImageObject",
-            "url": imageUrl,
-          },
-        },
-
-        /* ================= WebSite ================= */
-        {
-          "@type": "WebSite",
-          "@id": `${baseUrl}#website`,
-          "url": baseUrl,
-          "name": "MetaRang",
-          "publisher": {
-            "@id": `${baseUrl}#organization`,
-          },
-          "inLanguage": lang === "fa" ? "fa-IR" : "en-US",
-        },
-
-        /* ================= Collection Page ================= */
-        {
-          "@type": "CollectionPage",
-          "@id": `${newsUrl}#webpage`,
-          "url": newsUrl,
-          "name":
-            lang === "fa"
-              ? "اخبار متاورس رنگ"
-              : "Metarang News",
-          "description":
-            lang === "fa"
-              ? "آخرین اخبار و رویدادهای متاورس رنگ"
-              : "Latest news and updates from Metarang Metaverse",
-          "isPartOf": {
-            "@id": `${baseUrl}#website`,
-          },
-          "about": {
-            "@type": "Thing",
-            "name": "News",
-          },
-          "inLanguage": lang === "fa" ? "fa-IR" : "en-US",
-        },
-      ],
-    };
-
     // در صورت استفاده از fallback، می‌توانید یک warning در کنسول نشان دهید (اختیاری)
     if (fromFallback) {
       console.log("ℹ️ News data is currently being served from fallback JSON file");
@@ -360,10 +281,10 @@ export default async function NewsPage({ params }: NewsPageProps) {
         className="w-full relative lg:pt-0 bg-bg-primary "
         dir={langData.direction}
       >
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <JsonLdScript schemaId="breadcrumb" values={newsBreadcrumbValues} />
+        <JsonLdScript schemaId="organization" values={newsOrganizationValues} />
+        <JsonLdScript schemaId="website" values={newsWebsiteValues} />
+        <JsonLdScript schemaId="collection-page" values={newsCollectionValues} />
         <div className="fixed z-1000 inset-e-10 bottom-[100px]">
           <Link aria-label="SocialLink" href={"#em"} className="bg-primary  rounded-full w-[60px] h-[60px]  flex items-center justify-center">
 
