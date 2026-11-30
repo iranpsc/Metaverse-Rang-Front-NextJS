@@ -292,15 +292,12 @@ export default async function VersionPage({ params }: VersionPageProps) {
 
     return (
       <>
-        <JsonLdScript schemaId="software-application" values={{
+        <JsonLdScript schemaId="webpage" values={{
           name: `${findByUniqueId(mainData, 1458)} | ${findByUniqueId(mainData, 148)}`,
           canonicalUrl: `https://metarang.com/${lang}/versions${versionSlug ? `/${encodeURIComponent(versionSlug)}` : ""}`,
-          description: versionDescription,
-          applicationCategory: "WebApplication",
-          operatingSystem: "Web",
-          softwareVersion,
-          image: versionImage,
-          author: { "@type": "Organization", name: "RGB IRPSC" },
+          description: versionDescription || findByUniqueId(mainData, 1452).trim() || undefined,
+          lang: lang === "fa" ? "fa-IR" : "en-US",
+          websiteUrl: "https://metarang.com",
         }} />
         <CleanAutoRetryParam />
         <div className="flex w-full" dir={langData.direction}>
