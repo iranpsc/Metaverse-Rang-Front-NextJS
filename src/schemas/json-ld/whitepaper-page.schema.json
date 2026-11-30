@@ -61,7 +61,7 @@
         }
       },
       {
-        "@type": "Cryptocurrency",
+        "@type": "Thing",
         "@id": "{{tokenId}}",
         "name": "{{tokenName}}",
         "alternateName": "{{tokenAlternateName}}",
