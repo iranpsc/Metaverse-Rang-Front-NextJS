@@ -19,9 +19,9 @@
     "uploadDate": "iso-date",
     "contentUrl": "url",
     "url": "url",
-    "publisher": "object",
     "interactionStatistic": "array",
-    "embedUrl": "url"
+    "embedUrl": "url",
+    "creator": "object"
   },
   "placeholders": [
     "name",
@@ -31,7 +31,7 @@
     "contentUrl",
     "embedUrl",
     "canonicalUrl",
-    "publisher",
+    "creator",
     "interactionStatistic"
   ],
   "template": {
@@ -44,7 +44,7 @@
     "contentUrl": "{{contentUrl}}",
     "embedUrl": "{{embedUrl}}",
     "url": "{{canonicalUrl}}",
-    "publisher": "{{publisher}}",
-    "interactionStatistic": "{{interactionStatistic}}"
+    "interactionStatistic": "{{interactionStatistic}}",
+    "creator": "{{publisher}}"
   }
 }
