@@ -13,7 +13,7 @@ import itemList from "./item-list.schema.json";
 import organization from "./organization.schema.json";
 import localBusiness from "./local-business.schema.json";
 import profilePage from "./profile-page.schema.json";
-import realEstateOffer from "./real-estate-offer.schema.json";
+import realEstateListing from "./real-estate-listing.schema.json";
 import softwareApplication from "./software-application.schema.json";
 import videoObject from "./video-object.schema.json";
 import webpage from "./webpage.schema.json";
@@ -55,7 +55,7 @@ const definitions = {
   organization,
   "local-business": localBusiness,
   "profile-page": profilePage,
-  "real-estate-offer": realEstateOffer,
+  "real-estate-listing": realEstateListing,
   "software-application": softwareApplication,
   "video-object": videoObject,
   webpage,
