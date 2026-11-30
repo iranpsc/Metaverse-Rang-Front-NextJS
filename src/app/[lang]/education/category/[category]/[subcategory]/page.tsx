@@ -9,6 +9,7 @@ import {
 } from "@/components/utils/actions";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam  from "@/components/system/CleanAutoRetryParam";
+import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 async function makeLessCharacter(_desc: any) {
   return _desc ? _desc.slice(0, 155) : "";
 }
@@ -68,52 +69,57 @@ export default async function EducationSubcategory({ params }:EducationSubcatego
       );
     }
 
-    const subCategorySchema = {
-      "@context": "http://schema.org",
-      "@type": "WebSite",
-      name: `${subCategoryData.name} | ${findByUniqueId(mainData, 148)}`,
-      url: `https://metarang.com/${lang}/education/category/${decodeURIComponent(
-        resolvedParams.category
-      )}/${resolvedParams.subcategory}`,
-      description: await makeLessCharacter(subCategoryData.description),
-      mainEntity: subCategoryData.videos.map((video: any) => ({
-        "@type": "VideoObject",
-        name: video.title,
-        thumbnailUrl: video.image_url,
-        url: `https://metarang.com/${lang}/education/category/${decodeURIComponent(
-          resolvedParams.category
-        )}/${resolvedParams.subcategory}/${video.slug}`,
-        uploadDate: video.upload_date || "",
-        publisher: {
-          "@type": "Organization",
-          name: video.creator.name || video.creator.code,
-        },
-        interactionStatistic: [
-          {
-            "@type": "InteractionCounter",
-            interactionType: "http://schema.org/LikeAction",
-            userInteractionCount: video.likes_count,
+    const subcategoryCanonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}`;
+    const subcategoryDescription = typeof subCategoryData.description === "string"
+      ? subCategoryData.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 155)
+      : "";
+    const subcategoryName = `${subCategoryData.name || ""} | ${findByUniqueId(mainData, 148) || "MetaRang"}`;
+    const subcategoryVideos = (Array.isArray(subCategoryData.videos) ? subCategoryData.videos : [])
+      .map((video: any, index: number) => {
+        const title = typeof video?.title === "string" ? video.title.trim() : "";
+        const thumbnailUrl = typeof video?.image_url === "string" && /^https?:\/\//i.test(video.image_url) ? video.image_url : "";
+        const uploadDate = typeof video?.upload_date === "string" && !Number.isNaN(Date.parse(video.upload_date))
+          ? new Date(video.upload_date).toISOString()
+          : "";
+        const slug = typeof video?.slug === "string" ? video.slug.trim() : "";
+        if (!title || !thumbnailUrl || !uploadDate || !slug) return null;
+        return {
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "VideoObject",
+            name: title,
+            thumbnailUrl,
+            uploadDate,
+            url: `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(slug)}`,
+            ...(typeof video?.creator?.name === "string" && video.creator.name.trim()
+              ? { publisher: { "@type": "Organization", name: video.creator.name.trim() } }
+              : typeof video?.creator?.code === "string" && video.creator.code.trim()
+                ? { publisher: { "@type": "Organization", name: video.creator.code.trim() } }
+                : {}),
           },
-          {
-            "@type": "InteractionCounter",
-            interactionType: "http://schema.org/DislikeAction",
-            userInteractionCount: video.dislikes_count,
-          },
-          {
-            "@type": "InteractionCounter",
-            interactionType: "http://schema.org/WatchAction",
-            userInteractionCount: video.views_count,
-          },
-        ],
-      })),
+        };
+      })
+      .filter((item: any) => item !== null);
+    const subcategoryPageSchemaValues = {
+      name: subcategoryName,
+      canonicalUrl: subcategoryCanonicalUrl,
+      description: subcategoryDescription,
+      lang: lang === "fa" ? "fa-IR" : "en-US",
+    };
+    const subcategoryItemListValues = {
+      name: subcategoryName,
+      canonicalUrl: subcategoryCanonicalUrl,
+      numberOfItems: subcategoryVideos.length,
+      items: subcategoryVideos,
     };
 
     return (
       <>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(subCategorySchema) }}
-        />
+        <JsonLdScript schemaId="collection-page" values={subcategoryPageSchemaValues} />
+        {subcategoryVideos.length > 0 ? (
+          <JsonLdScript schemaId="item-list" values={subcategoryItemListValues} />
+        ) : null}
         <div className="flex  w-full" dir={langData.direction}>
           <CleanAutoRetryParam />
           <section className="w-full  mt-[60px] lg:mt-0 lg:pt-0 bg-bg-primary  bg-opacity20 xl:px-8 lg:px-8 md:px-5 sm:px-5 xs:px-1">
