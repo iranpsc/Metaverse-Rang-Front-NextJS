@@ -96,6 +96,12 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
           ? DataVideo.creator.code.trim()
           : "";
 
+    const interactionStatistics = [
+      { "@type": "InteractionCounter", interactionType: "https://schema.org/LikeAction", userInteractionCount: Number(DataVideo.likes_count) },
+      { "@type": "InteractionCounter", interactionType: "https://schema.org/DislikeAction", userInteractionCount: Number(DataVideo.dislikes_count) },
+      { "@type": "InteractionCounter", interactionType: "https://schema.org/WatchAction", userInteractionCount: Number(DataVideo.views_count) },
+    ].filter((item) => Number.isFinite(item.userInteractionCount) && item.userInteractionCount >= 0);
+
     const singleVideoSchemaValues = {
       name: videoTitle,
       description: videoDescription,
@@ -103,11 +109,7 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
       uploadDate: videoUploadDate,
       canonicalUrl,
       publisher: creatorName ? { "@type": "Organization", name: creatorName } : undefined,
-      interactionStatistic: [
-        { "@type": "InteractionCounter", interactionType: "https://schema.org/LikeAction", userInteractionCount: Number(DataVideo.likes_count) },
-        { "@type": "InteractionCounter", interactionType: "https://schema.org/DislikeAction", userInteractionCount: Number(DataVideo.dislikes_count) },
-        { "@type": "InteractionCounter", interactionType: "https://schema.org/WatchAction", userInteractionCount: Number(DataVideo.views_count) },
-      ].filter((item) => Number.isFinite(item.userInteractionCount) && item.userInteractionCount >= 0),
+      interactionStatistic: interactionStatistics.length > 0 ? interactionStatistics : undefined,
     };
 
     const relatedVideoItems = (Array.isArray(DataVideos?.videos) ? DataVideos.videos : [])
