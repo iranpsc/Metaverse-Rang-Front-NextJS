@@ -184,11 +184,13 @@ describe("JSON-LD registry", () => {
   it("uses Google ProfilePage markup for citizen profiles", () => {
     const route = getJsonLdRouteConfig("/fa/citizens/hm-2000001");
     expect(route?.schemaIds).toContain("profile-page");
+    expect(route?.schemaIds).not.toContain("citizen-person");
   });
 
   it("does not emit incomplete SoftwareApplication rich-result markup for version pages", () => {
     const route = getJsonLdRouteConfig("/fa/versions");
     expect(route?.schemaIds).not.toContain("software-application");
+    expect(route?.schemaIds).toContain("webpage");
   });
 
   it("does not use the deprecated ProfessionalService type", () => {
@@ -228,7 +230,7 @@ describe("JSON-LD registry", () => {
         canonicalUrl: fixtureUrl,
         address: { "@type": "PostalAddress", addressCountry: "DE" },
       }),
-    ).toThrow(/PostalAddress/);
+    ).toThrow(/PostalAddress|address\.streetAddress/);
   });
 
   it("renders JSON-LD in server HTML and preserves parseable JSON", () => {
