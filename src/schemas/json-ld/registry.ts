@@ -508,15 +508,7 @@ export function validateJsonLdData(
       throw new TypeError(`JSON-LD "${schemaId}" graph must contain typed schema objects.`);
     }
 
-    const graphIds = new Set<string>();
     for (const node of graph as Array<Record<string, unknown>>) {
-      if (typeof node["@id"] === "string") {
-        if (graphIds.has(node["@id"])) {
-          throw new TypeError(`JSON-LD "${schemaId}" graph contains duplicate @id "${node["@id"]}".`);
-        }
-        graphIds.add(node["@id"]);
-      }
-
       if (node["@type"] === "BreadcrumbList") {
         validateListItems(node.itemListElement, "breadcrumb");
       }
