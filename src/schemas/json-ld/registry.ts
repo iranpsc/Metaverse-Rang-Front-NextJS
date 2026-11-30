@@ -434,6 +434,22 @@ export function generateJsonLd(
     }
   }
 
+  if (schemaId === "profile-page") {
+    const mainEntity = generated.mainEntity as Record<string, unknown> | undefined;
+    if (
+      !mainEntity ||
+      (mainEntity["@type"] !== "Person" && mainEntity["@type"] !== "Organization") ||
+      !(
+        (typeof mainEntity.name === "string" && mainEntity.name.trim()) ||
+        (typeof mainEntity.alternateName === "string" && mainEntity.alternateName.trim())
+      )
+    ) {
+      throw new TypeError(
+        "Google ProfilePage structured data requires a Person or Organization mainEntity with a name or alternateName.",
+      );
+    }
+  }
+
   if (schemaId === "local-business") {
     const address = generated.address as Record<string, unknown> | undefined;
     if (
@@ -463,8 +479,18 @@ export function generateJsonLd(
         (item as Record<string, unknown>)["@type"] !== "ListItem" ||
         !Number.isInteger((item as Record<string, unknown>).position) ||
         Number((item as Record<string, unknown>).position) < 1 ||
-        typeof (item as Record<string, unknown>).name !== "string" ||
-        !(item as Record<string, unknown>).name
+        (
+          schemaId === "breadcrumb"
+            ? typeof (item as Record<string, unknown>).name !== "string" ||
+              !(item as Record<string, unknown>).name
+            : !(
+                (typeof (item as Record<string, unknown>).name === "string" &&
+                  Boolean((item as Record<string, unknown>).name)) ||
+                (typeof (item as Record<string, unknown>).item === "object" &&
+                  item.item !== null &&
+                  typeof (item.item as Record<string, unknown>).name === "string")
+              )
+        )
       ) {
         throw new TypeError(
           `JSON-LD "${schemaId}" itemListElement[${index}] must be a ListItem with a positive position and name.`,
