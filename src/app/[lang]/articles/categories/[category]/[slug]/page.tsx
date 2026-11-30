@@ -240,6 +240,8 @@ export default async function ArticlePage({ params } :ArticlePageProps) {
       );
     }
 
+    const canonicalUrl = `https://metarang.com/${lang}/articles/categories/${article.categorySlug}/${article.slug}`;
+
     // مقالات همان دسته برای Prev/Next
     const { data: categoryArticles } = await supabase
       .from("articles")
