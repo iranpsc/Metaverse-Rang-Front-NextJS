@@ -31,7 +31,7 @@ const schemaIds: JsonLdSchemaId[] = [
   "organization",
   "local-business",
   "profile-page",
-  "real-estate-offer",
+  "real-estate-listing",
   "software-application",
   "video-object",
   "webpage",
@@ -59,6 +59,10 @@ function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown 
         addressCountry: "DE",
       },
     };
+  }
+
+  if (name === "availability" && schemaId === "real-estate-listing") {
+    return "https://schema.org/InStock";
   }
 
   if (name === "offers" && schemaId === "software-application") {
