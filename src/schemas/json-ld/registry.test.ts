@@ -30,7 +30,7 @@ const schemaIds: JsonLdSchemaId[] = [
   "organization",
   "local-business",
   "profile-page",
-  "real-estate-listing",
+  "real-estate-offer",
   "software-application",
   "video-object",
   "webpage",
