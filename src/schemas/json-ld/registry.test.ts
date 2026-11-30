@@ -193,6 +193,18 @@ describe("JSON-LD registry", () => {
     }
   });
 
+  it.each(routeManifest.routes.filter((route) => !route.indexable))(
+    "keeps the $pattern route free of JSON-LD output",
+    (route) => {
+      expect(route.schemaIds).toEqual([]);
+      const pagePath = join(process.cwd(), "src/app/[lang]", route.page);
+      const pageSource = readFileSync(pagePath, "utf8");
+
+      expect(pageSource).not.toContain("<JsonLdScript");
+      expect(pageSource).not.toContain('type="application/ld+json"');
+    },
+  );
+
   it("requires ISO 8601 date values for Article and NewsArticle date fields", () => {
     for (const schemaId of ["article", "article-news"] as const) {
       const definition = getJsonLdSchemaDefinition(schemaId);
