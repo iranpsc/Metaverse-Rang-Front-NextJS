@@ -284,7 +284,7 @@ export default async function NewsCategoryPage({ params }: NewsCategoryPageProps
       ],
     };
     const categoryCollectionValues = {
-      name: `${category} | ${findByUniqueId(mainData, 148)}`,
+      name: `${category || categorySlug} | ${findByUniqueId(mainData, 148) || "MetaRang"}`,
       canonicalUrl: categoryUrl,
       description: categoryDescription,
       lang: lang === "fa" ? "fa-IR" : "en-US",
