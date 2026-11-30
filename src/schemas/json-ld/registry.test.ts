@@ -13,6 +13,7 @@ import {
   validateJsonLdData,
   validateJsonLdRegistry,
   type JsonLdSchemaId,
+  type JsonLdValues,
 } from "./registry";
 
 const schemaIds: JsonLdSchemaId[] = [
@@ -176,14 +177,14 @@ function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown 
   return "Test value";
 }
 
-function createSchemaFixture(schemaId: JsonLdSchemaId) {
+function createSchemaFixture(schemaId: JsonLdSchemaId): JsonLdValues {
   const definition = getJsonLdSchemaDefinition(schemaId);
   return Object.fromEntries(
     definition.placeholders.map((placeholder) => [
       placeholder,
       fixtureForPlaceholder(placeholder, schemaId),
     ]),
-  );
+  ) as JsonLdValues;
 }
 
 describe("JSON-LD registry", () => {
