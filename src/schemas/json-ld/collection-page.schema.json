@@ -20,7 +20,9 @@
     "name",
     "canonicalUrl",
     "description",
-    "lang"
+    "lang",
+    "websiteId",
+    "aboutName"
   ],
   "template": {
     "@context": "https://schema.org",
@@ -28,6 +30,13 @@
     "name": "{{name}}",
     "url": "{{canonicalUrl}}",
     "description": "{{description}}",
-    "inLanguage": "{{lang}}"
+    "inLanguage": "{{lang}}",
+    "isPartOf": {
+      "@id": "{{websiteId}}"
+    },
+    "about": {
+      "@type": "Thing",
+      "name": "{{aboutName}}"
+    }
   }
 }
