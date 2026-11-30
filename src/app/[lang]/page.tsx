@@ -155,7 +155,7 @@ export default async function LangPage({ params }: LangPageProps) {
     return (
       <>
         <JsonLdScript
-          schemaId="professional-service"
+          schemaId="local-business"
           values={{
             name: findByUniqueId(mainData, 1457),
             canonicalUrl: `https://metarang.com/${lang}`,
