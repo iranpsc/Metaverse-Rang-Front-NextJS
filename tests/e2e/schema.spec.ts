@@ -42,105 +42,192 @@ test.describe("server-rendered JSON-LD browser validation", () => {
   test("renders valid registry schemas for every indexable route pattern", async ({ page }) => {
     test.setTimeout(5 * 60_000);
 
-    expect(indexableRoutes).toHaveLength(30);
-
+    const failures: string[] = [];
     const coveredPatterns = new Set<string>();
 
+    const record = (condition: boolean, message: string) => {
+      if (!condition) failures.push(message);
+    };
+
+    record(
+      indexableRoutes.length === 30,
+      `Manifest should contain 30 indexable routes; found ${indexableRoutes.length}.`,
+    );
+
     for (const route of indexableRoutes) {
-      const routePath = createRoutePath(route.pattern);
-      const localizedUrl = `/${locale}${routePath === "/" ? "" : routePath}`;
-      const routeConfig = getJsonLdRouteConfig(localizedUrl);
+      let localizedUrl = route.pattern;
 
-      expect(routeConfig, `${localizedUrl} must resolve to the JSON-LD manifest`).toBeDefined();
-      expect(routeConfig?.indexable, `${localizedUrl} must resolve to an indexable route`).toBe(true);
-      expect(routeConfig?.pattern).toBe(route.pattern);
+      await test.step(route.pattern, async () => {
+        try {
+          const routePath = createRoutePath(route.pattern);
+          localizedUrl = `/${locale}${routePath === "/" ? "" : routePath}`;
+          const routeConfig = getJsonLdRouteConfig(localizedUrl);
 
-      await test.step(localizedUrl, async () => {
-        const response = await page.goto(localizedUrl, {
-          waitUntil: "domcontentloaded",
-          timeout: 20_000,
-        });
+          record(
+            Boolean(routeConfig),
+            `${localizedUrl}: route must resolve to the JSON-LD manifest.`,
+          );
+          record(
+            routeConfig?.indexable === true,
+            `${localizedUrl}: route must resolve as indexable.`,
+          );
+          record(
+            routeConfig?.pattern === route.pattern,
+            `${localizedUrl}: resolved pattern "${routeConfig?.pattern ?? "undefined"}" does not match "${route.pattern}".`,
+          );
 
-        expect(response, `${localizedUrl} must return a document response`).not.toBeNull();
-        expect(response!.status(), `${localizedUrl} must return HTTP 200`).toBe(200);
-        expect(response!.headers()["content-type"] || "").toContain("text/html");
+          if (!routeConfig) return;
 
-        const html = await response!.text();
-        const scripts = Array.from(
-          html.matchAll(
-            /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
-          ),
-          (match) => match[1],
-        );
-
-        expect(scripts.length, `${localizedUrl} must include JSON-LD in the initial server HTML`).toBeGreaterThan(0);
-        await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(scripts.length);
-
-        const emittedSchemaIds: string[] = [];
-
-        for (const [index, script] of scripts.entries()) {
-          let payload: Record<string, unknown>;
-          try {
-            payload = JSON.parse(script) as Record<string, unknown>;
-          } catch (error) {
-            throw new Error(
-              `${localizedUrl}: JSON-LD script #${index + 1} is invalid JSON: ${error instanceof Error ? error.message : String(error)}`,
-            );
-          }
-
-          const candidateSchemaIds = routeConfig!.schemaIds.filter((schemaId) => {
-            const definition = getJsonLdSchemaDefinition(schemaId);
-            return definition.expectedType === "@graph"
-              ? Array.isArray(payload["@graph"])
-              : payload["@type"] === definition.expectedType;
+          const response = await page.goto(localizedUrl, {
+            waitUntil: "domcontentloaded",
+            timeout: 20_000,
           });
 
-          expect(
-            candidateSchemaIds.length,
-            `${localizedUrl}: JSON-LD script #${index + 1} must use a schema declared by the route manifest`,
-          ).toBeGreaterThan(0);
+          if (!response) {
+            failures.push(`${localizedUrl}: navigation returned no document response.`);
+            return;
+          }
 
-          const validationErrors: string[] = [];
-          let validatedSchemaId: string | undefined;
+          record(response.status() === 200, `${localizedUrl}: expected HTTP 200, received ${response.status()}.`);
+          record(
+            (response.headers()["content-type"] || "").includes("text/html"),
+            `${localizedUrl}: response content type is not text/html.`,
+          );
 
-          for (const schemaId of candidateSchemaIds) {
+          const html = await response.text();
+          const scripts = Array.from(
+            html.matchAll(
+              /<script\\b[^>]*type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi,
+            ),
+            (match) => match[1],
+          );
+
+          record(
+            scripts.length > 0,
+            `${localizedUrl}: no JSON-LD script was found in the initial server HTML.`,
+          );
+
+          const domScriptCount = await page.locator('script[type="application/ld+json"]').count();
+          record(
+            domScriptCount === scripts.length,
+            `${localizedUrl}: initial HTML contains ${scripts.length} JSON-LD scripts, but the browser DOM contains ${domScriptCount}.`,
+          );
+
+          const emittedSchemaIds: string[] = [];
+          const scriptMappings: string[] = [];
+
+          for (const [index, script] of scripts.entries()) {
+            let payload: Record<string, unknown>;
+
             try {
-              validateJsonLdData(schemaId, payload);
-              validatedSchemaId = schemaId;
-              break;
+              payload = JSON.parse(script) as Record<string, unknown>;
             } catch (error) {
-              validationErrors.push(error instanceof Error ? error.message : String(error));
+              failures.push(
+                `${localizedUrl}: JSON-LD script #${index + 1} is invalid JSON: ${error instanceof Error ? error.message : String(error)}`,
+              );
+              continue;
+            }
+
+            const candidateSchemaIds = routeConfig.schemaIds.filter((schemaId) => {
+              const definition = getJsonLdSchemaDefinition(schemaId);
+              return definition.expectedType === "@graph"
+                ? Array.isArray(payload["@graph"])
+                : payload["@type"] === definition.expectedType;
+            });
+
+            if (candidateSchemaIds.length === 0) {
+              failures.push(
+                `${localizedUrl}: JSON-LD script #${index + 1} has undeclared @type "${String(payload["@type"] ?? (Array.isArray(payload["@graph"]) ? "@graph" : "missing"))}".`,
+              );
+              continue;
+            }
+
+            const validationErrors: string[] = [];
+            const validSchemaIds: string[] = [];
+
+            for (const schemaId of candidateSchemaIds) {
+              try {
+                validateJsonLdData(schemaId, payload);
+                validSchemaIds.push(schemaId);
+              } catch (error) {
+                validationErrors.push(
+                  `${schemaId}: ${error instanceof Error ? error.message : String(error)}`,
+                );
+              }
+            }
+
+            if (validSchemaIds.length === 0) {
+              failures.push(
+                `${localizedUrl}: JSON-LD script #${index + 1} failed registry validation. ${validationErrors.join(" | ")}`,
+              );
+              continue;
+            }
+
+            // Prefer a schema ID not already assigned to an earlier script when multiple
+            // registry definitions share the same Schema.org @type.
+            const unusedValidIds = validSchemaIds.filter((schemaId) => !emittedSchemaIds.includes(schemaId));
+            const validatedSchemaId = unusedValidIds[0] ?? validSchemaIds[0];
+
+            if (validSchemaIds.length > 1) {
+              failures.push(
+                `${localizedUrl}: JSON-LD script #${index + 1} matches multiple registry schemas (${validSchemaIds.join(", ")}); its schema identity is ambiguous.`,
+              );
+            }
+
+            emittedSchemaIds.push(validatedSchemaId);
+            scriptMappings.push(`#${index + 1} → ${validatedSchemaId}`);
+          }
+
+          const schemaIdCounts = new Map<string, number>();
+          for (const schemaId of emittedSchemaIds) {
+            schemaIdCounts.set(schemaId, (schemaIdCounts.get(schemaId) ?? 0) + 1);
+          }
+
+          for (const [schemaId, count] of schemaIdCounts) {
+            if (count > 1) {
+              failures.push(
+                `${localizedUrl}: schema "${schemaId}" was assigned to ${count} scripts (duplicate mapping). Scripts: ${scriptMappings.join(", ")}.`,
+              );
             }
           }
 
-          expect(
-            validatedSchemaId,
-            `${localizedUrl}: JSON-LD script #${index + 1} failed registry validation: ${validationErrors.join(" | ")}`,
-          ).toBeDefined();
+          const requiredSchemaIds = routeConfig.schemaIds.filter((schemaId) => schemaId !== "item-list");
+          for (const requiredSchemaId of requiredSchemaIds) {
+            record(
+              emittedSchemaIds.includes(requiredSchemaId),
+              `${localizedUrl}: required schema "${requiredSchemaId}" was not emitted. Detected: ${emittedSchemaIds.join(", ") || "none"}.`,
+            );
+          }
 
-          emittedSchemaIds.push(validatedSchemaId!);
+          if (scripts.length > 0 && emittedSchemaIds.length === 0) {
+            failures.push(`${localizedUrl}: none of the emitted JSON-LD scripts passed registry validation.`);
+          }
+
+          coveredPatterns.add(route.pattern);
+        } catch (error) {
+          failures.push(
+            `${localizedUrl}: unexpected route-test error: ${error instanceof Error ? error.stack ?? error.message : String(error)}`,
+          );
         }
-
-        expect(
-          new Set(emittedSchemaIds).size,
-          `${localizedUrl} must not emit duplicate schema types`,
-        ).toBe(emittedSchemaIds.length);
-
-        const requiredSchemaIds = routeConfig!.schemaIds.filter((schemaId) => schemaId !== "item-list");
-        for (const requiredSchemaId of requiredSchemaIds) {
-          expect(
-            emittedSchemaIds,
-            `${localizedUrl} must emit required schema "${requiredSchemaId}"`,
-          ).toContain(requiredSchemaId);
-        }
-
-        coveredPatterns.add(route.pattern);
       });
     }
 
-    expect(
-      [...coveredPatterns].sort(),
-      "Every indexable JSON-LD manifest route pattern must be exercised by the browser test",
-    ).toEqual(indexableRoutes.map((route) => route.pattern).sort());
+    const missingPatterns = indexableRoutes
+      .map((route) => route.pattern)
+      .filter((pattern) => !coveredPatterns.has(pattern));
+
+    record(
+      missingPatterns.length === 0,
+      `Not all indexable manifest routes were exercised. Missing: ${missingPatterns.join(", ") || "none"}.`,
+    );
+
+    const report = failures.length
+      ? [
+          `JSON-LD E2E validation found ${failures.length} failure(s) across ${indexableRoutes.length} indexable route patterns:`,
+          ...failures.map((failure, index) => `${index + 1}. ${failure}`),
+        ].join("\\n")
+      : `All ${indexableRoutes.length} indexable route patterns passed JSON-LD E2E validation.`;
+
+    expect(failures, report).toEqual([]);
   });
 });
