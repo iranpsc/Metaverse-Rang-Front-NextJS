@@ -182,7 +182,12 @@ function resolveTemplateValue(value: unknown, values: JsonLdValues): unknown {
       if (
         nextValue !== undefined &&
         nextValue !== null &&
-        !(typeof nextValue === "string" && !nextValue.trim())
+        !(typeof nextValue === "string" && !nextValue.trim()) &&
+        !(
+          typeof nextValue === "object" &&
+          !Array.isArray(nextValue) &&
+          Object.keys(nextValue as Record<string, unknown>).length === 0
+        )
       ) {
         resolved[key] = nextValue;
       }
