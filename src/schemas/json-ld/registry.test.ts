@@ -61,6 +61,22 @@ function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown 
     };
   }
 
+  if (name === "offers" && schemaId === "software-application") {
+    return { "@type": "Offer", price: 0, priceCurrency: "USD" };
+  }
+
+  if (name === "aggregateRating" && schemaId === "software-application") {
+    return { "@type": "AggregateRating", ratingValue: 4.5, ratingCount: 100 };
+  }
+
+  if (name === "review" && schemaId === "software-application") {
+    return {
+      "@type": "Review",
+      author: { "@type": "Person", name: "Test reviewer" },
+      reviewRating: { "@type": "Rating", ratingValue: 5, bestRating: 5 },
+    };
+  }
+
   if (name === "address") {
     return {
       "@type": "PostalAddress",
@@ -228,6 +244,29 @@ describe("JSON-LD registry", () => {
     ).toThrow(/datePublished/);
   });
 
+
+  it("requires Google SoftwareApplication offer price and a rating or review", () => {
+    expect(() =>
+      generateJsonLd("software-application", {
+        name: "Test app",
+        canonicalUrl: fixtureUrl,
+        offers: { "@type": "Offer", price: 0 },
+      }),
+    ).toThrow(/aggregateRating or review/);
+
+    expect(() =>
+      generateJsonLd("software-application", {
+        name: "Test app",
+        canonicalUrl: fixtureUrl,
+        offers: { "@type": "Offer" },
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: 4.5,
+          ratingCount: 100,
+        },
+      }),
+    ).toThrow(/offers.price/);
+  });
 
   it("uses Google ProfilePage markup with a Person mainEntity for citizen profiles", () => {
     const route = getJsonLdRouteConfig("/fa/citizens/hm-2000001");
