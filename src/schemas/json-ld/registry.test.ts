@@ -65,6 +65,8 @@ function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown 
     return "https://schema.org/InStock";
   }
 
+  if (name === "priceCurrency") return "USD";
+
   if (name === "offers" && schemaId === "software-application") {
     return { "@type": "Offer", price: 0, priceCurrency: "USD" };
   }
