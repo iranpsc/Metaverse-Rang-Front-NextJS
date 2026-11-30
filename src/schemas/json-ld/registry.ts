@@ -256,7 +256,7 @@ function isValidIsoDateTime(value: unknown): value is string {
   return (
     typeof value === "string" &&
     value.includes("T") &&
-    /(?:Z|[+-](?:0\\d|1[0-4]):[0-5]\\d)$/.test(value) &&
+    /(?:Z|[+-](?:0\d|1[0-4]):[0-5]\d)$/.test(value) &&
     isValidIsoDate(value)
   );
 }
