@@ -365,6 +365,94 @@ export function validateJsonLdRegistry(): string[] {
   return issues;
 }
 
+function validateListItems(
+  items: unknown,
+  schemaId: "breadcrumb" | "item-list",
+): void {
+  if (
+    !Array.isArray(items) ||
+    items.length === 0 ||
+    (schemaId === "breadcrumb" && items.length < 2)
+  ) {
+    throw new TypeError(
+      schemaId === "breadcrumb"
+        ? "Google BreadcrumbList rich results require at least two ListItems."
+        : 'JSON-LD "item-list" requires a non-empty itemListElement array.',
+    );
+  }
+
+  let previousPosition = 0;
+  items.forEach((item, index) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      throw new TypeError(
+        `JSON-LD "${schemaId}" itemListElement[${index}] must be a ListItem object.`,
+      );
+    }
+
+    const itemRecord = item as Record<string, unknown>;
+    const nestedItem = itemRecord.item;
+    const nestedItemHasName =
+      typeof nestedItem === "object" &&
+      nestedItem !== null &&
+      !Array.isArray(nestedItem) &&
+      typeof (nestedItem as Record<string, unknown>).name === "string";
+    const hasName =
+      typeof itemRecord.name === "string" && Boolean(itemRecord.name.trim());
+    const itemTarget = itemRecord.item;
+    const itemTargetIsValid =
+      isHttpUrl(itemTarget) ||
+      (typeof itemTarget === "object" &&
+        itemTarget !== null &&
+        !Array.isArray(itemTarget) &&
+        isHttpUrl((itemTarget as Record<string, unknown>)["@id"]));
+
+    if (
+      itemRecord["@type"] !== "ListItem" ||
+      !Number.isInteger(itemRecord.position) ||
+      Number(itemRecord.position) < 1 ||
+      (schemaId === "breadcrumb" && Number(itemRecord.position) !== index + 1) ||
+      (schemaId === "item-list" && Number(itemRecord.position) <= previousPosition) ||
+      (schemaId === "breadcrumb" ? !hasName : !hasName && !nestedItemHasName) ||
+      (schemaId === "breadcrumb" &&
+        (index < items.length - 1 || itemTarget !== undefined) &&
+        !itemTargetIsValid)
+    ) {
+      throw new TypeError(
+        `JSON-LD "${schemaId}" itemListElement[${index}] must be a ListItem with a valid position and name.`,
+      );
+    }
+
+    previousPosition = Number(itemRecord.position);
+  });
+}
+
+function validateFaqQuestions(value: unknown): void {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new TypeError("Google FAQPage structured data requires at least one Question.");
+  }
+
+  value.forEach((question, index) => {
+    if (!question || typeof question !== "object" || Array.isArray(question)) {
+      throw new TypeError(`FAQPage mainEntity[${index}] must be a Question object.`);
+    }
+
+    const questionRecord = question as Record<string, unknown>;
+    const answer = questionRecord.acceptedAnswer as Record<string, unknown> | undefined;
+    if (
+      questionRecord["@type"] !== "Question" ||
+      typeof questionRecord.name !== "string" ||
+      !questionRecord.name.trim() ||
+      answer?.["@type"] !== "Answer" ||
+      typeof answer.text !== "string" ||
+      !answer.text.trim()
+    ) {
+      throw new TypeError(
+        `FAQPage mainEntity[${index}] must include a named Question and an acceptedAnswer with text.`,
+      );
+    }
+  });
+}
+
 export function validateJsonLdData(
   schemaId: JsonLdSchemaId,
   data: unknown,
@@ -414,6 +502,12 @@ export function validateJsonLdData(
       )
     ) {
       throw new TypeError(`JSON-LD "${schemaId}" graph must contain typed schema objects.`);
+    }
+
+    for (const node of graph as Array<Record<string, unknown>>) {
+      if (node["@type"] === "BreadcrumbList") {
+        validateListItems(node.itemListElement, "breadcrumb");
+      }
     }
   } else if (generated["@type"] !== definition.expectedType) {
     throw new TypeError(
@@ -514,68 +608,19 @@ export function validateJsonLdData(
     }
   }
 
-  if (schemaId === "breadcrumb" || schemaId === "item-list") {
-    const items = generated.itemListElement;
-    if (
-      !Array.isArray(items) ||
-      items.length === 0 ||
-      (schemaId === "breadcrumb" && items.length < 2)
-    ) {
-      throw new TypeError(
-        schemaId === "breadcrumb"
-          ? "Google BreadcrumbList rich results require at least two ListItems."
-          : `JSON-LD "${schemaId}" requires a non-empty itemListElement array.`,
-      );
-    }
+  if (schemaId === "faq-page") {
+    validateFaqQuestions(generated.mainEntity);
+  }
 
-    if (
-      schemaId === "item-list" &&
-      generated.numberOfItems !== undefined &&
-      generated.numberOfItems !== items.length
-    ) {
+  if (schemaId === "item-list" && generated.numberOfItems !== undefined) {
+    const items = generated.itemListElement;
+    if (!Array.isArray(items) || generated.numberOfItems !== items.length) {
       throw new TypeError('JSON-LD "item-list" numberOfItems must match itemListElement length.');
     }
+  }
 
-    let previousPosition = 0;
-    items.forEach((item, index) => {
-      if (!item || typeof item !== "object" || Array.isArray(item)) {
-        throw new TypeError(
-          `JSON-LD "${schemaId}" itemListElement[${index}] must be a ListItem object.`,
-        );
-      }
-
-      const itemRecord = item as Record<string, unknown>;
-      const nestedItem = itemRecord.item;
-      const nestedItemHasName =
-        typeof nestedItem === "object" &&
-        nestedItem !== null &&
-        !Array.isArray(nestedItem) &&
-        typeof (nestedItem as Record<string, unknown>).name === "string";
-      const hasName =
-        typeof itemRecord.name === "string" && Boolean(itemRecord.name.trim());
-      const itemTarget = itemRecord.item;
-      const itemTargetIsValid =
-        isHttpUrl(itemTarget) ||
-        (typeof itemTarget === "object" &&
-          itemTarget !== null &&
-          !Array.isArray(itemTarget) &&
-          isHttpUrl((itemTarget as Record<string, unknown>)["@id"]));
-
-      if (
-        itemRecord["@type"] !== "ListItem" ||
-        !Number.isInteger(itemRecord.position) ||
-        Number(itemRecord.position) < 1 ||
-        (schemaId === "breadcrumb" && Number(itemRecord.position) !== index + 1) ||
-        (schemaId === "item-list" && Number(itemRecord.position) <= previousPosition) ||
-        (schemaId === "breadcrumb" ? !hasName : !hasName && !nestedItemHasName) ||
-        (schemaId === "breadcrumb" && (index < items.length - 1 || itemTarget !== undefined) && !itemTargetIsValid)
-      ) {
-        throw new TypeError(
-          `JSON-LD "${schemaId}" itemListElement[${index}] must be a ListItem with a positive position and name.`,
-        );
-      }
-      previousPosition = Number(itemRecord.position);
-    });
+  if (schemaId === "breadcrumb" || schemaId === "item-list") {
+    validateListItems(generated.itemListElement, schemaId);
   }
 
   return generated;
