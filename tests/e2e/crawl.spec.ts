@@ -382,6 +382,8 @@ test.describe("public static route browser crawl @seo", () => {
           status: null,
           title: "",
           outcome: "failed",
+          schemaCount: 0,
+          schemaIds: [],
         };
         pageResults.push(pageResult);
         let currentStage: CrawlFailure["stage"] = "page-crawl";
