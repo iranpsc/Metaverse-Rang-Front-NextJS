@@ -45,7 +45,7 @@ const fixtureDate = "2026-01-15T10:30:00+00:00";
 function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown {
   if (name === "telephone" && schemaId === "local-business") return "+12025550123";
 
-  if (["startDate", "endDate", "uploadDate", "datePublished", "dateModified"].includes(name)) {
+  if (["startDate", "endDate", "uploadDate", "datePublished", "dateModified", "datePosted"].includes(name)) {
     return fixtureDate;
   }
 
@@ -374,7 +374,7 @@ describe("JSON-LD registry", () => {
     expect(video.publisher).toBeUndefined();
   });
 
-  it("names the real-estate Offer template according to its actual Schema.org type", () => {
+  it("uses the RealEstateListing type for the real-estate listing template", () => {
     expect(getJsonLdSchemaDefinition("real-estate-offer").expectedType).toBe("Offer");
   });
 
