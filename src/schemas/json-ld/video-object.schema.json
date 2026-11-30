@@ -16,7 +16,7 @@
     "name": "string",
     "description": "string",
     "thumbnailUrl": "url",
-    "uploadDate": "iso-date",
+    "uploadDate": "iso-datetime",
     "contentUrl": "url",
     "url": "url",
     "interactionStatistic": "array",
