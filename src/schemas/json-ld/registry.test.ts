@@ -305,6 +305,21 @@ describe("JSON-LD registry", () => {
     expect(getJsonLdSchemaDefinition("real-estate-offer").expectedType).toBe("Offer");
   });
 
+  it("validates the optional VideoObject creator when present", () => {
+    const validVideo = generateJsonLd("video-object", createSchemaFixture("video-object"));
+    expect(validVideo.creator).toMatchObject({ "@type": "Organization", name: "Test entity" });
+
+    expect(() =>
+      generateJsonLd("video-object", {
+        name: "Test video",
+        description: "Video description",
+        thumbnailUrl: fixtureUrl,
+        uploadDate: fixtureDate,
+        creator: { "@type": "Thing", name: "Invalid creator type" },
+      }),
+    ).toThrow(/creator/);
+  });
+
   it("uses a supported Schema.org type in the whitepaper graph", () => {
     const whitepaper = generateJsonLd("whitepaper-page", createSchemaFixture("whitepaper-page"));
     const graph = whitepaper["@graph"] as Array<Record<string, unknown>>;
