@@ -146,7 +146,7 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
 
     return (
       <>
-        {videoTitle && videoDescription && videoThumbnail && videoUploadDate ? (
+        {videoTitle && videoThumbnail && videoUploadDate ? (
           <JsonLdScript schemaId="video-object" values={singleVideoSchemaValues} />
         ) : null}
         {relatedVideoItems.length > 0 ? (
