@@ -18,6 +18,9 @@
     "thumbnailUrl": "url",
     "uploadDate": "iso-date",
     "contentUrl": "url",
+    "url": "url",
+    "publisher": "object",
+    "interactionStatistic": "array",
     "embedUrl": "url",
     "creator": "object"
   },
