@@ -158,12 +158,6 @@ export default async function NewsCategoriesContent({
       { "@type": "ListItem", position: 3, name: "دسته‌بندی اخبار", item: fullPageUrl },
     ],
   };
-  const collectionPageValues = {
-    name: "دسته‌بندی اخبار متاورس رنگ",
-    canonicalUrl: fullPageUrl,
-    description: "دسته‌بندی و فهرست اخبار متاورس رنگ",
-    lang: lang === "fa" ? "fa-IR" : "en-US",
-  };
   const categoryListValues = {
     name: "دسته‌بندی‌های اخبار",
     canonicalUrl: fullPageUrl,
@@ -174,7 +168,6 @@ export default async function NewsCategoriesContent({
   return (
     <>
       <JsonLdScript schemaId="breadcrumb" values={breadcrumbValues} />
-      <JsonLdScript schemaId="collection-page" values={collectionPageValues} />
       {categoryItems.length > 0 ? (
         <JsonLdScript schemaId="item-list" values={categoryListValues} />
       ) : null}
