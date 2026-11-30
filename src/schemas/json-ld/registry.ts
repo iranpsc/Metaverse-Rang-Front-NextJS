@@ -319,6 +319,10 @@ export function validateJsonLdRegistry(): string[] {
     }
     seenPatterns.add(route.pattern);
 
+    if (new Set(route.schemaIds).size !== route.schemaIds.length) {
+      issues.push(`Route "${route.pattern}" contains duplicate schema IDs.`);
+    }
+
     for (const schemaId of route.schemaIds) {
       if (!(schemaId in definitions)) {
         issues.push(`Unknown schema "${schemaId}" referenced by route "${route.pattern}".`);
@@ -504,7 +508,15 @@ export function validateJsonLdData(
       throw new TypeError(`JSON-LD "${schemaId}" graph must contain typed schema objects.`);
     }
 
+    const graphIds = new Set<string>();
     for (const node of graph as Array<Record<string, unknown>>) {
+      if (typeof node["@id"] === "string") {
+        if (graphIds.has(node["@id"])) {
+          throw new TypeError(`JSON-LD "${schemaId}" graph contains duplicate @id "${node["@id"]}".`);
+        }
+        graphIds.add(node["@id"]);
+      }
+
       if (node["@type"] === "BreadcrumbList") {
         validateListItems(node.itemListElement, "breadcrumb");
       }
