@@ -23,7 +23,9 @@
     "image": "url",
     "logo": "url",
     "email": "string",
-    "alternateName": "string"
+    "alternateName": "string",
+    "address.addressLocality": "string",
+    "address.addressRegion": "string"
   },
   "placeholders": [
     "name",
