@@ -198,6 +198,7 @@ export default async function NewsPage({ params }: NewsPageProps) {
       name: "MetaRang",
       canonicalUrl: baseUrl,
       logoUrl: imageUrl,
+      entityId: `${baseUrl}#organization`,
     };
     const newsWebsiteValues = {
       name: "MetaRang",
