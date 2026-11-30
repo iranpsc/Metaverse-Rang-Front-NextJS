@@ -80,6 +80,10 @@ function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown 
     return [fixtureUrl];
   }
 
+  if (name === "mainEntity" && schemaId === "profile-page") {
+    return { "@type": "Person", name: "Test person" };
+  }
+
   if ([
     "author",
     "publisher",
@@ -181,10 +185,27 @@ describe("JSON-LD registry", () => {
   });
 
 
-  it("uses Google ProfilePage markup for citizen profiles", () => {
+  it("uses Google ProfilePage markup with a Person mainEntity for citizen profiles", () => {
     const route = getJsonLdRouteConfig("/fa/citizens/hm-2000001");
     expect(route?.schemaIds).toContain("profile-page");
     expect(route?.schemaIds).not.toContain("citizen-person");
+
+    const profile = generateJsonLd("profile-page", createSchemaFixture("profile-page"));
+    expect(profile.mainEntity).toMatchObject({ "@type": "Person", name: "Test person" });
+
+    expect(() =>
+      generateJsonLd("profile-page", {
+        name: "Invalid profile",
+        canonicalUrl: fixtureUrl,
+        mainEntity: { "@type": "Thing", name: "Not a person or organization" },
+      }),
+    ).toThrow(/mainEntity/);
+  });
+
+  it("uses CollectionPage rather than LocalBusiness for the citizen directory", () => {
+    const route = getJsonLdRouteConfig("/fa/citizens");
+    expect(route?.schemaIds).toContain("collection-page");
+    expect(route?.schemaIds).not.toContain("local-business");
   });
 
   it("does not emit incomplete SoftwareApplication rich-result markup for version pages", () => {
