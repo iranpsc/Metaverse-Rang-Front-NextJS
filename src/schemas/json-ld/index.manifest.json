@@ -84,7 +84,7 @@
       "pattern": "/citizens",
       "page": "citizens/page.tsx",
       "schemaIds": [
-        "local-business"
+        "collection-page"
       ],
       "indexable": true
     },
