@@ -268,6 +268,23 @@ describe("JSON-LD registry", () => {
     ).toThrow(/itemListElement|position/);
   });
 
+  it("requires at least two Google breadcrumb items and a destination for non-final items", () => {
+    expect(() =>
+      generateJsonLd("breadcrumb", {
+        items: [{ "@type": "ListItem", position: 1, name: "Only item" }],
+      }),
+    ).toThrow(/at least two/);
+
+    expect(() =>
+      generateJsonLd("breadcrumb", {
+        items: [
+          { "@type": "ListItem", position: 1, name: "Home" },
+          { "@type": "ListItem", position: 2, name: "Current page" },
+        ],
+      }),
+    ).toThrow(/itemListElement/);
+  });
+
   it("keeps the Google-required VideoObject fields mandatory and uses creator semantics", () => {
     expect(getJsonLdSchemaDefinition("video-object").requiredFields).toEqual(
       expect.arrayContaining(["name", "thumbnailUrl", "uploadDate"]),
