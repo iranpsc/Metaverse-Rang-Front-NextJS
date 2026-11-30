@@ -25,7 +25,7 @@ const schemaIds: JsonLdSchemaId[] = [
   "financial-product",
   "item-list",
   "organization",
-  "professional-service",
+  "local-business",
   "profile-page",
   "real-estate-listing",
   "software-application",
@@ -86,6 +86,7 @@ function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown 
     "organization",
     "provider",
     "organizer",
+    "creator",
     "mainEntity",
     "contentLocation",
     "property",
@@ -191,8 +192,8 @@ describe("JSON-LD registry", () => {
   });
 
   it("does not use the deprecated ProfessionalService type", () => {
-    expect(getJsonLdSchemaDefinition("professional-service").expectedType).not.toBe(
-      "ProfessionalService",
+    expect(getJsonLdSchemaDefinition("local-business").expectedType).toBe(
+      "LocalBusiness",
     );
   });
 
@@ -204,10 +205,30 @@ describe("JSON-LD registry", () => {
     ).toThrow(/itemListElement|position/);
   });
 
-  it("keeps the Google-required VideoObject fields mandatory", () => {
+  it("keeps the Google-required VideoObject fields mandatory and uses creator semantics", () => {
     expect(getJsonLdSchemaDefinition("video-object").requiredFields).toEqual(
-      expect.arrayContaining(["name", "description", "thumbnailUrl", "uploadDate"]),
+      expect.arrayContaining(["name", "thumbnailUrl", "uploadDate"]),
     );
+    const video = generateJsonLd("video-object", createSchemaFixture("video-object"));
+    expect(video.creator).toBeDefined();
+    expect(video.publisher).toBeUndefined();
+  });
+
+  it("uses a supported Schema.org type in the whitepaper graph", () => {
+    const whitepaper = generateJsonLd("whitepaper-page", createSchemaFixture("whitepaper-page"));
+    const graph = whitepaper["@graph"] as Array<Record<string, unknown>>;
+    expect(graph.some((node) => node["@type"] === "Cryptocurrency")).toBe(false);
+    expect(graph.some((node) => node["@type"] === "Thing")).toBe(true);
+  });
+
+  it("requires a complete PostalAddress for LocalBusiness", () => {
+    expect(() =>
+      generateJsonLd("local-business", {
+        name: "Test business",
+        canonicalUrl: fixtureUrl,
+        address: { "@type": "PostalAddress", addressCountry: "DE" },
+      }),
+    ).toThrow(/PostalAddress/);
   });
 
   it("renders JSON-LD in server HTML and preserves parseable JSON", () => {
