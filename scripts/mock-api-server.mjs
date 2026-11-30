@@ -45,7 +45,9 @@ const videoFixture = {
   slug: "1",
   title: "Sandbox tutorial video",
   description: "Deterministic tutorial content used by isolated end-to-end tests.",
-  image_url: "/team.webp",
+  // VideoObject requires an absolute HTTP(S) thumbnail URL; a local relative
+  // asset is intentionally not accepted by the page schema builder.
+  image_url: "https://metarang.com/team.webp",
   upload_date: "2026-10-01",
   category: {
     id: 10,
