@@ -285,6 +285,10 @@ function matchesFieldType(value: unknown, fieldType: string): boolean {
       return isValidIsoDate(value);
     case "iso-datetime":
       return isValidIsoDateTime(value);
+    case "country-code":
+      return typeof value === "string" && /^[A-Z]{2}$/.test(value);
+    case "international-phone":
+      return typeof value === "string" && /^\\+[1-9]\\d{6,14}$/.test(value);
     case "array":
       return Array.isArray(value) && value.length > 0 &&
         value.every((item) => item !== null && item !== undefined);
@@ -490,8 +494,9 @@ export function validateJsonLdData(
       if (
         itemRecord["@type"] !== "ListItem" ||
         !Number.isInteger(itemRecord.position) ||
-        Number(itemRecord.position) < 1 ||
-        (schemaId === "breadcrumb" ? !hasName : !hasName && !nestedItemHasName)
+        Number(itemRecord.position) !== index + 1 ||
+        (schemaId === "breadcrumb" ? !hasName : !hasName && !nestedItemHasName) ||
+        (schemaId === "breadcrumb" && index < items.length - 1 && !isHttpUrl(itemRecord.item))
       ) {
         throw new TypeError(
           `JSON-LD "${schemaId}" itemListElement[${index}] must be a ListItem with a positive position and name.`,
