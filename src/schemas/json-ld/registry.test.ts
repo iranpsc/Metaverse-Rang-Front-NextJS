@@ -76,6 +76,9 @@ function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown 
 
   if (name === "sameAs") return [fixtureUrl];
   if (name === "images") return [fixtureUrl];
+  if (name === "imageUrl" && ["article", "article-news"].includes(schemaId)) {
+    return [fixtureUrl];
+  }
 
   if ([
     "author",
@@ -98,10 +101,6 @@ function fixtureForPlaceholder(name: string, schemaId: JsonLdSchemaId): unknown 
     ["baseUrl", "canonicalUrl", "profileUrl"].includes(name)
   ) {
     return fixtureUrl;
-  }
-
-  if (name === "imageUrl" && ["article", "article-news"].includes(schemaId)) {
-    return [fixtureUrl];
   }
 
   return "Test value";
@@ -144,7 +143,7 @@ describe("JSON-LD registry", () => {
 
   it("resolves localized static and dynamic route patterns from the manifest", () => {
     expect(getJsonLdRouteConfig("/fa")?.pattern).toBe("/");
-    expect(getJsonLdRouteConfig("/en/news/example-article")?.pattern).toBe(
+    expect(getJsonLdRouteConfig("/en/news/categories/general/example-article")?.pattern).toBe(
       "/news/categories/[category]/[slug]",
     );
     expect(getJsonLdRouteConfig("/fa/versions/1.2.3")?.pattern).toBe(
