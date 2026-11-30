@@ -18,13 +18,19 @@
   "placeholders": [
     "name",
     "canonicalUrl",
-    "lang"
+    "lang",
+    "entityId",
+    "publisherId"
   ],
   "template": {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "{{name}}",
     "url": "{{canonicalUrl}}",
-    "inLanguage": "{{lang}}"
+    "inLanguage": "{{lang}}",
+    "@id": "{{entityId}}",
+    "publisher": {
+      "@id": "{{publisherId}}"
+    }
   }
 }
