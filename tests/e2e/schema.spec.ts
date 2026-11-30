@@ -107,11 +107,17 @@ test.describe("server-rendered JSON-LD browser validation", () => {
             `${localizedUrl}: no JSON-LD script was found in the initial server HTML.`,
           );
 
-          const domScriptCount = await page.locator('script[type="application/ld+json"]').count();
-          record(
-            domScriptCount === scripts.length,
-            `${localizedUrl}: initial HTML contains ${scripts.length} JSON-LD scripts, but the browser DOM contains ${domScriptCount}.`,
-          );
+          const domScripts = page.locator('script[type="application/ld+json"]');
+          try {
+            // Suspense can stream JSON-LD after domcontentloaded. Wait for the
+            // browser parser to attach all scripts found in the completed HTML.
+            await expect(domScripts).toHaveCount(scripts.length, { timeout: 15_000 });
+          } catch {
+            const domScriptCount = await domScripts.count();
+            failures.push(
+              `${localizedUrl}: completed HTML contains ${scripts.length} JSON-LD scripts, but the browser DOM contains ${domScriptCount} after waiting for streamed content.`,
+            );
+          }
 
           const emittedSchemaIds: string[] = [];
           const scriptMappings: string[] = [];
