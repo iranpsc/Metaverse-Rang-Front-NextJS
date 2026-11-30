@@ -163,11 +163,11 @@ export default async function LangPage({ params }: LangPageProps) {
             address: {
               "@type": "PostalAddress",
               streetAddress: "میرداماد، 824H+JG2",
-              addressCountry: "ایران",
+              addressCountry: "IR",
               addressRegion: "استان قزوین",
               addressLocality: "قزوین",
             },
-            telephone: "09120820120",
+            telephone: "+989120820120",
             imageUrl: "https://s3.metarang.com/metarang/logo/metarang-logo-512.png",
             logoUrl: "https://s3.metarang.com/metarang/logo/metarang-logo-512.png",
             email: "info@metarang.com",
