@@ -212,8 +212,9 @@
       "page": "news/page.tsx",
       "schemaIds": [
         "breadcrumb",
-        "collection-page",
-        "item-list"
+        "organization",
+        "website",
+        "collection-page"
       ],
       "indexable": true
     },
