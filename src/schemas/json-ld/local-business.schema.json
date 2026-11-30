@@ -1,0 +1,52 @@
+{
+  "schemaId": "local-business",
+  "version": "1.0.0",
+  "expectedType": "LocalBusiness",
+  "requiredFields": [
+    "@context",
+    "@type",
+    "name",
+    "url",
+    "address.streetAddress",
+    "address.addressCountry"
+  ],
+  "fieldTypes": {
+    "@context": "string",
+    "@type": "string",
+    "name": "string",
+    "url": "url",
+    "description": "string",
+    "address": "object",
+    "address.streetAddress": "string",
+    "address.addressCountry": "string",
+    "telephone": "string",
+    "image": "url",
+    "logo": "url",
+    "email": "string",
+    "alternateName": "string"
+  },
+  "placeholders": [
+    "name",
+    "canonicalUrl",
+    "description",
+    "address",
+    "telephone",
+    "imageUrl",
+    "logoUrl",
+    "email",
+    "alternateName"
+  ],
+  "template": {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "{{name}}",
+    "address": "{{address}}",
+    "image": "{{imageUrl}}",
+    "telephone": "{{telephone}}",
+    "url": "{{canonicalUrl}}",
+    "logo": "{{logoUrl}}",
+    "email": "{{email}}",
+    "description": "{{description}}",
+    "alternateName": "{{alternateName}}"
+  }
+}
