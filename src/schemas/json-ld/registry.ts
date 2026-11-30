@@ -470,8 +470,16 @@ export function validateJsonLdData(
 
   if (schemaId === "breadcrumb" || schemaId === "item-list") {
     const items = generated.itemListElement;
-    if (!Array.isArray(items) || items.length === 0) {
-      throw new TypeError(`JSON-LD "${schemaId}" requires a non-empty itemListElement array.`);
+    if (
+      !Array.isArray(items) ||
+      items.length === 0 ||
+      (schemaId === "breadcrumb" && items.length < 2)
+    ) {
+      throw new TypeError(
+        schemaId === "breadcrumb"
+          ? "Google BreadcrumbList rich results require at least two ListItems."
+          : `JSON-LD "${schemaId}" requires a non-empty itemListElement array.`,
+      );
     }
 
     items.forEach((item, index) => {
@@ -490,13 +498,20 @@ export function validateJsonLdData(
         typeof (nestedItem as Record<string, unknown>).name === "string";
       const hasName =
         typeof itemRecord.name === "string" && Boolean(itemRecord.name.trim());
+      const itemTarget = itemRecord.item;
+      const itemTargetIsValid =
+        isHttpUrl(itemTarget) ||
+        (typeof itemTarget === "object" &&
+          itemTarget !== null &&
+          !Array.isArray(itemTarget) &&
+          isHttpUrl((itemTarget as Record<string, unknown>)["@id"]));
 
       if (
         itemRecord["@type"] !== "ListItem" ||
         !Number.isInteger(itemRecord.position) ||
         Number(itemRecord.position) !== index + 1 ||
         (schemaId === "breadcrumb" ? !hasName : !hasName && !nestedItemHasName) ||
-        (schemaId === "breadcrumb" && index < items.length - 1 && !isHttpUrl(itemRecord.item))
+        (schemaId === "breadcrumb" && (index < items.length - 1 || itemTarget !== undefined) && !itemTargetIsValid)
       ) {
         throw new TypeError(
           `JSON-LD "${schemaId}" itemListElement[${index}] must be a ListItem with a positive position and name.`,
