@@ -427,9 +427,12 @@ export function validateJsonLdData(
     if (
       location?.["@type"] !== "Place" ||
       address?.["@type"] !== "PostalAddress" ||
-      !location.name ||
-      !address.streetAddress ||
-      !address.addressCountry
+      typeof location.name !== "string" ||
+      !location.name.trim() ||
+      typeof address.streetAddress !== "string" ||
+      !address.streetAddress.trim() ||
+      typeof address.addressCountry !== "string" ||
+      !/^[A-Z]{2}$/.test(address.addressCountry)
     ) {
       throw new TypeError(
         'Google Event rich results require a physical Place with a complete PostalAddress.',
