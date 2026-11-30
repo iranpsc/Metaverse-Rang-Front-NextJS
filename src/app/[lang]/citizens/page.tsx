@@ -79,21 +79,12 @@ export default async function CitizensPage({ params }: CitizensPageProps) {
 
     const description = (findByUniqueId(mainData, 596) || "").trim().slice(0, 155);
     const citizenListSchemaValues = {
-      name: `${description} | ${findByUniqueId(mainData, 148) || "MetaRang"}`,
+      name: findByUniqueId(mainData, 593) || "Citizens",
       canonicalUrl: `https://metarang.com/${lang}/citizens`,
       description,
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: "میرداماد، 824H+JG2",
-        addressCountry: "ایران",
-        addressRegion: "استان قزوین",
-        addressLocality: "قزوین",
-      },
-      telephone: "09120820120",
-      imageUrl: "https://s3.metarang.com/metarang/logo/metarang-logo-512.png",
-      logoUrl: "https://s3.metarang.com/metarang/logo/metarang-logo-512.png",
-      email: "info@metarang.com",
-      alternateName: "MetaRGB",
+      lang: lang === "fa" ? "fa-IR" : "en-US",
+      websiteId: "https://metarang.com/#website",
+      aboutName: findByUniqueId(mainData, 593) || "Citizens",
     };
 
     return (
