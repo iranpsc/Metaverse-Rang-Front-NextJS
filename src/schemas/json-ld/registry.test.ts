@@ -1,7 +1,10 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import JsonLdScript from "./JsonLdScript";
+import routeManifest from "./index.manifest.json";
 import {
   generateJsonLd,
   getJsonLdRouteConfig,
@@ -158,6 +161,17 @@ describe("JSON-LD registry", () => {
     expect(getJsonLdRouteConfig("/about")).toBeUndefined();
     expect(getJsonLdRouteConfig("/not-a-locale/news")).toBeUndefined();
   });
+
+  it.each(routeManifest.routes.filter((route) => route.indexable))(
+    "renders the central JSON-LD component on the $pattern route without inline schema scripts",
+    (route) => {
+      const pagePath = join(process.cwd(), "src/app/[lang]", route.page);
+      const pageSource = readFileSync(pagePath, "utf8");
+
+      expect(pageSource).toContain("<JsonLdScript");
+      expect(pageSource).not.toContain('type="application/ld+json"');
+    },
+  );
 
   it("keeps the admin routes non-indexable and without schema output", () => {
     for (const pathname of ["/fa/admin", "/fa/news/admin"]) {
