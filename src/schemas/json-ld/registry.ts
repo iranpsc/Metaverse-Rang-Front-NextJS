@@ -498,6 +498,14 @@ export function validateJsonLdData(
       );
     }
 
+    if (
+      schemaId === "item-list" &&
+      generated.numberOfItems !== undefined &&
+      generated.numberOfItems !== items.length
+    ) {
+      throw new TypeError('JSON-LD "item-list" numberOfItems must match itemListElement length.');
+    }
+
     let previousPosition = 0;
     items.forEach((item, index) => {
       if (!item || typeof item !== "object" || Array.isArray(item)) {
