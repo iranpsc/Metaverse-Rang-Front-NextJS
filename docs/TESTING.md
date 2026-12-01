@@ -61,7 +61,7 @@ The E2E run writes `playwright-report/google-rich-results-candidates.json` and `
 The schema workflow runs `npm run test:schema:offline` after the browser E2E test. It validates every distinct JSON-LD payload captured from all active mock locales and indexable route patterns using `@schemaorg-rs/wasm`.
 
 - Engine: Rust/WebAssembly validator, executed locally by Node.js
-- Mode: `baseline` (Schema.org vocabulary validation; not Google rich-result eligibility)
+- Mode: `google` (Schema.org vocabulary validation plus supported Google rich-result eligibility profiles)
 - Vocabulary bundled by package `@schemaorg-rs/wasm@0.3.0`: Schema.org 30.0
 - Input artifact: `playwright-report/schemaorg-input.json`
 - Reports: `playwright-report/schemaorg-validation-report.json` and `.md`
@@ -71,6 +71,19 @@ No API key, external validation endpoint, network request, account, or post-depl
 
 **Version limitation:** the published WASM package currently bundles Schema.org vocabulary 30.0, while the upstream Schema.org release reviewed for this change is 30.1. The report records the actual bundled version. Review the package's release/vocabulary version before upgrading or claiming parity with the latest upstream vocabulary.
 
-This local validator is an independent implementation, not the official Schema.org Validator and not Google's Rich Results Test. It provides deterministic offline pre-merge validation. After deployment, follow [the full Google validation procedure](./JSON-LD-GOOGLE-VALIDATION.md) and test representative publicly accessible URLs with Google Rich Results Test and Schema.org Validator.
+The `google` profile is limited to the seven types currently implemented by `schemaorg-rs` (Product, Article/NewsArticle/BlogPosting, FAQPage restricted, BreadcrumbList, LocalBusiness, Event, Recipe). It does not certify Organization, ProfilePage, or VideoObject. This independent validator is not Google's Rich Results Test or the official Schema.org Validator.
+
+### schema-beacon Google rich-result checks (required in PR CI)
+
+After the schema E2E and `schemaorg-rs` Google-profile check, CI runs the pinned `MrLouisWright/schema-beacon` GitHub Action over one synthetic HTML file per distinct captured JSON-LD payload.
+
+- Input: `playwright-report/schema-beacon-input/`
+- Route mapping: `playwright-report/schema-beacon-input-manifest.json`
+- JSON report: `playwright-report/schema-beacon-report.json`
+- Configuration: `.schema-beacon.json`
+- Blocking threshold: `high`; missing required fields and malformed JSON-LD fail CI. Lower-severity recommendations are reported but do not fail the job.
+- No npm package token or external validation API is required; the action runs its bundled CLI.
+
+The generated HTML contains the exact captured JSON-LD graph but not the full rendered page body. This check is an offline third-party rule engine, not Google's official Rich Results Test. Google-specific content policies, visibility, crawlability, and real production data still require post-deployment inspection. See [JSON-LD Google validation](./JSON-LD-GOOGLE-VALIDATION.md).
 
 Google does not publish a supported public API for running the Rich Results Test as a deterministic CI check. The automated tests must not be described as the official Google validator. After deployment, follow [the full Google validation procedure](./JSON-LD-GOOGLE-VALIDATION.md) and test representative publicly accessible URLs with Google Rich Results Test and Schema.org Validator.
