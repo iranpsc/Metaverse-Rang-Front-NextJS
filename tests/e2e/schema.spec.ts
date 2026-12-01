@@ -1,4 +1,15 @@
 import { expect, test } from "@playwright/test";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  GOOGLE_RICH_RESULT_FEATURES,
+  GOOGLE_RETIRED_RICH_RESULT_TYPES,
+  GOOGLE_RICH_RESULTS_TEST_URL,
+  GOOGLE_STRUCTURED_DATA_GALLERY_URL,
+  GOOGLE_STRUCTURED_DATA_POLICY_REVIEWED_AT,
+  SCHEMA_ORG_VALIDATOR_URL,
+  getGoogleRichResultFeatures,
+} from "../../src/schemas/json-ld/google-rich-results";
 import {
   getJsonLdRouteConfig,
   getJsonLdSchemaDefinition,
@@ -42,6 +53,7 @@ test.describe("server-rendered JSON-LD browser validation", () => {
 
     const failures: string[] = [];
     const coveredPatterns = new Set<string>();
+    const googleFeatureUrls = new Map<string, Set<string>>();
     const mockApiURL = process.env.PLAYWRIGHT_MOCK_API_URL || "http://127.0.0.1:9999";
     const translationsResponse = await request.get(`${mockApiURL}/api/translations?active=true`);
     expect(
@@ -150,6 +162,12 @@ test.describe("server-rendered JSON-LD browser validation", () => {
               continue;
             }
 
+            for (const feature of getGoogleRichResultFeatures(payload)) {
+              const candidateUrls = googleFeatureUrls.get(feature.id) ?? new Set<string>();
+              candidateUrls.add(localizedUrl);
+              googleFeatureUrls.set(feature.id, candidateUrls);
+            }
+
             const candidateSchemaIds = routeConfig.schemaIds.filter((schemaId) => {
               const definition = getJsonLdSchemaDefinition(schemaId);
               return definition.expectedType === "@graph"
@@ -237,6 +255,101 @@ test.describe("server-rendered JSON-LD browser validation", () => {
     record(
       missingPatterns.length === 0,
       `Not all active-locale/indexable-route combinations were exercised. Missing: ${missingPatterns.join(", ") || "none"}.`,
+    );
+
+    const googleFeatureInventory = GOOGLE_RICH_RESULT_FEATURES.map((feature) => ({
+      id: feature.id,
+      label: feature.label,
+      schemaTypes: [...feature.schemaTypes],
+      documentationUrl: feature.documentationUrl,
+      candidateCount: googleFeatureUrls.get(feature.id)?.size ?? 0,
+      candidatePaths: [...(googleFeatureUrls.get(feature.id) ?? [])].sort(),
+    }));
+
+    const googleRichResultsReport = {
+      generatedAt: new Date().toISOString(),
+      policyReviewedAt: GOOGLE_STRUCTURED_DATA_POLICY_REVIEWED_AT,
+      policySource: GOOGLE_STRUCTURED_DATA_GALLERY_URL,
+      officialRichResultsTest: GOOGLE_RICH_RESULTS_TEST_URL,
+      schemaOrgValidator: SCHEMA_ORG_VALIDATOR_URL,
+      executionMode: process.env.CI ? "ci-mock-backed" : "local-mock-backed",
+      activeLocales,
+      indexableRoutePatterns: indexableRoutes.length,
+      routeLocaleCombinationsChecked: coveredPatterns.size,
+      googleFeatureCandidates: googleFeatureInventory,
+      retiredGoogleRichResultTypes: GOOGLE_RETIRED_RICH_RESULT_TYPES,
+      officialExternalValidationStatus: "pending-manual-validation-on-deployed-public-urls",
+      automatedFailures: failures,
+      limitations: [
+        "This report classifies Google-supported structured-data feature types; it is not Google's Rich Results Test output.",
+        "The automated E2E run uses local mock-backed routes and cannot establish eligibility of live production content.",
+        "Google does not provide a supported public Rich Results Test API for deterministic CI execution.",
+      ],
+    };
+
+    const reportDirectory = join(process.cwd(), "playwright-report");
+    mkdirSync(reportDirectory, { recursive: true });
+    const jsonReportPath = join(reportDirectory, "google-rich-results-candidates.json");
+    const markdownReportPath = join(reportDirectory, "google-rich-results-candidates.md");
+    writeFileSync(jsonReportPath, JSON.stringify(googleRichResultsReport, null, 2) + "\\n", "utf8");
+
+    const markdownReport = [
+      "# Google Search structured-data candidate inventory",
+      "",
+      `Generated: ${googleRichResultsReport.generatedAt}`,
+      `Policy reviewed: ${GOOGLE_STRUCTURED_DATA_POLICY_REVIEWED_AT}`,
+      `Execution mode: ${googleRichResultsReport.executionMode}`,
+      `Locales: ${activeLocales.join(", ")}`,
+      `Route patterns: ${indexableRoutes.length} · Locale/route checks: ${coveredPatterns.size}`,
+      "",
+      "> This is an automated project preflight, not an official Google Rich Results Test result. External validation remains pending for deployed public URLs.",
+      "",
+      "| Google feature | Schema.org types | Candidate route count |",
+      "|---|---|---:|",
+      ...googleFeatureInventory.map((feature) =>
+        `| ${feature.label} | ${feature.schemaTypes.join(", ")} | ${feature.candidateCount} |`,
+      ),
+      "",
+      "## Candidate paths",
+      "",
+      ...googleFeatureInventory.map((feature) => [
+        `### ${feature.label}`,
+        feature.candidatePaths.length
+          ? ...feature.candidatePaths.map((path) => `- ${path}`)
+          : "- No rendered candidate found in the current route/locale fixtures.",
+        `- Google documentation: ${feature.documentationUrl}`,
+        "",
+      ].join("\\n")),
+      "## Retired feature types",
+      "",
+      ...GOOGLE_RETIRED_RICH_RESULT_TYPES.map((item) =>
+        `- ${item.schemaType}: ${item.reason} (effective ${item.effectiveDate}).`,
+      ),
+      "",
+      "## External validation",
+      "",
+      `- [Google Rich Results Test](${GOOGLE_RICH_RESULTS_TEST_URL})`,
+      `- [Schema.org Validator](${SCHEMA_ORG_VALIDATOR_URL})`,
+      "- Status: PENDING — run against publicly accessible deployed URLs and record the exact commit, URL, date, errors, warnings, and evidence.",
+      "",
+    ].join("\\n");
+
+    writeFileSync(markdownReportPath, markdownReport, "utf8");
+    test.info().annotations.push({
+      type: "Google structured-data candidate report",
+      description: "playwright-report/google-rich-results-candidates.md",
+    });
+
+    console.info(
+      [
+        "",
+        "[Google structured-data candidate coverage]",
+        ...googleFeatureInventory.map((feature) =>
+          `- ${feature.label}: ${feature.candidateCount} rendered route(s)`,
+        ),
+        `- External Google Rich Results Test: pending manual validation (${GOOGLE_RICH_RESULTS_TEST_URL})`,
+        `- Candidate report: ${jsonReportPath}`,
+      ].join("\\n"),
     );
 
     const report = failures.length
