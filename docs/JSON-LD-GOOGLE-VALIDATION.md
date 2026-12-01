@@ -52,22 +52,22 @@ An `ItemList` does not independently create a Google carousel. Google's carousel
 
 ## Automated pre-merge Schema.org vocabulary validation
 
-The PR CI workflow validates the distinct JSON-LD payloads captured from every active mock locale and every indexable route with the local `@schemaorg-rs/wasm` package, using its **`google` profile** (not `baseline`).
+The PR CI workflow validates the distinct JSON-LD payloads captured from every active mock locale and every indexable route with the local `@schemaorg-rs/wasm` package, using its **`baseline` Schema.org vocabulary profile**. It does not use the package's Google profile because that profile currently treats some recommended or illustrative nested properties as mandatory and therefore does not faithfully match Google's published requirements.
 
 - Local command: `npm run test:schema:offline` (requires the schema E2E artifact first)
 - Input artifact: `playwright-report/schemaorg-input.json`
 - Reports: `playwright-report/schemaorg-validation-report.json` and `.md`
-- Validation mode: `google`; runs Schema.org vocabulary checks and the package's supported Google rich-result eligibility profiles.
+- Validation mode: `baseline`; runs Schema.org vocabulary/graph checks only. Google rich-result eligibility is not evaluated in this step.
 - Package: `@schemaorg-rs/wasm@0.3.0` (MIT; zero declared runtime dependencies)
 - Network/API credentials: none; validation runs locally through WebAssembly.
 
-The E2E test deduplicates identical rendered JSON-LD objects while retaining the locale/route locations that emitted each payload. The validator processes every distinct object, reports extraction errors, Schema.org vocabulary errors, Google-profile eligibility, and warnings. Extraction errors, vocabulary errors, and `NotEligible` profile results fail this step. Restricted types are reported rather than automatically treated as eligible. Warnings are preserved for review.
+The E2E test deduplicates identical rendered JSON-LD objects while retaining the locale/route locations that emitted each payload. The validator processes every distinct object, reports extraction errors, Schema.org vocabulary errors, and vocabulary warnings. Extraction errors and Schema.org vocabulary errors fail this step. Google eligibility is explicitly marked as not evaluated here; it is checked separately by schema-beacon and by the post-deployment official tools described below.
 
-**Google profile coverage is limited:** the upstream `schemaorg-rs` documentation currently lists seven supported Google profiles: Product, Article (including NewsArticle and BlogPosting), FAQPage (restricted), BreadcrumbList, LocalBusiness, Event, and Recipe. It does not list Organization, ProfilePage, or VideoObject as supported profiles. A payload containing one of those unsupported types is not certified eligible by this profile. The separate `schema-beacon` CI check below covers a broader set of Google rich-result requirements.
+**Why the Google profile is not used as a CI gate:** Google's current Article documentation says there are no required properties for Article markup; `headline`, `image`, `datePublished`, `author`, `dateModified`, and `author.url` are recommended where applicable. Google's LocalBusiness documentation requires the business `name` and `address`; it asks publishers to include as many PostalAddress properties as possible, but does not list `postalCode` as a separate required property. The current `schemaorg-rs` Google profile incorrectly elevates several of these recommendations/example fields to required checks. We therefore do not use that profile to fail CI. `schema-beacon` remains a separate third-party rule check, not an official Google verdict.
 
 **Vocabulary version limitation:** package 0.3.0 reports bundled Schema.org vocabulary 30.0. The upstream release reviewed for this change is 30.1. The report records the bundled version; this check must not be described as validating against the latest upstream vocabulary until the package updates its bundled data or the dependency is upgraded.
 
-**Trust boundary:** this is an independent offline implementation, not the official Schema.org Validator and not Google's Rich Results Test. Its `google` profile evaluates only the supported feature types listed above; it does not certify unsupported types, replace schema-beacon, or replace post-deployment manual validation of live page content.
+**Trust boundary:** this is an independent offline implementation, not the official Schema.org Validator and not Google's Rich Results Test. Its baseline mode checks vocabulary/graph validity only; it does not certify Google rich-result eligibility, replace schema-beacon, or replace post-deployment manual validation of live page content.
 
 ## Official manual validation procedure
 
