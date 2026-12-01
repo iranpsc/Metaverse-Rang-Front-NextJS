@@ -67,7 +67,7 @@ The E2E test deduplicates identical rendered JSON-LD objects while retaining the
 
 **Vocabulary version limitation:** package 0.3.0 reports bundled Schema.org vocabulary 30.0. The upstream release reviewed for this change is 30.1. The report records the bundled version; this check must not be described as validating against the latest upstream vocabulary until the package updates its bundled data or the dependency is upgraded.
 
-**Trust boundary:** this is an independent offline implementation, not the official Schema.org Validator and not Google's Rich Results Test. It is the deterministic automated Schema.org pre-merge check. It does not evaluate Google's rich-result eligibility, replace the Google feature policy tests, or replace post-deployment manual validation of live page content.
+**Trust boundary:** this is an independent offline implementation, not the official Schema.org Validator and not Google's Rich Results Test. Its `google` profile evaluates only the supported feature types listed above; it does not certify unsupported types, replace schema-beacon, or replace post-deployment manual validation of live page content.
 
 ## Official manual validation procedure
 
