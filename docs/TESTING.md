@@ -56,4 +56,16 @@ The schema E2E test reads JSON-LD from the completed server response HTML for ev
 
 The E2E run writes `playwright-report/google-rich-results-candidates.json` and `playwright-report/google-rich-results-candidates.md`. These are local/mock-backed candidate inventories, not official Google test results. CI uploads them with the Playwright artifact.
 
+### SchemaCheck external API gate (required in PR CI)
+
+The schema workflow runs `npm run test:schema:schemacheck` after the browser E2E test. It submits the distinct JSON-LD objects captured from all active locale/route combinations to SchemaCheck's raw JSON-LD endpoint in one request.
+
+Before running the CI job, create a SchemaCheck API key and add it to GitHub Actions as repository secret `SCHEMACHECK_API_KEY` (Settings → Secrets and variables → Actions). The job fails closed if the secret is missing, the API call fails, the response is empty/incomplete, or the provider reports invalid/deprecated schema objects or parse errors. Warnings are reported but do not fail CI.
+
+Reports are written to:
+- `playwright-report/schemacheck-report.json`
+- `playwright-report/schemacheck-report.md`
+
+SchemaCheck documents 35 supported types and tiered validation depth; it is an independent third-party validator, not Google's or Schema.org's official validator. Types outside its supported list remain covered by the local registry tests. The free plan currently documents 100 validations/month; the CI integration groups unique JSON-LD payloads into one API request to reduce usage. Confirm current plan limits in the provider documentation before increasing CI frequency.
+
 Google does not publish a supported public API for running the Rich Results Test as a deterministic CI check. The automated tests must not be described as the official Google validator. After deployment, follow [the full Google validation procedure](./JSON-LD-GOOGLE-VALIDATION.md) and test representative publicly accessible URLs with Google Rich Results Test and Schema.org Validator.
