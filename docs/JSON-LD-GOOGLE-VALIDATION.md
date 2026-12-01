@@ -55,7 +55,7 @@ An `ItemList` does not independently create a Google carousel. Google's carousel
 Perform this stage after deploying the exact tested commit to a publicly reachable staging or production environment.
 
 1. Open [Google Rich Results Test](https://search.google.com/test/rich-results).
-2. Enter a deployed, publicly accessible canonical URL. Prefer URL testing over pasted-code testing because URL testing also exercises Google's fetch/render path. For a local-only build, use the code input with the extracted JSON-LD or expose a temporary, access-controlled test tunnel; code input does not verify Google's ability to fetch the page and its resources.
+2. Enter a deployed, publicly accessible canonical URL. Prefer URL testing over pasted-code testing because URL testing also exercises Google's fetch/render path. Google's tool accesses the page anonymously and uses the smartphone crawler by default. A page blocked by `robots.txt`, marked `noindex`, behind authentication/firewall, or with inaccessible required resources cannot receive a meaningful URL test. For a local-only build, use the code input with the extracted JSON-LD or expose a temporary test tunnel; code input does not verify Google's ability to fetch the page and its resources.
 3. For each detected feature, record the test result and all errors/warnings. Use the generated candidate inventory to choose representative pages.
 4. Open [Schema.org Validator](https://validator.schema.org/) and validate the same page or its JSON-LD graph. This checks Schema.org syntax/graph interpretation; it does not determine Google rich-result eligibility.
 5. Save the exact tested URL, locale, commit SHA, test date, detected feature, error count, warning count, and evidence (report export or screenshot) in the release/issue record.
@@ -85,6 +85,8 @@ Event and SoftwareApplication should be manually tested only when a real indexab
 - The official Rich Results Test has no blocking errors for the feature types being targeted. Warnings are reviewed individually and recorded; they are not blindly suppressed.
 - Schema.org Validator reports no structural/graph errors.
 - The external validation record identifies the exact deployed commit and URL.
+- Structured data accurately represents visible page content; no placeholder/fabricated prices, ratings, reviews, people, events, or business details are used.
+- The tested page and its essential resources are anonymously accessible to Google's inspection crawler; robots/noindex restrictions are checked separately.
 - A successful Rich Results Test means the markup is eligible for consideration; it does not guarantee that Google will display a rich result.
 
 ## Policy maintenance
