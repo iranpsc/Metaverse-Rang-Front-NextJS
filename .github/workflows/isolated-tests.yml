@@ -145,6 +145,16 @@ jobs:
           npm run test:schema:e2e
           npm run test:schema:offline
 
+      - name: Run schema-beacon Google rich-result checks
+        id: schema-beacon
+        if: always() && steps.test-schema.outcome == 'success'
+        uses: MrLouisWright/schema-beacon@ead927fc9a180876b96b1bb626c87246c7eb2de7
+        with:
+          path: playwright-report/schema-beacon-input
+          fail-on: high
+          json: playwright-report/schema-beacon-report.json
+          job-summary: true
+
       - name: Write Phase 1 GitHub Actions summary
         if: always()
         env:
@@ -156,14 +166,14 @@ jobs:
           UI_STATUS: ${{ steps.test-ui.outcome || 'skipped' }}
           FORMS_STATUS: ${{ steps.test-forms.outcome || 'skipped' }}
           SEO_STATUS: ${{ steps.test-seo.outcome || 'skipped' }}
-          SCHEMA_STATUS: ${{ steps.test-schema.outcome || 'skipped' }}
+          SCHEMA_STATUS: ${{ steps.schema-beacon.outcome || steps.test-schema.outcome || 'skipped' }}
           SECURITY_STATUS: ${{ steps.test-security.outcome || 'skipped' }}
         run: node scripts/write-phase-1-summary.mjs
 
       - name: Fail workflow if any test suite failed
         if: always()
         run: |
-          if [ "${{ steps.test-e2e.outcome }}" = "failure" ] || [ "${{ steps.test-schema.outcome }}" = "failure" ]; then exit 1; fi
+          if [ "${{ steps.test-e2e.outcome }}" = "failure" ] || [ "${{ steps.test-schema.outcome }}" = "failure" ] || [ "${{ steps.schema-beacon.outcome }}" = "failure" ]; then exit 1; fi
 
       - name: Upload code coverage report
         if: always()
