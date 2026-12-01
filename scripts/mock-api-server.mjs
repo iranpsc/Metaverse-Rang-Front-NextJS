@@ -45,7 +45,9 @@ const videoFixture = {
   slug: "1",
   title: "Sandbox tutorial video",
   description: "Deterministic tutorial content used by isolated end-to-end tests.",
-  image_url: "/team.webp",
+  // VideoObject requires an absolute HTTP(S) thumbnail URL; a local relative
+  // asset is intentionally not accepted by the page schema builder.
+  image_url: "https://metarang.com/team.webp",
   upload_date: "2026-10-01",
   category: {
     id: 10,
@@ -156,7 +158,8 @@ const newsFixture = {
   title: "Sandbox news",
   description: "A deterministic news fixture for public route validation.",
   content: "<p>News content used by isolated end-to-end tests.</p>",
-  image: "/team.webp",
+  // NewsArticle JSON-LD only accepts an absolute public image URL.
+  image: "https://metarang.com/team.webp",
   date: "2026-10-01",
   category: "general",
   author: { name: "Sandbox News Author", citizenId: "hm-2000001" },

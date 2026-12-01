@@ -12,6 +12,7 @@ const suites = [
   ["UI tests", process.env.UI_STATUS],
   ["Contact form tests", process.env.FORMS_STATUS],
   ["SEO / Crawl", process.env.SEO_STATUS],
+  ["JSON-LD / Google feature E2E", process.env.SCHEMA_STATUS],
   ["Security tests", process.env.SECURITY_STATUS],
 ];
 const normalize = (value) => value || "skipped";
@@ -87,7 +88,7 @@ lines.push(
   "## گزارش‌های قابل دریافت",
   "",
   "- گزارش Coverage: artifact با نام `phase-1-msw-handler-coverage-report`",
-  "- گزارش کامل Playwright و ضمیمه JSON مربوط به Crawl: artifact با نام `playwright-report`",
+  "- گزارش کامل Playwright، Crawl و فهرست کاندیداهای Google Rich Results: artifact با نام `playwright-report`",
   "",
 );
 appendFileSync(summaryPath, `${lines.join("\n")}\n`, "utf8");

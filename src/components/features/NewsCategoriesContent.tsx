@@ -3,6 +3,7 @@ import CategoriesList from "@/components/features/CategoriesList";
 import { supabase } from "@/utils/lib/supabaseClient";
 import fallbackNewsData from "@/components/utils/news.json";
 import { getNewsCategoryPath } from "@/components/utils/newsUrl";
+import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 
 type NormalizedNews = {
   id: number;
@@ -150,36 +151,26 @@ export default async function NewsCategoriesContent({
     }];
   });
 
-  const schemaData = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "صفحه اصلی", item: `${baseUrl}${langPrefix}` },
-          { "@type": "ListItem", position: 2, name: "اخبار", item: `${baseUrl}${langPrefix}/news` },
-          { "@type": "ListItem", position: 3, name: "دسته‌بندی اخبار", item: fullPageUrl },
-        ],
-      },
-      {
-        "@type": "CollectionPage",
-        "@id": `${fullPageUrl}#webpage`,
-        url: fullPageUrl,
-        name: "دسته‌بندی اخبار متاورس رنگ",
-        isPartOf: { "@type": "WebSite", name: "MetaRang", url: baseUrl },
-      },
-      {
-        "@type": "ItemList",
-        name: "دسته‌بندی‌های اخبار",
-        numberOfItems: categoryItems.length,
-        itemListElement: categoryItems,
-      },
+  const breadcrumbValues = {
+    items: [
+      { "@type": "ListItem", position: 1, name: "صفحه اصلی", item: `${baseUrl}${langPrefix}` },
+      { "@type": "ListItem", position: 2, name: "اخبار", item: `${baseUrl}${langPrefix}/news` },
+      { "@type": "ListItem", position: 3, name: "دسته‌بندی اخبار", item: fullPageUrl },
     ],
+  };
+  const categoryListValues = {
+    name: "دسته‌بندی‌های اخبار",
+    canonicalUrl: fullPageUrl,
+    numberOfItems: categoryItems.length,
+    items: categoryItems,
   };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }} />
+      <JsonLdScript schemaId="breadcrumb" values={breadcrumbValues} />
+      {categoryItems.length > 0 ? (
+        <JsonLdScript schemaId="item-list" values={categoryListValues} />
+      ) : null}
 
       <div className="my-8">
         <SearchComponent searchLevel="news" articles={news} params={params} mainData={mainData} />
