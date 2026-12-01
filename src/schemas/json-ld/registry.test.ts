@@ -491,6 +491,32 @@ describe("JSON-LD registry", () => {
     ).toThrow(/datePublished/);
   });
 
+  it("uses valid ContactPage and Place properties", () => {
+    const contact = generateJsonLd("contact-page", {
+      name: "Contact MetaRang",
+      canonicalUrl: "https://metarang.com/fa/contact",
+      description: "Contact page",
+      contentLocation: {
+        "@type": "Place",
+        name: "Metaverse Rang",
+        hasMap: "https://maps.app.goo.gl/63ayLgtcRGZEBhmf7",
+        telephone: "+982833647125",
+      },
+      organization: {
+        "@type": "Organization",
+        name: "Metaverse Rang",
+      },
+    });
+
+    expect(contact).not.toHaveProperty("telephone");
+    expect(contact.contentLocation).toMatchObject({
+      "@type": "Place",
+      hasMap: "https://maps.app.goo.gl/63ayLgtcRGZEBhmf7",
+    });
+    expect(contact.contentLocation).not.toHaveProperty("map");
+    expect(contact.contentLocation).not.toHaveProperty("maps");
+  });
+
   it("renders JSON-LD in server HTML and preserves parseable JSON", () => {
     const html = renderToStaticMarkup(
       createElement(JsonLdScript, {
