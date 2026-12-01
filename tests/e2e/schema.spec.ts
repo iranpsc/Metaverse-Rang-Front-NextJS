@@ -295,7 +295,7 @@ test.describe("server-rendered JSON-LD browser validation", () => {
       limitations: [
         "This report classifies Google-supported structured-data feature types; it is not Google's Rich Results Test output.",
         "The automated E2E run uses local mock-backed routes and cannot establish eligibility of live production content.",
-        "Google does not provide a supported public Rich Results Test API for deterministic CI execution.",
+        "Google's published Rich Results Test help documents the web interface, not a supported public API for deterministic CI execution.",
       ],
     };
 
