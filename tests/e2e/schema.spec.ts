@@ -39,11 +39,28 @@ function createRoutePath(pattern: string): string {
 const indexableRoutes = routeManifest.routes.filter((route) => route.indexable);
 
 test.describe("server-rendered JSON-LD browser validation", () => {
-  test("renders valid registry schemas for every indexable route pattern", async ({ page }) => {
-    test.setTimeout(12 * 60_000);
+  test("renders valid registry schemas for every active locale and indexable route pattern", async ({ page, request }) => {
+    test.setTimeout(20 * 60_000);
 
     const failures: string[] = [];
     const coveredPatterns = new Set<string>();
+    const mockApiURL = process.env.PLAYWRIGHT_MOCK_API_URL || "http://127.0.0.1:9999";
+    const translationsResponse = await request.get(`${mockApiURL}/api/translations?active=true`);
+    expect(
+      translationsResponse.ok(),
+      `Could not load active E2E locales from the mock translation API (HTTP ${translationsResponse.status()}).`,
+    ).toBe(true);
+
+    const translationsPayload = await translationsResponse.json() as {
+      data?: Array<{ code?: string }>;
+    };
+    const activeLocales = [...new Set(
+      (translationsPayload.data || [])
+        .map((language) => language.code?.trim())
+        .filter((code): code is string => Boolean(code && /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/.test(code)),
+    )];
+
+    expect(activeLocales.length, "The mock translation API must expose at least one active locale.").toBeGreaterThan(0);
 
     const record = (condition: boolean, message: string) => {
       if (!condition) failures.push(message);
@@ -54,10 +71,11 @@ test.describe("server-rendered JSON-LD browser validation", () => {
       `Manifest should contain 30 indexable routes; found ${indexableRoutes.length}.`,
     );
 
-    for (const route of indexableRoutes) {
-      let localizedUrl = route.pattern;
+    for (const locale of activeLocales) {
+      for (const route of indexableRoutes) {
+        let localizedUrl = route.pattern;
 
-      await test.step(route.pattern, async () => {
+        await test.step(`${locale}:${route.pattern}`, async () => {
         try {
           const routePath = createRoutePath(route.pattern);
           localizedUrl = `/${locale}${routePath === "/" ? "" : routePath}`;
@@ -203,30 +221,32 @@ test.describe("server-rendered JSON-LD browser validation", () => {
             failures.push(`${localizedUrl}: none of the emitted JSON-LD scripts passed registry validation.`);
           }
 
-          coveredPatterns.add(route.pattern);
+          coveredPatterns.add(`${locale}:${route.pattern}`);
         } catch (error) {
           failures.push(
             `${localizedUrl}: unexpected route-test error: ${error instanceof Error ? error.stack ?? error.message : String(error)}`,
           );
         }
       });
+      }
     }
 
-    const missingPatterns = indexableRoutes
-      .map((route) => route.pattern)
-      .filter((pattern) => !coveredPatterns.has(pattern));
+    const expectedCoverageKeys = activeLocales.flatMap((locale) =>
+      indexableRoutes.map((route) => `${locale}:${route.pattern}`),
+    );
+    const missingPatterns = expectedCoverageKeys.filter((key) => !coveredPatterns.has(key));
 
     record(
       missingPatterns.length === 0,
-      `Not all indexable manifest routes were exercised. Missing: ${missingPatterns.join(", ") || "none"}.`,
+      `Not all active-locale/indexable-route combinations were exercised. Missing: ${missingPatterns.join(", ") || "none"}.`,
     );
 
     const report = failures.length
       ? [
-          `JSON-LD E2E validation found ${failures.length} failure(s) across ${indexableRoutes.length} indexable route patterns:`,
+          `JSON-LD E2E validation found ${failures.length} failure(s) across ${activeLocales.length} active locale(s) and ${indexableRoutes.length} indexable route patterns:`,
           ...failures.map((failure, index) => `${index + 1}. ${failure}`),
         ].join("\n")
-      : `All ${indexableRoutes.length} indexable route patterns passed JSON-LD E2E validation.`;
+      : `All ${activeLocales.length} active locale(s) × ${indexableRoutes.length} indexable route patterns passed JSON-LD E2E validation.`;
 
     expect(failures, report).toEqual([]);
   });
