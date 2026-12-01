@@ -50,6 +50,34 @@ An `ItemList` does not independently create a Google carousel. Google's carousel
 
 **FAQPage:** Google stopped showing FAQ rich results from May 7, 2026. The Schema.org type remains valid vocabulary, but it must not be counted as a current Google rich-result opportunity. Do not add FAQ markup solely to seek a Google FAQ rich result.
 
+## Automated pre-merge validation with SchemaCheck
+
+The PR CI workflow also sends the distinct JSON-LD payloads captured from every active mock locale and every indexable route to the independent SchemaCheck REST API. It sends the raw JSON-LD array directly, so the check does not require a public deployment.
+
+- API endpoint: `POST https://schemacheck.dev/api/v1/validate`
+- Authentication: `x-api-key` header
+- Local command: `npm run test:schema:schemacheck` (requires the E2E artifact first)
+- Input artifact: `playwright-report/schemacheck-input.json`
+- Reports: `playwright-report/schemacheck-report.json` and `.md`
+- CI integration: required step inside the JSON-LD test job in `.github/workflows/isolated-tests.yml`.
+
+### One-time SchemaCheck setup
+
+1. Create a SchemaCheck account and obtain an API key from [SchemaCheck Quickstart](https://www.schemacheck.dev/docs/quickstart).
+2. In GitHub repository **Settings → Secrets and variables → Actions → New repository secret**, add the secret:
+   - Name: `SCHEMACHECK_API_KEY`
+   - Value: the SchemaCheck API key (keep it secret; never commit it or put it in a repository variable).
+3. Re-run the PR workflow. The job deliberately fails if the secret is missing, the API is unavailable, the response is malformed/empty, expected supported types are missing, or the provider reports invalid/deprecated schemas or parse errors.
+
+The browser test deduplicates identical rendered JSON-LD payloads and submits them together in one API request to reduce credit consumption. SchemaCheck documents support for 35 types and different validation depths: some types receive only basic required-property checks. Unsupported types remain covered by the repository's local registry tests. Warnings are included in the report but do not fail CI; errors do.
+
+**Trust boundary:** SchemaCheck is an independent third-party service, not Google or Schema.org's official validator. Its published API contract and type coverage are used as an additional CI signal, not represented as an official Google Rich Results Test result. The Google Search Gallery policy tests and the local registry remain required. SchemaCheck does not replace semantic review of whether markup accurately describes visible page content.
+
+Official provider references:
+- [Authentication](https://www.schemacheck.dev/docs/authentication)
+- [Parameters, response fields, supported types, and quotas](https://www.schemacheck.dev/docs/options)
+- [Quickstart](https://www.schemacheck.dev/docs/quickstart)
+
 ## Official manual validation procedure
 
 Perform this stage after deploying the exact tested commit to a publicly reachable staging or production environment.
