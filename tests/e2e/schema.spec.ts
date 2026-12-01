@@ -200,7 +200,7 @@ test.describe("server-rendered JSON-LD browser validation", () => {
               continue;
             }
 
-            // Keep each distinct rendered JSON-LD payload for the external offline Schema.org validator.
+            // Keep each distinct rendered JSON-LD payload for offline Schema.org vocabulary validation.
             // Locations are retained for actionable CI diagnostics without spending one API credit per page.
             const schemaOrgKey = JSON.stringify(payload);
             const schemaOrgEntry = schemaOrgPayloads.get(schemaOrgKey) ?? { jsonld: payload, locations: [] };
