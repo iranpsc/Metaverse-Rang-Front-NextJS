@@ -293,7 +293,7 @@ test.describe("server-rendered JSON-LD browser validation", () => {
     mkdirSync(reportDirectory, { recursive: true });
     const jsonReportPath = join(reportDirectory, "google-rich-results-candidates.json");
     const markdownReportPath = join(reportDirectory, "google-rich-results-candidates.md");
-    writeFileSync(jsonReportPath, JSON.stringify(googleRichResultsReport, null, 2) + "\\n", "utf8");
+    writeFileSync(jsonReportPath, JSON.stringify(googleRichResultsReport, null, 2) + "\n", "utf8");
 
     const markdownReport = [
       "# Google Search structured-data candidate inventory",
@@ -334,7 +334,7 @@ test.describe("server-rendered JSON-LD browser validation", () => {
       `- [Schema.org Validator](${SCHEMA_ORG_VALIDATOR_URL})`,
       "- Status: PENDING — run against publicly accessible deployed URLs and record the exact commit, URL, date, errors, warnings, and evidence.",
       "",
-    ].join("\\n");
+    ].join("\n");
 
     writeFileSync(markdownReportPath, markdownReport, "utf8");
     test.info().annotations.push({
@@ -351,7 +351,7 @@ test.describe("server-rendered JSON-LD browser validation", () => {
         ),
         `- External Google Rich Results Test: pending manual validation (${GOOGLE_RICH_RESULTS_TEST_URL})`,
         `- Candidate report: ${jsonReportPath}`,
-      ].join("\\n"),
+      ].join("\n"),
     );
 
     const report = failures.length
