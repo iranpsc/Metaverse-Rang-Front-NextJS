@@ -56,6 +56,7 @@ test.describe("server-rendered JSON-LD browser validation", () => {
     const coveredPatterns = new Set<string>();
     const googleFeatureUrls = new Map<string, Set<string>>();
     const googleFeatureTypes = new Map<string, Set<string>>();
+    const schemaCheckPayloads = new Map<string, { jsonld: Record<string, unknown>; locations: string[] }>();
     const mockApiURL = process.env.PLAYWRIGHT_MOCK_API_URL || "http://127.0.0.1:9999";
     const translationsResponse = await request.get(`${mockApiURL}/api/translations?active=true`);
     expect(
@@ -199,6 +200,13 @@ test.describe("server-rendered JSON-LD browser validation", () => {
               continue;
             }
 
+            // Keep each distinct rendered JSON-LD payload for the external SchemaCheck API.
+            // Locations are retained for actionable CI diagnostics without spending one API credit per page.
+            const schemaCheckKey = JSON.stringify(payload);
+            const schemaCheckEntry = schemaCheckPayloads.get(schemaCheckKey) ?? { jsonld: payload, locations: [] };
+            schemaCheckEntry.locations.push(localizedUrl);
+            schemaCheckPayloads.set(schemaCheckKey, schemaCheckEntry);
+
             // Count a Google feature candidate only after the emitted JSON-LD
             // has passed the route's registry contract.
             const detectedSchemaTypes = getJsonLdSchemaTypes(payload);
@@ -303,6 +311,12 @@ test.describe("server-rendered JSON-LD browser validation", () => {
     mkdirSync(reportDirectory, { recursive: true });
     const jsonReportPath = join(reportDirectory, "google-rich-results-candidates.json");
     const markdownReportPath = join(reportDirectory, "google-rich-results-candidates.md");
+    const schemaCheckInputPath = join(reportDirectory, "schemacheck-input.json");
+    writeFileSync(
+      schemaCheckInputPath,
+      JSON.stringify({ generatedAt: new Date().toISOString(), payloads: [...schemaCheckPayloads.values()] }, null, 2) + "\n",
+      "utf8",
+    );
     writeFileSync(jsonReportPath, JSON.stringify(googleRichResultsReport, null, 2) + "\n", "utf8");
 
     const markdownReport = [
