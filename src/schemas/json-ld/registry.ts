@@ -434,7 +434,7 @@ function validateListItems(
 
 function validateFaqQuestions(value: unknown): void {
   if (!Array.isArray(value) || value.length === 0) {
-    throw new TypeError("Google FAQPage structured data requires at least one Question.");
+    throw new TypeError("Schema.org FAQPage requires at least one Question.");
   }
 
   value.forEach((question, index) => {
