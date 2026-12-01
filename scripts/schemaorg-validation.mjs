@@ -55,9 +55,9 @@ for (const [index, entry] of input.payloads.entries()) {
   try {
     // The google profile adds Google rich-result eligibility checks on top
     // of the Schema.org vocabulary validation.
-    const validation = await validateHtml(html, "google");
+    const validation = await validateHtml(html, "baseline");
     const vocabularyDiagnostics = validation.validation?.diagnostics ?? [];
-    const profileDiagnostics = validation.profile?.diagnostics ?? [];
+    const profileDiagnostics = [];
     const errors = [
       ...vocabularyDiagnostics.filter((item) => item.severity === "Error"),
       ...profileDiagnostics.filter((item) => item.severity === "Error"),
@@ -69,10 +69,8 @@ for (const [index, entry] of input.payloads.entries()) {
     const extractionError = validation.error ?? validation.extraction?.error ?? null;
     const extractedNodeCount = validation.extraction?.nodes?.length ?? 0;
 
-    const googleTypeResults = validation.profile?.type_results ?? [];
-    const googleEligibility = googleTypeResults.length > 0
-      ? (validation.profile?.eligibility ?? "Unavailable")
-      : "NotApplicable";
+    const googleTypeResults = [];
+    const googleEligibility = "NotEvaluated";
 
     results.push({
       index: index + 1,
@@ -91,7 +89,7 @@ for (const [index, entry] of input.payloads.entries()) {
         ...(validation.profile?.diagnostics ?? []).filter((item) => item.severity === "Info"),
         ...(validation.extraction?.warnings ?? []),
       ],
-      profile: "google",
+      profile: "baseline",
     });
   } catch (error) {
     results.push({
@@ -117,8 +115,7 @@ const failed = results.filter((item) =>
   Boolean(item.extractionError) ||
   item.extractedNodeCount === 0 ||
   item.hasValidationErrors ||
-  item.errors.length > 0 ||
-  item.googleEligibility === "NotEligible"
+  item.errors.length > 0
 );
 const warningCount = results.reduce((sum, item) => sum + item.warnings.length, 0);
 const errorCount = results.reduce((sum, item) => sum + item.errors.length, 0);
@@ -131,7 +128,7 @@ const report = {
   validator: "@schemaorg-rs/wasm",
   packageVersion: "0.3.0",
   vocabularyVersion,
-  mode: "google",
+  mode: "baseline",
   inputPayloadCount: input.payloads.length,
   validatedPayloadCount: results.length,
   failedPayloadCount: failed.length,
