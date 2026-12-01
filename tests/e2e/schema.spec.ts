@@ -312,14 +312,14 @@ test.describe("server-rendered JSON-LD browser validation", () => {
       "",
       "## Candidate paths",
       "",
-      ...googleFeatureInventory.map((feature) => [
+      ...googleFeatureInventory.flatMap((feature) => [
         `### ${feature.label}`,
-        feature.candidatePaths.length
-          ? ...feature.candidatePaths.map((path) => `- ${path}`)
-          : "- No rendered candidate found in the current route/locale fixtures.",
+        ...(feature.candidatePaths.length
+          ? feature.candidatePaths.map((path) => `- ${path}`)
+          : ["- No rendered candidate found in the current route/locale fixtures."]),
         `- Google documentation: ${feature.documentationUrl}`,
         "",
-      ].join("\\n")),
+      ]),
       "## Retired feature types",
       "",
       ...GOOGLE_RETIRED_RICH_RESULT_TYPES.map((item) =>
