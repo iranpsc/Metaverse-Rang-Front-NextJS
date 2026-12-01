@@ -418,7 +418,7 @@ describe("JSON-LD registry", () => {
     ).toThrow(/numberOfItems/);
   });
 
-  it("requires accepted answers for FAQPage questions", () => {
+  it("requires accepted answers for Schema.org FAQPage questions", () => {
     expect(() =>
       generateJsonLd("faq-page", {
         name: "Test FAQ",
