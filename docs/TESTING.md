@@ -61,7 +61,7 @@ The E2E run writes `playwright-report/google-rich-results-candidates.json` and `
 The schema workflow runs `npm run test:schema:offline` after the browser E2E test. It validates every distinct JSON-LD payload captured from all active mock locales and indexable route patterns using `@schemaorg-rs/wasm`.
 
 - Engine: Rust/WebAssembly validator, executed locally by Node.js
-- Mode: `google` (Schema.org vocabulary validation plus supported Google rich-result eligibility profiles)
+- Mode: `baseline` (Schema.org vocabulary/graph validation only; Google rich-result eligibility is deliberately evaluated separately)
 - Vocabulary bundled by package `@schemaorg-rs/wasm@0.3.0`: Schema.org 30.0
 - Input artifact: `playwright-report/schemaorg-input.json`
 - Reports: `playwright-report/schemaorg-validation-report.json` and `.md`
@@ -71,11 +71,11 @@ No API key, external validation endpoint, network request, account, or post-depl
 
 **Version limitation:** the published WASM package currently bundles Schema.org vocabulary 30.0, while the upstream Schema.org release reviewed for this change is 30.1. The report records the actual bundled version. Review the package's release/vocabulary version before upgrading or claiming parity with the latest upstream vocabulary.
 
-The `google` profile is limited to the seven types currently implemented by `schemaorg-rs` (Product, Article/NewsArticle/BlogPosting, FAQPage restricted, BreadcrumbList, LocalBusiness, Event, Recipe). It does not certify Organization, ProfilePage, or VideoObject. This independent validator is not Google's Rich Results Test or the official Schema.org Validator.
+The `schemaorg-rs` Google profile is not used as a CI gate because it currently elevates recommended Article properties and example PostalAddress fields (including `postalCode`) to mandatory checks, which differs from Google's published documentation. Google's Article documentation states there are no required Article properties; LocalBusiness requires the business `name` and `address`, while recommending that publishers include as many address details as possible. The baseline validator therefore reports Schema.org vocabulary/graph validity only. The separate schema-beacon action provides third-party Google-oriented checks, but neither tool is Google's Rich Results Test or the official Schema.org Validator.
 
 ### schema-beacon Google rich-result checks (required in PR CI)
 
-After the schema E2E and `schemaorg-rs` Google-profile check, CI runs the pinned `MrLouisWright/schema-beacon` GitHub Action over one synthetic HTML file per distinct captured JSON-LD payload.
+After the schema E2E and `schemaorg-rs` Schema.org baseline check, CI runs the pinned `MrLouisWright/schema-beacon` GitHub Action over one synthetic HTML file per distinct captured JSON-LD payload.
 
 - Input: `playwright-report/schema-beacon-input/`
 - Route mapping: `playwright-report/schema-beacon-input-manifest.json`
