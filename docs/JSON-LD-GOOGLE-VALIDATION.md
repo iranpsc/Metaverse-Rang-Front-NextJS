@@ -50,33 +50,22 @@ An `ItemList` does not independently create a Google carousel. Google's carousel
 
 **FAQPage:** Google stopped showing FAQ rich results from May 7, 2026. The Schema.org type remains valid vocabulary, but it must not be counted as a current Google rich-result opportunity. Do not add FAQ markup solely to seek a Google FAQ rich result.
 
-## Automated pre-merge validation with SchemaCheck
+## Automated pre-merge Schema.org vocabulary validation
 
-The PR CI workflow also sends the distinct JSON-LD payloads captured from every active mock locale and every indexable route to the independent SchemaCheck REST API. It sends the raw JSON-LD array directly, so the check does not require a public deployment.
+The PR CI workflow validates the distinct JSON-LD payloads captured from every active mock locale and every indexable route with the local `@schemaorg-rs/wasm` package.
 
-- API endpoint: `POST https://schemacheck.dev/api/v1/validate`
-- Authentication: `x-api-key` header
-- Local command: `npm run test:schema:schemacheck` (requires the E2E artifact first)
-- Input artifact: `playwright-report/schemacheck-input.json`
-- Reports: `playwright-report/schemacheck-report.json` and `.md`
-- CI integration: required step inside the JSON-LD test job in `.github/workflows/isolated-tests.yml`.
+- Local command: `npm run test:schema:offline` (requires the schema E2E artifact first)
+- Input artifact: `playwright-report/schemaorg-input.json`
+- Reports: `playwright-report/schemaorg-validation-report.json` and `.md`
+- Validation mode: `baseline`, which checks the extracted graph against the bundled Schema.org vocabulary.
+- Package: `@schemaorg-rs/wasm@0.3.0` (MIT; zero declared runtime dependencies)
+- Network/API credentials: none; validation runs locally through WebAssembly.
 
-### One-time SchemaCheck setup
+The E2E test deduplicates identical rendered JSON-LD objects while retaining the locale/route locations that emitted each payload. The validator processes every distinct object, reports extraction errors, Schema.org vocabulary errors, and warnings, and fails CI on extraction or validation errors. Warnings are preserved in the report for review.
 
-1. Create a SchemaCheck account and obtain an API key from [SchemaCheck Quickstart](https://www.schemacheck.dev/docs/quickstart).
-2. In GitHub repository **Settings → Secrets and variables → Actions → New repository secret**, add the secret:
-   - Name: `SCHEMACHECK_API_KEY`
-   - Value: the SchemaCheck API key (keep it secret; never commit it or put it in a repository variable).
-3. Re-run the PR workflow. The job deliberately fails if the secret is missing, the API is unavailable, the response is malformed/empty, expected supported types are missing, or the provider reports invalid/deprecated schemas or parse errors.
+**Vocabulary version limitation:** package 0.3.0 reports bundled Schema.org vocabulary 30.0. The upstream release reviewed for this change is 30.1. The report records the bundled version; this check must not be described as validating against the latest upstream vocabulary until the package updates its bundled data or the dependency is upgraded.
 
-The browser test deduplicates identical rendered JSON-LD payloads and submits them together in one API request to reduce credit consumption. SchemaCheck documents support for 35 types and different validation depths: some types receive only basic required-property checks. Unsupported types remain covered by the repository's local registry tests. Warnings are included in the report but do not fail CI; errors do.
-
-**Trust boundary:** SchemaCheck is an independent third-party service, not Google or Schema.org's official validator. Its published API contract and type coverage are used as an additional CI signal, not represented as an official Google Rich Results Test result. The Google Search Gallery policy tests and the local registry remain required. SchemaCheck does not replace semantic review of whether markup accurately describes visible page content.
-
-Official provider references:
-- [Authentication](https://www.schemacheck.dev/docs/authentication)
-- [Parameters, response fields, supported types, and quotas](https://www.schemacheck.dev/docs/options)
-- [Quickstart](https://www.schemacheck.dev/docs/quickstart)
+**Trust boundary:** this is an independent offline implementation, not the official Schema.org Validator and not Google's Rich Results Test. It is the deterministic automated Schema.org pre-merge check. It does not evaluate Google's rich-result eligibility, replace the Google feature policy tests, or replace post-deployment manual validation of live page content.
 
 ## Official manual validation procedure
 
