@@ -1,7 +1,6 @@
 import { cp, mkdir, access } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 const projectRoot = process.cwd();
 const standaloneDir = path.join(projectRoot, ".next", "standalone");
@@ -42,7 +41,7 @@ server.on("error", (error) => {
 
 server.on("exit", (code, signal) => {
   if (signal) {
-    process.kill(process.pid, signal);
+    process.exitCode = signal === "SIGINT" ? 130 : 143;
     return;
   }
   process.exitCode = code ?? 1;
