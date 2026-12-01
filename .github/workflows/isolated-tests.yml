@@ -147,12 +147,12 @@ jobs:
 
       - name: Run schema-beacon Google rich-result checks
         id: schema-beacon
-        if: always() && steps.test-schema.outcome != 'skipped' && hashFiles('playwright-report/schema-beacon-input/**/*.html') != ''
+        if: always() && steps.test-schema.outcome != 'skipped' && hashFiles('schema-validation/schema-beacon-input/**/*.html') != ''
         uses: MrLouisWright/schema-beacon@ead927fc9a180876b96b1bb626c87246c7eb2de7
         with:
-          path: playwright-report/schema-beacon-input
+          path: schema-validation/schema-beacon-input
           fail-on: high
-          json: playwright-report/schema-beacon-report.json
+          json: schema-validation/schema-beacon-report.json
           job-summary: true
 
       - name: Write Phase 1 GitHub Actions summary
@@ -191,6 +191,7 @@ jobs:
           name: playwright-report
           path: |
             playwright-report/
+            schema-validation/
             test-results/
             phase-1-results/
           if-no-files-found: ignore
