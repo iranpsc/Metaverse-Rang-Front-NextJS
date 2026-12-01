@@ -307,7 +307,7 @@ test.describe("server-rendered JSON-LD browser validation", () => {
       ],
     };
 
-    const reportDirectory = join(process.cwd(), "playwright-report");
+    const reportDirectory = join(process.cwd(), "schema-validation");
     mkdirSync(reportDirectory, { recursive: true });
     const jsonReportPath = join(reportDirectory, "google-rich-results-candidates.json");
     const markdownReportPath = join(reportDirectory, "google-rich-results-candidates.md");
@@ -363,7 +363,7 @@ test.describe("server-rendered JSON-LD browser validation", () => {
     writeFileSync(markdownReportPath, markdownReport, "utf8");
     test.info().annotations.push({
       type: "Google structured-data candidate report",
-      description: "playwright-report/google-rich-results-candidates.md",
+      description: "schema-validation/google-rich-results-candidates.md",
     });
 
     console.info(
