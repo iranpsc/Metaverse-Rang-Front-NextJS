@@ -9,6 +9,7 @@ import {
   GOOGLE_STRUCTURED_DATA_POLICY_REVIEWED_AT,
   SCHEMA_ORG_VALIDATOR_URL,
   getGoogleRichResultFeatures,
+  getJsonLdSchemaTypes,
 } from "../../src/schemas/json-ld/google-rich-results";
 import {
   getJsonLdRouteConfig,
@@ -54,6 +55,7 @@ test.describe("server-rendered JSON-LD browser validation", () => {
     const failures: string[] = [];
     const coveredPatterns = new Set<string>();
     const googleFeatureUrls = new Map<string, Set<string>>();
+    const googleFeatureTypes = new Map<string, Set<string>>();
     const mockApiURL = process.env.PLAYWRIGHT_MOCK_API_URL || "http://127.0.0.1:9999";
     const translationsResponse = await request.get(`${mockApiURL}/api/translations?active=true`);
     expect(
@@ -199,10 +201,17 @@ test.describe("server-rendered JSON-LD browser validation", () => {
 
             // Count a Google feature candidate only after the emitted JSON-LD
             // has passed the route's registry contract.
+            const detectedSchemaTypes = getJsonLdSchemaTypes(payload);
             for (const feature of getGoogleRichResultFeatures(payload)) {
               const candidateUrls = googleFeatureUrls.get(feature.id) ?? new Set<string>();
               candidateUrls.add(localizedUrl);
               googleFeatureUrls.set(feature.id, candidateUrls);
+
+              const candidateTypes = googleFeatureTypes.get(feature.id) ?? new Set<string>();
+              feature.schemaTypes
+                .filter((schemaType) => detectedSchemaTypes.includes(schemaType))
+                .forEach((schemaType) => candidateTypes.add(schemaType));
+              googleFeatureTypes.set(feature.id, candidateTypes);
             }
 
             // Prefer a schema ID not already assigned to an earlier script when multiple
@@ -263,6 +272,7 @@ test.describe("server-rendered JSON-LD browser validation", () => {
       id: feature.id,
       label: feature.label,
       schemaTypes: [...feature.schemaTypes],
+      detectedSchemaTypes: [...(googleFeatureTypes.get(feature.id) ?? [])].sort(),
       documentationUrl: feature.documentationUrl,
       candidateCount: googleFeatureUrls.get(feature.id)?.size ?? 0,
       candidatePaths: [...(googleFeatureUrls.get(feature.id) ?? [])].sort(),
@@ -306,10 +316,10 @@ test.describe("server-rendered JSON-LD browser validation", () => {
       "",
       "> This is an automated project preflight, not an official Google Rich Results Test result. External validation remains pending for deployed public URLs.",
       "",
-      "| Google feature | Schema.org types | Candidate route count |",
+      "| Google feature | Detected type(s) | Candidate route count |",
       "|---|---|---:|",
       ...googleFeatureInventory.map((feature) =>
-        `| ${feature.label} | ${feature.schemaTypes.join(", ")} | ${feature.candidateCount} |`,
+        `| ${feature.label} | ${feature.detectedSchemaTypes.join(", ") || "—"} | ${feature.candidateCount} |`,
       ),
       "",
       "## Candidate paths",
