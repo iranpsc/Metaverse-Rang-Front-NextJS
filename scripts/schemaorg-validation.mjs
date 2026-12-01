@@ -2,7 +2,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { init, schemaVersion, validateHtml } from "@schemaorg-rs/wasm";
 
-const OUTPUT_DIR = join(process.cwd(), "playwright-report");
+const OUTPUT_DIR = join(process.cwd(), "schema-validation");
 const INPUT_PATH = join(OUTPUT_DIR, "schemaorg-input.json");
 const BEACON_INPUT_DIR = join(OUTPUT_DIR, "schema-beacon-input");
 
@@ -112,7 +112,7 @@ const report = {
   failedPayloadCount: failed.length,
   errorCount,
   warningCount,
-  schemaBeaconInputDirectory: "playwright-report/schema-beacon-input",
+  schemaBeaconInputDirectory: "schema-validation/schema-beacon-input",
   results,
   limitations: [
     "This is an independent offline implementation of Schema.org vocabulary validation, not Google's Rich Results Test or the official Schema.org Validator.",
