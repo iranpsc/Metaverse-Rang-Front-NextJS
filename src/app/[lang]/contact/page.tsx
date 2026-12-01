@@ -78,11 +78,10 @@ export default async function AboutPage({ params }: AboutPageProps) {
               name: "Metaverse Rang",
               alternateName: "Metaverse Rang Headquarters",
               sameAs: "https://metarang.com",
-              map: "https://www.google.com/maps?q=میرداماد،+824H+JG2,+قزوین",
               branchCode: "RGB-QV01",
               telephone: "+02833647125",
               slogan: "Transforming the Virtual World Together",
-              maps: "https://maps.app.goo.gl/63ayLgtcRGZEBhmf7",
+              hasMap: "https://maps.app.goo.gl/63ayLgtcRGZEBhmf7",
               faxNumber: "+02833647125",
               image: "https://metarang.com/_next/image?url=%2Flogo.png&w=128&q=75",
               address: {
@@ -135,7 +134,6 @@ export default async function AboutPage({ params }: AboutPageProps) {
                 },
               ],
             },
-            telephone: "+02833647125",
           }}
         />
         <div className={`flex`} dir={langData.direction}>
