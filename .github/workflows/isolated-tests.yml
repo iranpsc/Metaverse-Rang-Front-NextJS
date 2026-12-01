@@ -147,7 +147,7 @@ jobs:
 
       - name: Run schema-beacon Google rich-result checks
         id: schema-beacon
-        if: always() && steps.test-schema.outcome == 'success'
+        if: always() && steps.test-schema.outcome != 'skipped' && hashFiles('playwright-report/schema-beacon-input/**/*.html') != ''
         uses: MrLouisWright/schema-beacon@ead927fc9a180876b96b1bb626c87246c7eb2de7
         with:
           path: playwright-report/schema-beacon-input
@@ -166,7 +166,7 @@ jobs:
           UI_STATUS: ${{ steps.test-ui.outcome || 'skipped' }}
           FORMS_STATUS: ${{ steps.test-forms.outcome || 'skipped' }}
           SEO_STATUS: ${{ steps.test-seo.outcome || 'skipped' }}
-          SCHEMA_STATUS: ${{ steps.schema-beacon.outcome || steps.test-schema.outcome || 'skipped' }}
+          SCHEMA_STATUS: ${{ steps.test-schema.outcome == 'failure' && 'failure' || steps.schema-beacon.outcome || steps.test-schema.outcome || 'skipped' }}
           SECURITY_STATUS: ${{ steps.test-security.outcome || 'skipped' }}
         run: node scripts/write-phase-1-summary.mjs
 
