@@ -162,12 +162,6 @@ test.describe("server-rendered JSON-LD browser validation", () => {
               continue;
             }
 
-            for (const feature of getGoogleRichResultFeatures(payload)) {
-              const candidateUrls = googleFeatureUrls.get(feature.id) ?? new Set<string>();
-              candidateUrls.add(localizedUrl);
-              googleFeatureUrls.set(feature.id, candidateUrls);
-            }
-
             const candidateSchemaIds = routeConfig.schemaIds.filter((schemaId) => {
               const definition = getJsonLdSchemaDefinition(schemaId);
               return definition.expectedType === "@graph"
@@ -201,6 +195,14 @@ test.describe("server-rendered JSON-LD browser validation", () => {
                 `${localizedUrl}: JSON-LD script #${index + 1} failed registry validation. ${validationErrors.join(" | ")}`,
               );
               continue;
+            }
+
+            // Count a Google feature candidate only after the emitted JSON-LD
+            // has passed the route's registry contract.
+            for (const feature of getGoogleRichResultFeatures(payload)) {
+              const candidateUrls = googleFeatureUrls.get(feature.id) ?? new Set<string>();
+              candidateUrls.add(localizedUrl);
+              googleFeatureUrls.set(feature.id, candidateUrls);
             }
 
             // Prefer a schema ID not already assigned to an earlier script when multiple
