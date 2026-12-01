@@ -27,7 +27,7 @@ for (const [index, entry] of input.payloads.entries()) {
       errors: [],
       warnings: [],
       extractedNodeCount: 0,
-      googleEligibility: "NotEligible",
+      googleEligibility: "NotEvaluated",
     });
     continue;
   }
@@ -99,8 +99,8 @@ for (const [index, entry] of input.payloads.entries()) {
       extractionError: error instanceof Error ? error.message : String(error),
       errors: [],
       warnings: [],
-      googleEligibility: "Unavailable",
-      profile: "google",
+      googleEligibility: "NotEvaluated",
+      profile: "baseline",
     });
   }
 }
@@ -153,7 +153,7 @@ const markdownPath = join(OUTPUT_DIR, "schemaorg-validation-report.md");
 await writeFile(jsonPath, JSON.stringify(report, null, 2) + "\n", "utf8");
 
 const markdown = [
-  "# Offline Schema.org and Google profile validation",
+  "# Offline Schema.org vocabulary validation",
   "",
   `Generated: ${report.generatedAt}`,
   `Validator: ${report.validator}@${report.packageVersion}`,
@@ -161,7 +161,7 @@ const markdown = [
   `Mode: ${report.mode}`,
   `Distinct JSON-LD payloads: ${report.inputPayloadCount}`,
   `Failed payloads: ${report.failedPayloadCount}`,
-  `Google profile eligibility: ${JSON.stringify(eligibilityCounts)}`,
+  "Google rich-result eligibility: not evaluated by this baseline check",
   `Errors: ${report.errorCount}`,
   `Warnings: ${report.warningCount}`,
   "",
@@ -194,7 +194,7 @@ const markdown = [
 await writeFile(markdownPath, markdown, "utf8");
 
 console.log(
-  `Schema.org + Google profile validation: ${results.length} payload(s), ${failed.length} failed, ${errorCount} error(s), ${warningCount} warning(s); vocabulary ${vocabularyVersion}; eligibility ${JSON.stringify(eligibilityCounts)}.`,
+  `Schema.org baseline validation: ${results.length} payload(s), ${failed.length} failed, ${errorCount} error(s), ${warningCount} warning(s); vocabulary ${vocabularyVersion}. Google eligibility is not evaluated here.`,
 );
 console.log(`Reports: ${jsonPath} and ${markdownPath}`);
 console.log(`schema-beacon input: ${BEACON_INPUT_DIR} (${beaconManifest.length} HTML page(s)).`);
