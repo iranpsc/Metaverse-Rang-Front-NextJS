@@ -95,3 +95,35 @@ Event and SoftwareApplication should be manually tested only when a real indexab
 - Re-check Google's [Search documentation updates](https://developers.google.com/search/updates) for feature deprecations and policy changes.
 - Update the policy review date and tests when the supported gallery changes.
 - Do not automate against undocumented/private Google endpoints or scrape the Rich Results Test UI in CI; those approaches are brittle and are not a supported API contract.
+
+
+## Automated post-deploy Google Search Console inspection
+
+The repository also provides a real Google API check for URLs already known to Google's index. This is separate from the mock-backed PR preflight above.
+
+- Command: `npm run test:schema:google:inspection`
+- Workflow: `.github/workflows/google-rich-results-inspection.yml`
+- Trigger: manual `workflow_dispatch` or weekly schedule (after this workflow is merged into the repository's default branch).
+- API: Google Search Console URL Inspection API, read-only scope.
+- Reports: `playwright-report/google-search-console-rich-results.json` and `.md`.
+
+### One-time Google and GitHub setup
+
+1. In Google Cloud Console, enable the **Google Search Console API** for a project and create a service account key.
+2. Add the service account email as a user with sufficient read access to the exact Search Console property being inspected.
+3. In GitHub repository **Settings → Secrets and variables → Actions**, add:
+   - Secret `GSC_SERVICE_ACCOUNT_JSON`: the complete service-account JSON key contents.
+   - Variable `GSC_SITE_URL`: the exact Search Console property, either an HTTPS URL-prefix property (for example `https://www.example.com/`) or a Domain property (for example `sc-domain:example.com`).
+   - Variable `GOOGLE_INSPECTION_URLS`: a JSON array of canonical URLs in that property, for example `["https://www.example.com/en/about","https://www.example.com/fa/news/example"]`.
+4. Run **Actions → Google Search Console Rich Results Inspection → Run workflow** once to verify access. The workflow then runs weekly when present on the default branch.
+
+Keep the URL list intentionally small and representative. The script caps a run at 100 URLs, calls the API sequentially, retries transient quota/server errors, and fails the job when Google returns a Rich Results `FAIL` verdict or item-level `ERROR`. Warnings are reported but do not fail the job. A URL with no `richResultsResult` is reported as `NO_RICH_RESULTS_DATA`, not silently treated as valid or invalid.
+
+### Critical API limitation
+
+The URL Inspection API currently returns the **indexed URL version**. It does not expose the live-test operation from the Search Console UI and cannot validate the just-deployed HTML before Google recrawls it. A missing Rich Results payload also does not prove that the page's Schema.org graph is invalid. The report records the last crawl time and links to the Search Console inspection result so stale data can be identified. This is a genuine Google API result, but it is not the Rich Results Test tool's live result and does not guarantee that Google will show a rich result.
+
+Official API references:
+- [URL Inspection API — inspect method](https://developers.google.com/webmaster-tools/v1/urlInspection.index/inspect)
+- [URL Inspection result fields, including richResultsResult](https://developers.google.com/webmaster-tools/v1/urlInspection.index/UrlInspectionResult)
+- [Google's API quota and usage announcement](https://developers.google.com/search/blog/2022/01/url-inspection-api)
