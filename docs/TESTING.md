@@ -48,11 +48,12 @@ API route tests currently live under `src/app` and use the existing Vitest/MSW s
 
 | Command | Purpose |
 | --- | --- |
-| `npm run test:schema` | Run focused Vitest checks for every registered schema template, route-manifest references, localized route matching, indexability, SSR output, JSON parsing, and safe script serialization |
-| `npm run test:schema:e2e` | Run the locale-aware public-route crawl with JSON-LD validation enabled |
+| `npm run test:schema` | Run focused Vitest checks for every registered schema template, route-manifest references, localized route matching, indexability, SSR output, safe serialization, and Google feature eligibility policy |
+| `npm run test:schema:google` | Run only the Google structured-data feature mapping, nested graph detection, and retired-feature policy tests |
+| `npm run test:schema:e2e` | Run the locale-aware browser validation against the standalone Next.js server and report Google feature candidates from rendered HTML |
 
-The E2E crawl reads JSON-LD directly from each page's initial HTTP response HTML. It parses every script, verifies that its schema type is declared for that route, and validates required fields and field types using the central registry. It also checks that each indexable route emits its declared non-optional schemas. The `item-list` schema is optional when a page has no list entries.
+The schema E2E test reads JSON-LD from the completed server response HTML for every active mock locale and every indexable manifest route. It parses every script, verifies that its schema is declared for that route, validates required fields/types with the central registry, and inventories only types mapped to documented Google Search features. Nested `@graph` nodes are inspected as well.
 
-`test:schema:e2e` uses `playwright.translation.config.ts` and the same translation/API setup as the full SEO crawl. The `test:seo` suite also runs this crawl, so CI validates rendered JSON-LD when the SEO job runs.
+The E2E run writes `playwright-report/google-rich-results-candidates.json` and `playwright-report/google-rich-results-candidates.md`. These are local/mock-backed candidate inventories, not official Google test results. CI uploads them with the Playwright artifact.
 
-These automated checks cover the project's schema contracts and Google rich-result requirements encoded in the registry; they do not replace Google's live Rich Results Test. Run that tool against deployed, publicly accessible URLs after the branch is deployed.
+Google does not publish a supported public API for running the Rich Results Test as a deterministic CI check. The automated tests must not be described as the official Google validator. After deployment, follow [the full Google validation procedure](./JSON-LD-GOOGLE-VALIDATION.md) and test representative publicly accessible URLs with Google Rich Results Test and Schema.org Validator.
