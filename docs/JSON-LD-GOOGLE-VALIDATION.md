@@ -8,7 +8,7 @@ MetaRang uses three distinct validation layers. They must not be reported as int
 2. **Browser E2E preflight** reads the actual server-rendered HTML for every active locale and indexable route, parses each JSON-LD block, applies the project registry rules, and classifies Google-supported feature types. It also writes a candidate inventory to `playwright-report/google-rich-results-candidates.json` and `.md`.
 3. **Official external validation** is performed with Google's Rich Results Test against publicly accessible deployed URLs, and with Schema.org Validator for general Schema.org vocabulary/graph validation.
 
-Google provides the Rich Results Test as a web tool, but does not publish a supported public API for running that test as a deterministic CI service. The automated preflight in this repository is therefore deliberately **not** called Google's Rich Results Test and must not be presented as an official Google validation result.
+Google's official help documents URL and code entry in the Rich Results Test web interface; it does not document a supported public API for invoking that validator as a deterministic CI service. The automated preflight in this repository is therefore deliberately **not** called Google's Rich Results Test and must not be presented as an official Google validation result.
 
 ## Commands
 
@@ -55,7 +55,7 @@ An `ItemList` does not independently create a Google carousel. Google's carousel
 Perform this stage after deploying the exact tested commit to a publicly reachable staging or production environment.
 
 1. Open [Google Rich Results Test](https://search.google.com/test/rich-results).
-2. Enter a deployed, publicly accessible canonical URL. Prefer URL testing over pasted-code testing because URL testing also exercises Google's fetch/render path.
+2. Enter a deployed, publicly accessible canonical URL. Prefer URL testing over pasted-code testing because URL testing also exercises Google's fetch/render path. For a local-only build, use the code input with the extracted JSON-LD or expose a temporary, access-controlled test tunnel; code input does not verify Google's ability to fetch the page and its resources.
 3. For each detected feature, record the test result and all errors/warnings. Use the generated candidate inventory to choose representative pages.
 4. Open [Schema.org Validator](https://validator.schema.org/) and validate the same page or its JSON-LD graph. This checks Schema.org syntax/graph interpretation; it does not determine Google rich-result eligibility.
 5. Save the exact tested URL, locale, commit SHA, test date, detected feature, error count, warning count, and evidence (report export or screenshot) in the release/issue record.
