@@ -52,16 +52,18 @@ An `ItemList` does not independently create a Google carousel. Google's carousel
 
 ## Automated pre-merge Schema.org vocabulary validation
 
-The PR CI workflow validates the distinct JSON-LD payloads captured from every active mock locale and every indexable route with the local `@schemaorg-rs/wasm` package.
+The PR CI workflow validates the distinct JSON-LD payloads captured from every active mock locale and every indexable route with the local `@schemaorg-rs/wasm` package, using its **`google` profile** (not `baseline`).
 
 - Local command: `npm run test:schema:offline` (requires the schema E2E artifact first)
 - Input artifact: `playwright-report/schemaorg-input.json`
 - Reports: `playwright-report/schemaorg-validation-report.json` and `.md`
-- Validation mode: `baseline`, which checks the extracted graph against the bundled Schema.org vocabulary.
+- Validation mode: `google`; runs Schema.org vocabulary checks and the package's supported Google rich-result eligibility profiles.
 - Package: `@schemaorg-rs/wasm@0.3.0` (MIT; zero declared runtime dependencies)
 - Network/API credentials: none; validation runs locally through WebAssembly.
 
-The E2E test deduplicates identical rendered JSON-LD objects while retaining the locale/route locations that emitted each payload. The validator processes every distinct object, reports extraction errors, Schema.org vocabulary errors, and warnings, and fails CI on extraction or validation errors. Warnings are preserved in the report for review.
+The E2E test deduplicates identical rendered JSON-LD objects while retaining the locale/route locations that emitted each payload. The validator processes every distinct object, reports extraction errors, Schema.org vocabulary errors, Google-profile eligibility, and warnings. Extraction errors, vocabulary errors, and `NotEligible` profile results fail this step. Restricted types are reported rather than automatically treated as eligible. Warnings are preserved for review.
+
+**Google profile coverage is limited:** the upstream `schemaorg-rs` documentation currently lists seven supported Google profiles: Product, Article (including NewsArticle and BlogPosting), FAQPage (restricted), BreadcrumbList, LocalBusiness, Event, and Recipe. It does not list Organization, ProfilePage, or VideoObject as supported profiles. A payload containing one of those unsupported types is not certified eligible by this profile. The separate `schema-beacon` CI check below covers a broader set of Google rich-result requirements.
 
 **Vocabulary version limitation:** package 0.3.0 reports bundled Schema.org vocabulary 30.0. The upstream release reviewed for this change is 30.1. The report records the bundled version; this check must not be described as validating against the latest upstream vocabulary until the package updates its bundled data or the dependency is upgraded.
 
