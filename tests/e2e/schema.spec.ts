@@ -6,8 +6,6 @@ import {
 } from "../../src/schemas/json-ld/registry";
 import routeManifest from "../../src/schemas/json-ld/index.manifest.json";
 
-const locale = "fa";
-
 function createRoutePath(pattern: string): string {
   const fixtures: Record<string, string> = {
     category: "general",
@@ -57,7 +55,7 @@ test.describe("server-rendered JSON-LD browser validation", () => {
     const activeLocales = [...new Set(
       (translationsPayload.data || [])
         .map((language) => language.code?.trim())
-        .filter((code): code is string => Boolean(code && /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/.test(code)),
+        .filter((code): code is string => Boolean(code && /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/.test(code))),
     )];
 
     expect(activeLocales.length, "The mock translation API must expose at least one active locale.").toBeGreaterThan(0);
