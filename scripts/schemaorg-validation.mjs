@@ -27,7 +27,6 @@ for (const [index, entry] of input.payloads.entries()) {
       errors: [],
       warnings: [],
       extractedNodeCount: 0,
-      googleEligibility: "NotEvaluated",
     });
     continue;
   }
@@ -53,24 +52,14 @@ for (const [index, entry] of input.payloads.entries()) {
   beaconManifest.push({ file: beaconFile, index: index + 1, locations: entry.locations ?? [] });
 
   try {
-    // The google profile adds Google rich-result eligibility checks on top
-    // of the Schema.org vocabulary validation.
+    // Validate Schema.org vocabulary only; Google eligibility is checked separately.
     const validation = await validateHtml(html, "baseline");
     const vocabularyDiagnostics = validation.validation?.diagnostics ?? [];
-    const profileDiagnostics = [];
-    const errors = [
-      ...vocabularyDiagnostics.filter((item) => item.severity === "Error"),
-      ...profileDiagnostics.filter((item) => item.severity === "Error"),
-    ];
-    const warnings = [
-      ...vocabularyDiagnostics.filter((item) => item.severity === "Warning"),
-      ...profileDiagnostics.filter((item) => item.severity === "Warning"),
-    ];
+    const errors = vocabularyDiagnostics.filter((item) => item.severity === "Error");
+    const warnings = vocabularyDiagnostics.filter((item) => item.severity === "Warning");
     const extractionError = validation.error ?? validation.extraction?.error ?? null;
     const extractedNodeCount = validation.extraction?.nodes?.length ?? 0;
 
-    const googleTypeResults = [];
-    const googleEligibility = "NotEvaluated";
 
     results.push({
       index: index + 1,
@@ -81,14 +70,9 @@ for (const [index, entry] of input.payloads.entries()) {
       extractedNodeCount,
       extractionError,
       hasValidationErrors: validation.validation?.has_errors === true,
-      googleEligibility,
-      googleTypeResults,
       errors,
       warnings,
-      info: [
-        ...(validation.profile?.diagnostics ?? []).filter((item) => item.severity === "Info"),
-        ...(validation.extraction?.warnings ?? []),
-      ],
+      info: validation.extraction?.warnings ?? [],
       profile: "baseline",
     });
   } catch (error) {
@@ -119,10 +103,6 @@ const failed = results.filter((item) =>
 );
 const warningCount = results.reduce((sum, item) => sum + item.warnings.length, 0);
 const errorCount = results.reduce((sum, item) => sum + item.errors.length, 0);
-const eligibilityCounts = results.reduce((counts, item) => {
-  counts[item.googleEligibility] = (counts[item.googleEligibility] ?? 0) + 1;
-  return counts;
-}, {});
 const report = {
   generatedAt: new Date().toISOString(),
   validator: "@schemaorg-rs/wasm",
@@ -134,12 +114,11 @@ const report = {
   failedPayloadCount: failed.length,
   errorCount,
   warningCount,
-  googleEligibilityCounts: eligibilityCounts,
   schemaBeaconInputDirectory: "playwright-report/schema-beacon-input",
   results,
   limitations: [
-    "This is an independent offline implementation of Schema.org vocabulary and selected Google rich-result profile rules, not Google's Rich Results Test.",
-    "The schemaorg-rs Google profile currently covers a limited set of rich-result types; unsupported types are not thereby certified eligible.",
+    "This is an independent offline implementation of Schema.org vocabulary validation, not Google's Rich Results Test or the official Schema.org Validator.",
+    "Google rich-result eligibility is not evaluated by this baseline check. The separate schema-beacon CI action provides third-party Google-oriented rules, while official validation remains post-deployment.",
     "Google eligibility also depends on page content, visibility, crawlability, and policies that an offline validator cannot fully establish.",
     `The installed package bundles Schema.org vocabulary ${vocabularyVersion}; check upstream releases before claiming latest-vocabulary parity.`,
     "Mock-backed route fixtures verify generated structure, not the truth or visibility of live production content.",
@@ -165,10 +144,10 @@ const markdown = [
   `Errors: ${report.errorCount}`,
   `Warnings: ${report.warningCount}`,
   "",
-  "| # | Types | Google eligibility | Extracted nodes | Errors | Warnings | Status |",
-  "|---:|---|---|---:|---:|---:|---|",
+  "| # | Types | Extracted nodes | Errors | Warnings | Status |",
+  "|---:|---|---:|---:|---:|---|",
   ...results.map((item) =>
-    `| ${item.index} | ${(item.types ?? []).join(", ") || "—"} | ${item.googleEligibility} | ${item.extractedNodeCount} | ${item.errors.length} | ${item.warnings.length} | ${failed.includes(item) ? "FAIL" : "PASS"} |`,
+    `| ${item.index} | ${(item.types ?? []).join(", ") || "—"} | ${item.extractedNodeCount} | ${item.errors.length} | ${item.warnings.length} | ${failed.includes(item) ? "FAIL" : "PASS"} |`,
   ),
   "",
   "## Diagnostics",
@@ -176,7 +155,6 @@ const markdown = [
   ...results.flatMap((item) => [
     `### Payload #${item.index}`,
     ...(item.locations?.length ? item.locations.map((location) => `- Route: ${location}`) : []),
-    `- Google profile: ${item.googleEligibility}`,
     ...(item.extractionError ? [`- **Extraction error:** ${item.extractionError}`] : []),
     ...item.errors.map((diagnostic) =>
       `- **ERROR** ${diagnostic.path || ""}: ${diagnostic.message} (${diagnostic.code})`,
