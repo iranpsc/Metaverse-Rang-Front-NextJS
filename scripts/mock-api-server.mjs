@@ -158,7 +158,8 @@ const newsFixture = {
   title: "Sandbox news",
   description: "A deterministic news fixture for public route validation.",
   content: "<p>News content used by isolated end-to-end tests.</p>",
-  image: "/team.webp",
+  // NewsArticle JSON-LD only accepts an absolute public image URL.
+  image: "https://metarang.com/team.webp",
   date: "2026-10-01",
   category: "general",
   author: { name: "Sandbox News Author", citizenId: "hm-2000001" },
