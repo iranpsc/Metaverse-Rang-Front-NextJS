@@ -15,16 +15,14 @@
     "url": "url",
     "description": "string",
     "contentLocation": "object",
-    "mainEntity": "object",
-    "telephone": "string"
+    "mainEntity": "object"
   },
   "placeholders": [
     "name",
     "canonicalUrl",
     "description",
     "contentLocation",
-    "organization",
-    "telephone"
+    "organization"
   ],
   "template": {
     "@context": "https://schema.org",
@@ -33,7 +31,6 @@
     "description": "{{description}}",
     "url": "{{canonicalUrl}}",
     "contentLocation": "{{contentLocation}}",
-    "mainEntity": "{{organization}}",
-    "telephone": "{{telephone}}"
+    "mainEntity": "{{organization}}"
   }
 }
