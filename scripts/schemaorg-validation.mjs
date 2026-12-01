@@ -69,6 +69,11 @@ for (const [index, entry] of input.payloads.entries()) {
     const extractionError = validation.error ?? validation.extraction?.error ?? null;
     const extractedNodeCount = validation.extraction?.nodes?.length ?? 0;
 
+    const googleTypeResults = validation.profile?.type_results ?? [];
+    const googleEligibility = googleTypeResults.length > 0
+      ? (validation.profile?.eligibility ?? "Unavailable")
+      : "NotApplicable";
+
     results.push({
       index: index + 1,
       locations: [...new Set(entry.locations ?? [])],
@@ -78,8 +83,8 @@ for (const [index, entry] of input.payloads.entries()) {
       extractedNodeCount,
       extractionError,
       hasValidationErrors: validation.validation?.has_errors === true,
-      googleEligibility: validation.profile?.eligibility ?? "Unavailable",
-      googleTypeResults: validation.profile?.type_results ?? [],
+      googleEligibility,
+      googleTypeResults,
       errors,
       warnings,
       info: [
