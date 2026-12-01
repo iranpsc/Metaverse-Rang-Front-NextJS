@@ -60,7 +60,6 @@ for (const [index, entry] of input.payloads.entries()) {
     const extractionError = validation.error ?? validation.extraction?.error ?? null;
     const extractedNodeCount = validation.extraction?.nodes?.length ?? 0;
 
-
     results.push({
       index: index + 1,
       locations: [...new Set(entry.locations ?? [])],
@@ -83,7 +82,6 @@ for (const [index, entry] of input.payloads.entries()) {
       extractionError: error instanceof Error ? error.message : String(error),
       errors: [],
       warnings: [],
-      googleEligibility: "NotEvaluated",
       profile: "baseline",
     });
   }
