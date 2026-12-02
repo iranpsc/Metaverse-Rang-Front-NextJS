@@ -5,7 +5,7 @@ import baseConfig from "./playwright.config";
 // exactly the same Admin translation origin.
 const translationAdminApiURL = (
   process.env.PLAYWRIGHT_TRANSLATION_API_URL || "https://admin.metarang.com"
-).replace(/\\/+$/, "");
+).replace(/\/+$/, "");
 process.env.PLAYWRIGHT_TRANSLATION_API_URL = translationAdminApiURL;
 
 // SEO and crawl runs use the real Admin translation service while every
