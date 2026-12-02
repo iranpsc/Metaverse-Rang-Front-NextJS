@@ -199,15 +199,3 @@ jobs:
             phase-1-results/
           if-no-files-found: ignore
           retention-days: 7
-
-      - name: Upload Lighthouse CI reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: lighthouse-ci-reports
-          path: |
-            lighthouse-reports/
-            .lighthouseci/route-matrix.json
-            .lighthouseci/
-          if-no-files-found: ignore
-          retention-days: 14
