@@ -171,17 +171,19 @@ If a match is demonstrably a false positive, document the evidence and use only 
 
 ### 3.6 Gitleaks — secret scanning
 
-**Action:** `gitleaks/gitleaks-action@v3`.
+**CLI:** Gitleaks `v8.30.1`, installed from the official GitHub release. The workflow verifies the downloaded Linux x64 archive against its published SHA-256 digest before installing it.
 
-**Scope:** Repository content and Git history. CI checks out the full history with `fetch-depth: 0`.
+**Command:** `gitleaks git --redact .`.
+
+**Scope:** Repository Git history. CI checks out the full history with `fetch-depth: 0`.
 
 **What it checks:** Secret-like patterns such as API tokens, passwords, private keys, and other credentials accidentally committed to the repository.
 
 **Pass:** Gitleaks completes without an unaccepted secret finding.
 
-**Fail:** A potential secret is detected, or the action cannot run because of configuration, permission, license, or runner problems.
+**Fail:** A potential secret is detected, or the CLI cannot be downloaded, checksum-verified, installed, or executed.
 
-**Required repository configuration:** The GitHub Actions secret `GITLEAKS_LICENSE` must be configured if required by the organization's Gitleaks plan. The workflow also supplies the standard `GITHUB_TOKEN`.
+**Required repository configuration:** No Gitleaks license secret is required because CI runs the official open-source CLI directly. The pinned release archive is checksum-verified before execution.
 
 **How to handle findings:**
 
@@ -260,15 +262,15 @@ Restart the terminal if needed so the pipx executable directory is on `PATH`.
 
 ### 4.4 Install and run Gitleaks
 
-Install Gitleaks using its official instructions: <https://github.com/gitleaks/gitleaks>.
+Install Gitleaks `v8.30.1` using the official instructions: <https://github.com/gitleaks/gitleaks>.
 
 From the repository root:
 
 ```bash
-gitleaks git .
+gitleaks git --redact .
 ```
 
-The GitHub Action may require an organization license secret that is not required for a local CLI scan.
+CI downloads the official Linux x64 release and verifies its SHA-256 digest before scanning. No organization license secret is required for this CLI-based job.
 
 ### 4.5 Install and run OSV-Scanner
 
