@@ -25,6 +25,8 @@ The E2E run produces:
 - `schema-validation/google-rich-results-candidates.json`
 - `schema-validation/google-rich-results-candidates.md`
 
+The CI locale matrix is explicitly pinned to the seven active production locales (`fa,en,ar,ru,zh,ja,tr`). The mock translation API is started with the same list, and the E2E test asserts that its discovered locales exactly match `SCHEMA_EXPECTED_ACTIVE_LOCALES`. This prevents a reduced mock locale list from silently skipping real production locales. If the production active-locale list changes, update the workflow value and keep the mock and expected lists aligned.
+
 These files are test artifacts and are not source-of-truth data. The inventory contains local mock-backed route paths, detected Google feature candidates, the policy source, and an explicit pending status for external validation.
 
 ## Google-supported feature mapping
