@@ -18,7 +18,7 @@ module.exports = {
     collect: {
       url: urls,
       numberOfRuns: 1,
-      startServerCommand: "node scripts/start-playwright-standalone.mjs",
+      startServerCommand: "node scripts/start-lighthouse-standalone.mjs",
       startServerReadyPattern: "Ready in",
       startServerReadyTimeout: 300000,
       settings: {
