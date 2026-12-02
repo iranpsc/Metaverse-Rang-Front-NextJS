@@ -1,6 +1,9 @@
 name: Lighthouse Performance Tests
 
 on:
+  push:
+    branches:
+      - fix/issue-126-schema-ci-clean-base
   pull_request:
     branches:
       - dev
