@@ -4,6 +4,7 @@ import { join } from "node:path";
 
 const host = "127.0.0.1";
 const port = Number(process.env.MOCK_API_PORT || 9999);
+const appBaseUrl = process.env.LHCI_BASE_URL || "http://127.0.0.1:5175";
 // Discover dictionaries and merge them with configurable active mock locales.
 const languageCodePattern = /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/;
 const rtlLanguageCodes = new Set(["ar", "fa", "he", "ps", "ur"]);
@@ -47,7 +48,7 @@ const videoFixture = {
   description: "Deterministic tutorial content used by isolated end-to-end tests.",
   // VideoObject requires an absolute HTTP(S) thumbnail URL; a local relative
   // asset is intentionally not accepted by the page schema builder.
-  image_url: `http://${host}:${port}/team.webp`,
+  image_url: `${appBaseUrl}/team.webp`,
   upload_date: "2026-10-01",
   category: {
     id: 10,
@@ -159,7 +160,7 @@ const newsFixture = {
   description: "A deterministic news fixture for public route validation.",
   content: "<p>News content used by isolated end-to-end tests.</p>",
   // NewsArticle JSON-LD only accepts an absolute public image URL.
-  image: `http://${host}:${port}/team.webp`,
+  image: `${appBaseUrl}/team.webp`,
   date: "2026-10-01",
   category: "general",
   author: { name: "Sandbox News Author", citizenId: "hm-2000001" },
