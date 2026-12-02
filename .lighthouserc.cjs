@@ -22,7 +22,10 @@ module.exports = {
       startServerReadyPattern: "Ready in",
       startServerReadyTimeout: 300000,
       settings: {
-        preset: strategy,
+        // Lighthouse 13 accepts "desktop" and "perf" presets, not "mobile".
+        // Keep Lighthouse's default mobile form factor for mobile runs and
+        // explicitly select the supported desktop preset for desktop runs.
+        ...(strategy === "desktop" ? { preset: "desktop" } : {}),
         throttlingMethod: "simulate",
         maxWaitForLoad: 45000,
         chromeFlags: "--no-sandbox",
