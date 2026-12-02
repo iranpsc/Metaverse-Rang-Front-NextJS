@@ -50,7 +50,9 @@ The command:
 4. Applies the four category score gates.
 5. Writes HTML and JSON reports locally without uploading page data to a public report service.
 
-The CI workflow starts the existing standalone production build with the same mock-backed application APIs and real translation Admin origin used by the SEO/Schema checks. Lighthouse runs after the SEO build and is independent of the SEO crawl's pass/fail result, so both reports are still produced when SEO findings exist.
+Lighthouse runs in its own **Lighthouse Performance Tests** GitHub Actions workflow (`.github/workflows/lighthouse-performance.yml`), separate from the Isolated Test Suite. It is triggered for pull requests targeting `dev` or `main`, and can also be started manually with `workflow_dispatch`.
+
+The dedicated workflow provisions Node.js 22.19.0, installs dependencies and Chromium, starts the local mock application APIs, builds the standalone production app using the real translation Admin origin, and then runs the full matrix. It has a 120-minute job timeout and a 100-minute Lighthouse step timeout. The standard Unit/Integration/E2E/SEO/Schema workflow does not wait for Lighthouse and its result is not affected by Lighthouse timeouts.
 
 ## Artifacts
 
