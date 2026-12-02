@@ -64,3 +64,8 @@ The artifact is retained for 14 days. The run summary reports the Lighthouse sta
 ## Boundaries
 
 This phase measures and gates quality; it does not optimize the product. A Lighthouse failure must be reported with the affected route, locale, profile, category score and report artifact. Fixing existing UI, content, SEO, accessibility or performance defects remains a separate approved task, consistent with the Issue #126 scope boundaries.
+
+## Official references
+
+- [Lighthouse CI configuration and assertions](https://googlechrome.github.io/lighthouse-ci/docs/configuration.html)
+- [Chrome for Developers: Time to Interactive and its removal from Lighthouse](https://developer.chrome.com/docs/lighthouse/performance/interactive)
