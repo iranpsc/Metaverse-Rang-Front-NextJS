@@ -296,7 +296,7 @@ const server = http.createServer(async (request, response) => {
   if (request.method === "OPTIONS") {
     response.writeHead(204, {
       "access-control-allow-origin": "*",
-      "access-control-allow-methods": "GET,HEAD,OPTIONS",
+      "access-control-allow-methods": "GET,HEAD,OPTIONS,POST,DELETE",
       "access-control-allow-headers": "Accept,Authorization,Content-Type,apikey,prefer,x-client-info",
     });
     return response.end();
