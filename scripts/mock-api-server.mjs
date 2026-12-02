@@ -47,7 +47,7 @@ const videoFixture = {
   description: "Deterministic tutorial content used by isolated end-to-end tests.",
   // VideoObject requires an absolute HTTP(S) thumbnail URL; a local relative
   // asset is intentionally not accepted by the page schema builder.
-  image_url: "https://metarang.com/team.webp",
+  image_url: `http://${host}:${port}/team.webp`,
   upload_date: "2026-10-01",
   category: {
     id: 10,
@@ -159,7 +159,7 @@ const newsFixture = {
   description: "A deterministic news fixture for public route validation.",
   content: "<p>News content used by isolated end-to-end tests.</p>",
   // NewsArticle JSON-LD only accepts an absolute public image URL.
-  image: "https://metarang.com/team.webp",
+  image: `http://${host}:${port}/team.webp`,
   date: "2026-10-01",
   category: "general",
   author: { name: "Sandbox News Author", citizenId: "hm-2000001" },
@@ -283,8 +283,8 @@ function json(response, status, body, extraHeaders = {}) {
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
     "access-control-allow-origin": "*",
-    "access-control-allow-methods": "GET,HEAD,OPTIONS",
-    "access-control-allow-headers": "Accept,Authorization,Content-Type",
+    "access-control-allow-methods": "GET,HEAD,OPTIONS,POST,DELETE",
+    "access-control-allow-headers": "Accept,Authorization,Content-Type,apikey,prefer,x-client-info",
     ...extraHeaders,
   });
   response.end(JSON.stringify(body));
@@ -293,17 +293,27 @@ function json(response, status, body, extraHeaders = {}) {
 const server = http.createServer(async (request, response) => {
   const url = new URL(request.url || "/", `http://${host}:${port}`);
 
-  if (request.method !== "GET" && request.method !== "HEAD" && request.method !== "OPTIONS") {
-    return json(response, 405, { message: "Method not allowed" });
-  }
-
   if (request.method === "OPTIONS") {
     response.writeHead(204, {
       "access-control-allow-origin": "*",
       "access-control-allow-methods": "GET,HEAD,OPTIONS",
-      "access-control-allow-headers": "Accept,Authorization,Content-Type,apikey,prefer",
+      "access-control-allow-headers": "Accept,Authorization,Content-Type,apikey,prefer,x-client-info",
     });
     return response.end();
+  }
+
+  // Auth actions are deterministic in the isolated Lighthouse environment.
+  // Public pages can issue logout on mount when no session cookie exists.
+  if (request.method === "POST" && url.pathname === "/api/auth/logout") {
+    return json(response, 200, { message: "Logged out" });
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/auth/register") {
+    return json(response, 200, { message: "Registration request accepted" });
+  }
+
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return json(response, 405, { message: "Method not allowed" });
   }
 
   if (url.pathname === "/health") {
@@ -373,6 +383,10 @@ const server = http.createServer(async (request, response) => {
     return json(response, 200, { data: levelFixtures.map(({ data }) => data) });
   }
 
+  if (url.pathname === "/api/calendar/filter") {
+    return json(response, 200, { data: calendarEvents });
+  }
+
   if (url.pathname === "/api/calendar") {
     if (url.searchParams.get("type") === "version") {
       return json(response, 200, { data: versionFixtures });
@@ -438,6 +452,14 @@ const server = http.createServer(async (request, response) => {
 
   if (/^\/api\/citizen\/[^/]+\/wallet\/history\/chart$/.test(url.pathname)) {
     return json(response, 200, { data: walletChartFixture });
+  }
+
+  if (/^\/api\/citizen\/[^/]+\/features$/.test(url.pathname)) {
+    return json(response, 200, {
+      data: [],
+      map_markers: [],
+      meta: { current_page: Number(url.searchParams.get("page") || 1), last_page: 1 },
+    });
   }
 
   if (/^\/api\/citizen\/[^/]+$/.test(url.pathname)) {
