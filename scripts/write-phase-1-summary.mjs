@@ -13,6 +13,7 @@ const suites = [
   ["Contact form tests", process.env.FORMS_STATUS],
   ["SEO / Crawl", process.env.SEO_STATUS],
   ["JSON-LD / Google feature E2E", process.env.SCHEMA_STATUS],
+  ["Lighthouse CI (mobile + desktop)", process.env.LIGHTHOUSE_STATUS],
   ["Security tests", process.env.SECURITY_STATUS],
 ];
 const normalize = (value) => value || "skipped";
@@ -89,6 +90,7 @@ lines.push(
   "",
   "- گزارش Coverage: artifact با نام `phase-1-msw-handler-coverage-report`",
   "- گزارش کامل Playwright، Crawl و فهرست کاندیداهای Google Rich Results: artifact با نام `playwright-report`",
+  "- گزارش‌های HTML/JSON Lighthouse برای تمام archetypeها، زبان‌های fa/en و پروفایل‌های موبایل/دسکتاپ: artifact با نام `lighthouse-ci-reports`",
   "",
 );
 appendFileSync(summaryPath, `${lines.join("\n")}\n`, "utf8");
