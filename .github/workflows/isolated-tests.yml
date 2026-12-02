@@ -169,6 +169,10 @@ jobs:
           LHCI_BASE_URL: http://127.0.0.1:5175
         run: npm run test:lighthouse
 
+      - name: Write per-page Lighthouse results to job summary
+        if: always() && steps.build-seo-translations.outcome == 'success'
+        run: node scripts/write-lighthouse-summary.mjs
+
       - name: Write Phase 1 GitHub Actions summary
         if: always()
         env:
