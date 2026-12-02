@@ -173,7 +173,7 @@ If a match is demonstrably a false positive, document the evidence and use only 
 
 **CLI:** Gitleaks `v8.30.1`, installed from the official GitHub release. The workflow verifies the downloaded Linux x64 archive against its published SHA-256 digest before installing it.
 
-**Command:** `gitleaks git --redact .`.
+**Command:** `gitleaks git --redact --verbose .`.
 
 **Scope:** Repository Git history. CI checks out the full history with `fetch-depth: 0`.
 
