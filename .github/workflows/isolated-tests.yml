@@ -140,10 +140,7 @@ jobs:
       - name: Run dedicated JSON-LD and Google feature browser validation
         id: test-schema
         if: always() && steps.build-seo-translations.outcome == 'success' && steps.playwright-install.outcome == 'success'
-        run: |
-          npm run test:schema
-          npm run test:schema:e2e
-          npm run test:schema:offline
+        run: npm run test:schema:all
 
       - name: Run schema-beacon Google rich-result checks
         id: schema-beacon
