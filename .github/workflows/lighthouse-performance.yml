@@ -1,0 +1,111 @@
+name: Lighthouse Performance Tests
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-performance-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    name: Lighthouse — 30 archetypes, RTL/LTR, Mobile/Desktop
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    env:
+      CI: true
+      NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:9999
+      NEXT_PUBLIC_ADMIN_API_BASE_URL: http://127.0.0.1:9999
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:9999
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-mock-supabase-anon-key
+      INTERNAL_GO_SERVICE_URL: http://127.0.0.1:9999
+      INTERNAL_SERVICE_KEY: ci-mock-internal-service-key
+      CACHE_INVALIDATION_HMAC_SECRET: ci-mock-hmac-secret
+      WEBHOOK_SECRET: ci-mock-webhook-secret
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: 1025
+      SMTP_USER: ci-mock
+      SMTP_PASS: ci-mock-password
+      SCHEMA_EXPECTED_ACTIVE_LOCALES: fa,en,ar,ru,zh,ja,tr
+      HOSTNAME: 127.0.0.1
+      PORT: "5175"
+      LHCI_BASE_URL: http://127.0.0.1:5175
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22.19.0
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.19.0
+          cache: npm
+
+      - name: Verify Node.js runtime
+        run: |
+          node --version
+          node -e "const [major, minor, patch] = process.versions.node.split('.').map(Number); if (major < 22 || (major === 22 && (minor < 19))) process.exit(1)"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Prepare isolated environment
+        run: |
+          cp .env.example .env.local
+          test -s .env.local
+
+      - name: Start translation and application API mock
+        run: |
+          MOCK_ACTIVE_LANGUAGES="$SCHEMA_EXPECTED_ACTIVE_LOCALES" node scripts/mock-api-server.mjs > /tmp/metarang-mock-api.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:9999/health > /dev/null; then
+              echo "Mock API is ready."
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/metarang-mock-api.log
+          echo "Mock API did not become ready."
+          exit 1
+
+      - name: Build production app with real translations and mocked application APIs
+        env:
+          TRANSLATION_ADMIN_API_BASE_URL: https://admin.metarang.com
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Resolve Chromium executable
+        run: |
+          echo "CHROME_PATH=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")" >> "$GITHUB_ENV"
+          test -x "$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")"
+
+      - name: Run Lighthouse CI — 120 audits
+        timeout-minutes: 100
+        env:
+          TRANSLATION_ADMIN_API_BASE_URL: https://admin.metarang.com
+        run: npm run test:lighthouse
+
+      - name: Write per-page Lighthouse results to job summary
+        if: always()
+        run: node scripts/write-lighthouse-summary.mjs
+
+      - name: Upload Lighthouse CI reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-ci-reports
+          path: |
+            lighthouse-reports/
+            .lighthouseci/
+          if-no-files-found: ignore
+          retention-days: 14
