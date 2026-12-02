@@ -303,7 +303,7 @@ The pre-push hook requires the corresponding CLIs to be installed and available 
 
 For reliable CI operation:
 
-- Configure the `GITLEAKS_LICENSE` Actions secret if required by the organization's Gitleaks plan.
+- Gitleaks uses the pinned official CLI release and does not require an organization license secret.
 - Keep the workflow's `security-events: write` permission so OSV SARIF upload can work.
 - After the first successful workflow run, inspect the exact check names shown in GitHub and configure the desired jobs as required checks for `main`.
 - Do not require a check name that GitHub has not actually reported.
