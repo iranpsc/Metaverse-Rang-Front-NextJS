@@ -182,9 +182,11 @@ export async function generateMetadata({
       const title = versionSlug
         ? `${currentVersion.title} - نسخه ${currentVersion.version} | ${findByUniqueId(mainData, 148)}`
         : `${findByUniqueId(mainData, 1458)} | ${findByUniqueId(mainData, 148)}`;
+      const fallbackDescription =
+        findByUniqueId(mainData, 1452).trim() || currentVersion.title.trim();
       const description = versionSlug
-        ? currentVersion.description.slice(0, 155)
-        : findByUniqueId(mainData, 1452).slice(0, 155);
+        ? (currentVersion.description.trim() || fallbackDescription).slice(0, 155)
+        : fallbackDescription.slice(0, 155);
 
       const siteUrl = process.env.SITE_URL || "https://metarang.com";
       const pageUrl = versionSlug

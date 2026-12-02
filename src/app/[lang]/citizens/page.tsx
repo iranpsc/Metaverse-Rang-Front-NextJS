@@ -27,11 +27,11 @@ export async function generateMetadata(
       title: `${findByUniqueId(mainData, 593)} | ${findByUniqueId(mainData, 148)}`,
       description,
       alternates: {
-        canonical: `https://metarang.com/${lang}/citizen`,
+        canonical: `https://metarang.com/${lang}/citizens`,
         languages: {
-          'fa-IR': 'https://metarang.com/fa/citizen',
-          'en-US': 'https://metarang.com/en/citizen',
-          'x-default': 'https://metarang.com/fa/citizen',
+          'fa-IR': 'https://metarang.com/fa/citizens',
+          'en-US': 'https://metarang.com/en/citizens',
+          'x-default': 'https://metarang.com/fa/citizens',
         },
       },
       openGraph: {
@@ -39,7 +39,7 @@ export async function generateMetadata(
         title: findByUniqueId(mainData, 593),
         description,
         locale: lang === "fa" ? "fa_IR" : "en_US",
-        url: `https://metarang.com/${lang}/citizen`,
+        url: `https://metarang.com/${lang}/citizens`,
         images: [
           {
             url: "https://s3.metarang.com/metarang/logo/metarang-logo-512.png",
@@ -98,7 +98,7 @@ export default async function CitizensPage({ params }: CitizensPageProps) {
       },
       "image": 'https://s3.metarang.com/metarang/logo/metarang-logo-512.png',
       "telephone": "09120820120",
-      "url": `https://metarang.com/${lang}/citizen`,
+      "url": `https://metarang.com/${lang}/citizens`,
       "logo": `https://s3.metarang.com/metarang/logo/metarang-logo-512.png`,
       "email": "info@metarang.com",
       "description": await makeLessCharacter(),

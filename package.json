@@ -6,7 +6,7 @@
     "dev": "next dev --webpack -p 5175",
     "build": "next build --webpack",
     "start": "next start -p 5175",
-    "lint": "next lint",
+    "lint": "eslint .",
     "release": "standard-version",
     "json": "json-server --watch db.json --port 3001",
     "analyze": "ANALYZE=true next build --webpack",

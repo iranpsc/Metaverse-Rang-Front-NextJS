@@ -1,6 +1,7 @@
 
 import { Like, Dislike, View, Comment } from "@/components/svgs/SvgEducation";
 import Link from "next/link";
+import { getNewsCategoryPath } from "@/components/utils/newsUrl";
 interface NewsStatsProps {
   stats: {
     views?: number;
@@ -35,26 +36,31 @@ export default function NewsStats({
   const dislikes = stats?.dislikes ?? 0;
   const comments = stats?.comments ?? 0;
 
-  // فرمت کردن تاریخ شمسی
+  const categoryHref = lang ? getNewsCategoryPath(lang, categorySlug) : null;
 
+  // فرمت کردن تاریخ شمسی
 
   return (
     <div className={`flex flex-col lg:flex-row gap-y-4  justify-between w-full items-center gap-4  text-xs md:text-base text-matn-2 dark:text-[#888888] ${className}`}>
       {/* دسته‌بندی */}
       {category && (
         <div className="flex lg:hidden w-full justify-start items-center gap-1.5 ">
-          <Link href={`/${lang}/news/categories/${categorySlug}`} className="font-medium whitespace-nowrap text-primary md:px-4 px-2 py-1 rounded-full border border-solid ">
-            {category}
-          </Link>
+          {categoryHref ? (
+            <Link href={categoryHref} className="font-medium whitespace-nowrap text-primary md:px-4 px-2 py-1 rounded-full border border-solid ">{category}</Link>
+          ) : (
+            <span className="font-medium whitespace-nowrap text-primary md:px-4 px-2 py-1 rounded-full border border-solid ">{category}</span>
+          )}
         </div>
       )}
 
       <div className="flex flex-wrap  justify-between w-full items-center gap-4 ">
         {category && (
           <div className="hidden lg:flex justify-start items-center gap-1.5 ">
-            <Link href={`/${lang}/news/categories/${categorySlug}`} className="font-medium whitespace-nowrap text-primary md:px-4 px-2 py-1 rounded-full border border-solid ">
-              {category}
-            </Link>
+            {categoryHref ? (
+              <Link href={categoryHref} className="font-medium whitespace-nowrap text-primary md:px-4 px-2 py-1 rounded-full border border-solid ">{category}</Link>
+            ) : (
+              <span className="font-medium whitespace-nowrap text-primary md:px-4 px-2 py-1 rounded-full border border-solid ">{category}</span>
+            )}
           </div>
         )}
         {/* تاریخ */}

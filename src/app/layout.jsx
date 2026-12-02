@@ -8,6 +8,7 @@ import "./../styles/global.css";
 
 
 export const metadata = {
+  metadataBase: new URL("https://metarang.com"),
   // SEO** adding to all pages
   openGraph: {
     // type: 'website',
