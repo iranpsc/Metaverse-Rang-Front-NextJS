@@ -24,14 +24,30 @@ function run(args, env = {}) {
 }
 
 const config = "--config=.lighthouserc.cjs";
-console.log("Collecting mobile Lighthouse reports...");
-await run(["collect", config], { LHCI_STRATEGY: "mobile" });
+let pipelineError;
 
-console.log("Collecting desktop Lighthouse reports without clearing mobile results...");
-await run(["collect", config, "--additive", "--settings.preset=desktop"], { LHCI_STRATEGY: "desktop" });
+try {
+  console.log("Collecting mobile Lighthouse reports...");
+  await run(["collect", config], { LHCI_STRATEGY: "mobile" });
 
-console.log("Applying the Issue #126 category quality gates...");
-await run(["assert", config]);
+  console.log("Collecting desktop Lighthouse reports without clearing mobile results...");
+  await run(["collect", config, "--additive", "--settings.preset=desktop"], { LHCI_STRATEGY: "desktop" });
 
-console.log("Writing Lighthouse reports to lighthouse-reports/...");
-await run(["upload", config, "--target=filesystem", "--outputDir=./lighthouse-reports"]);
+  console.log("Applying the Issue #126 category quality gates...");
+  await run(["assert", config]);
+} catch (error) {
+  pipelineError = error;
+} finally {
+  console.log("Exporting every collected Lighthouse report to lighthouse-reports/...");
+  try {
+    await run(["upload", config, "--target=filesystem", "--outputDir=./lighthouse-reports"]);
+  } catch (uploadError) {
+    if (pipelineError) {
+      console.error("Lighthouse report export also failed:", uploadError);
+    } else {
+      pipelineError = uploadError;
+    }
+  }
+}
+
+if (pipelineError) throw pipelineError;
