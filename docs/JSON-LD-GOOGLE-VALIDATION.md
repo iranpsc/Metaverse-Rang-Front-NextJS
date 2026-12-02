@@ -5,7 +5,7 @@
 MetaRang uses three distinct validation layers. They must not be reported as interchangeable:
 
 1. **Registry and contract tests** validate the project's templates, required fields, types, URL/date constraints, and route declarations.
-2. **Browser E2E preflight** reads the actual server-rendered HTML for every active locale and indexable route, parses each JSON-LD block, applies the project registry rules, and classifies Google-supported feature types. It also writes a candidate inventory to `playwright-report/google-rich-results-candidates.json` and `.md`.
+2. **Browser E2E preflight** reads the actual server-rendered HTML for every active locale and indexable route, parses each JSON-LD block, applies the project registry rules, and classifies Google-supported feature types. It also writes a candidate inventory to `schema-validation/google-rich-results-candidates.json` and `.md`.
 3. **Official external validation** is performed with Google's Rich Results Test against publicly accessible deployed URLs, and with Schema.org Validator for general Schema.org vocabulary/graph validation.
 
 Google's official help documents URL and code entry in the Rich Results Test web interface; it does not document a supported public API for invoking that validator as a deterministic CI service. The automated preflight in this repository is therefore deliberately **not** called Google's Rich Results Test and must not be presented as an official Google validation result.
@@ -17,11 +17,13 @@ Google's official help documents URL and code entry in the Rich Results Test web
 | `npm run test:schema` | Run registry/SSR contracts and the Google feature eligibility policy tests |
 | `npm run test:schema:google` | Run only the Google feature classification and deprecation policy tests |
 | `npm run test:schema:e2e` | Build/run the standalone Next.js app locally, then validate rendered JSON-LD across every active mock locale and indexable route |
+| `npm run test:schema:offline` | Validate the distinct JSON-LD payloads captured by the E2E run against the bundled Schema.org vocabulary |
+| `npm run test:schema:all` | Run the complete sequence: unit/contract tests, browser E2E, then offline Schema.org validation |
 
 The E2E run produces:
 
-- `playwright-report/google-rich-results-candidates.json`
-- `playwright-report/google-rich-results-candidates.md`
+- `schema-validation/google-rich-results-candidates.json`
+- `schema-validation/google-rich-results-candidates.md`
 
 These files are test artifacts and are not source-of-truth data. The inventory contains local mock-backed route paths, detected Google feature candidates, the policy source, and an explicit pending status for external validation.
 
@@ -54,11 +56,11 @@ An `ItemList` does not independently create a Google carousel. Google's carousel
 
 The PR CI workflow validates the distinct JSON-LD payloads captured from every active mock locale and every indexable route with the local `@schemaorg-rs/wasm` package, using its **`baseline` Schema.org vocabulary profile**. It does not use the package's Google profile because that profile currently treats some recommended or illustrative nested properties as mandatory and therefore does not faithfully match Google's published requirements.
 
-- Local command: `npm run test:schema:offline` (requires the schema E2E artifact first)
-- Input artifact: `playwright-report/schemaorg-input.json`
-- Reports: `playwright-report/schemaorg-validation-report.json` and `.md`
+- Local command: `npm run test:schema:offline` (requires the schema E2E artifact first); or run the entire sequence with `npm run test:schema:all`.
+- Input artifact: `schema-validation/schemaorg-input.json`
+- Reports: `schema-validation/schemaorg-validation-report.json` and `schema-validation/schemaorg-validation-report.md`
 - Validation mode: `baseline`; runs Schema.org vocabulary/graph checks only. Google rich-result eligibility is not evaluated in this step.
-- Package: `@schemaorg-rs/wasm@0.3.0` (MIT; zero declared runtime dependencies)
+- Package: `@schemaorg-rs/wasm@0.3.0` (MIT; zero declared runtime dependencies); it currently bundles Schema.org 30.0.
 - Network/API credentials: none; validation runs locally through WebAssembly.
 
 The E2E test deduplicates identical rendered JSON-LD objects while retaining the locale/route locations that emitted each payload. The validator processes every distinct object, reports extraction errors, Schema.org vocabulary errors, and vocabulary warnings. Extraction errors and Schema.org vocabulary errors fail this step. Google eligibility is explicitly marked as not evaluated here; it is checked separately by schema-beacon and by the post-deployment official tools described below.
