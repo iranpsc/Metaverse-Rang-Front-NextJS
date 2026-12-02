@@ -42,7 +42,7 @@ module.exports = {
     },
     upload: {
       target: "filesystem",
-      outputDir: path.join("lighthouse-reports", strategy),
+      outputDir: "lighthouse-reports",
       reportFilenamePattern: "%%HOSTNAME%%-%%PATHNAME%%-%%DATETIME%%.report.%%EXTENSION%%",
     },
   },
