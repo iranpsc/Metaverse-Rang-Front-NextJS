@@ -2,11 +2,14 @@
 
 ## Purpose and validation boundaries
 
-MetaRang uses three distinct validation layers. They must not be reported as interchangeable:
+MetaRang uses six distinct validation layers. They answer different questions and must not be reported as interchangeable:
 
-1. **Registry and contract tests** validate the project's templates, required fields, types, URL/date constraints, and route declarations.
-2. **Browser E2E preflight** reads the actual server-rendered HTML for every active locale and indexable route, parses each JSON-LD block, applies the project registry rules, and classifies Google-supported feature types. It also writes a candidate inventory to `schema-validation/google-rich-results-candidates.json` and `.md`.
-3. **Official external validation** is performed with Google's Rich Results Test against publicly accessible deployed URLs, and with Schema.org Validator for general Schema.org vocabulary/graph validation.
+1. **Registry and contract unit tests** validate the project's templates, required fields, types, URL/date constraints, route declarations, and Google feature-policy mappings.
+2. **Browser E2E preflight** reads the server-rendered HTML for every configured active locale and indexable route, parses each JSON-LD block, applies the project registry rules, and classifies Google-supported feature types. It also writes a candidate inventory to `schema-validation/google-rich-results-candidates.json` and `.md`.
+3. **Offline Schema.org vocabulary validation** extracts the distinct JSON-LD payloads captured by E2E and checks them against the Schema.org vocabulary bundled with `@schemaorg-rs/wasm`. This is a local baseline validator, not the official Schema.org Validator.
+4. **Schema Beacon** applies a separate third-party set of Google-oriented structured-data checks to the generated HTML inputs. It is not Google's own validator.
+5. **Official live-page validation** is performed after deployment with Google's Rich Results Test and the official Schema.org Validator against publicly accessible URLs or their extracted JSON-LD.
+6. **Optional Google Search Console URL Inspection** reports Google's indexed snapshot for selected URLs. It is not a live test of the latest deployment and may reflect an older crawl.
 
 Google's official help documents URL and code entry in the Rich Results Test web interface; it does not document a supported public API for invoking that validator as a deterministic CI service. The automated preflight in this repository is therefore deliberately **not** called Google's Rich Results Test and must not be presented as an official Google validation result.
 
