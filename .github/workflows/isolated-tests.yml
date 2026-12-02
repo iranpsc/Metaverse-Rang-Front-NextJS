@@ -21,7 +21,7 @@ jobs:
   test:
     name: Unit, integration and browser tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 60
 
     env:
       CI: true
@@ -100,6 +100,11 @@ jobs:
         id: playwright-install
         run: npx playwright install --with-deps chromium
 
+      - name: Resolve Chromium executable for Lighthouse
+        id: lighthouse-chrome
+        if: always() && steps.playwright-install.outcome == 'success'
+        run: node -e "console.log('CHROME_PATH=' + require('playwright').chromium.executablePath())" >> "$GITHUB_ENV"
+
       - name: Run untagged end-to-end tests
         id: test-e2e
         run: npm run test:e2e:core
@@ -153,6 +158,17 @@ jobs:
           json: schema-validation/schema-beacon-report.json
           job-summary: true
 
+      - name: Run Lighthouse CI across all indexable page archetypes
+        id: test-lighthouse
+        if: always() && steps.build-seo-translations.outcome == 'success' && steps.lighthouse-chrome.outcome == 'success'
+        timeout-minutes: 35
+        env:
+          TRANSLATION_ADMIN_API_BASE_URL: https://admin.metarang.com
+          HOSTNAME: 127.0.0.1
+          PORT: "5175"
+          LHCI_BASE_URL: http://127.0.0.1:5175
+        run: npm run test:lighthouse
+
       - name: Write Phase 1 GitHub Actions summary
         if: always()
         env:
@@ -165,13 +181,14 @@ jobs:
           FORMS_STATUS: ${{ steps.test-forms.outcome || 'skipped' }}
           SEO_STATUS: ${{ steps.test-seo.outcome || 'skipped' }}
           SCHEMA_STATUS: ${{ steps.test-schema.outcome == 'failure' && 'failure' || steps.schema-beacon.outcome || steps.test-schema.outcome || 'skipped' }}
+          LIGHTHOUSE_STATUS: ${{ steps.test-lighthouse.outcome || 'skipped' }}
           SECURITY_STATUS: ${{ steps.test-security.outcome || 'skipped' }}
         run: node scripts/write-phase-1-summary.mjs
 
       - name: Fail workflow if any test suite failed
         if: always()
         run: |
-          if [ "${{ steps.test-e2e.outcome }}" = "failure" ] || [ "${{ steps.test-schema.outcome }}" = "failure" ] || [ "${{ steps.schema-beacon.outcome }}" = "failure" ]; then exit 1; fi
+          if [ "${{ steps.test-e2e.outcome }}" = "failure" ] || [ "${{ steps.test-schema.outcome }}" = "failure" ] || [ "${{ steps.schema-beacon.outcome }}" = "failure" ] || [ "${{ steps.test-lighthouse.outcome }}" = "failure" ]; then exit 1; fi
 
       - name: Upload code coverage report
         if: always()
@@ -194,3 +211,15 @@ jobs:
             phase-1-results/
           if-no-files-found: ignore
           retention-days: 7
+
+      - name: Upload Lighthouse CI reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-ci-reports
+          path: |
+            lighthouse-reports/
+            .lighthouseci/route-matrix.json
+            .lighthouseci/
+          if-no-files-found: ignore
+          retention-days: 14
