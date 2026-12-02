@@ -37,6 +37,7 @@ jobs:
       SMTP_PORT: 1025
       SMTP_USER: ci-mock
       SMTP_PASS: ci-mock-password
+      SCHEMA_EXPECTED_ACTIVE_LOCALES: fa,en,ar,ru,zh,ja,tr
 
     steps:
       - name: Checkout
@@ -79,7 +80,7 @@ jobs:
 
       - name: Start translation and application API mock
         run: |
-          node scripts/mock-api-server.mjs > /tmp/metarang-mock-api.log 2>&1 &
+          MOCK_ACTIVE_LANGUAGES="$SCHEMA_EXPECTED_ACTIVE_LOCALES" node scripts/mock-api-server.mjs > /tmp/metarang-mock-api.log 2>&1 &
           for attempt in {1..30}; do
             if curl --fail --silent http://127.0.0.1:9999/health > /dev/null; then
               echo "Mock API is ready."
