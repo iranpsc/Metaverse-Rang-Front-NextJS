@@ -175,7 +175,7 @@ export default function ImageBox({
       disabled
         ? "opacity-40 cursor-not-allowed bg-neutral-200 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-500"
         : active
-          ? "bg-primary text-white dark:text-black"
+          ? "bg-primary text-white"
           : "dark:bg-neutral-700 dark:text-neutral-200"
     }`;
 
