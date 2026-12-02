@@ -29,7 +29,8 @@
     "test:schema:e2e": "playwright test tests/e2e/schema.spec.ts",
     "test:schema:google:inspection": "node scripts/google-rich-results-inspection.mjs",
     "test:schema:offline": "node scripts/schemaorg-validation.mjs",
-    "test:schema:all": "npm run test:schema && npm run test:schema:e2e && npm run test:schema:offline"
+    "test:schema:all": "npm run test:schema && npm run test:schema:e2e && npm run test:schema:offline",
+    "test:lighthouse": "node scripts/prepare-lighthouse-matrix.mjs && node scripts/run-lighthouse-ci.mjs"
   },
   "overrides": {
     "minimatch": "^11.0.8",
