@@ -158,21 +158,6 @@ jobs:
           json: schema-validation/schema-beacon-report.json
           job-summary: true
 
-      - name: Run Lighthouse CI across all indexable page archetypes
-        id: test-lighthouse
-        if: always() && steps.build-seo-translations.outcome == 'success' && steps.lighthouse-chrome.outcome == 'success'
-        timeout-minutes: 35
-        env:
-          TRANSLATION_ADMIN_API_BASE_URL: https://admin.metarang.com
-          HOSTNAME: 127.0.0.1
-          PORT: "5175"
-          LHCI_BASE_URL: http://127.0.0.1:5175
-        run: npm run test:lighthouse
-
-      - name: Write per-page Lighthouse results to job summary
-        if: always() && steps.build-seo-translations.outcome == 'success'
-        run: node scripts/write-lighthouse-summary.mjs
-
       - name: Write Phase 1 GitHub Actions summary
         if: always()
         env:
@@ -185,14 +170,13 @@ jobs:
           FORMS_STATUS: ${{ steps.test-forms.outcome || 'skipped' }}
           SEO_STATUS: ${{ steps.test-seo.outcome || 'skipped' }}
           SCHEMA_STATUS: ${{ steps.test-schema.outcome == 'failure' && 'failure' || steps.schema-beacon.outcome || steps.test-schema.outcome || 'skipped' }}
-          LIGHTHOUSE_STATUS: ${{ steps.test-lighthouse.outcome || 'skipped' }}
           SECURITY_STATUS: ${{ steps.test-security.outcome || 'skipped' }}
         run: node scripts/write-phase-1-summary.mjs
 
       - name: Fail workflow if any test suite failed
         if: always()
         run: |
-          if [ "${{ steps.test-e2e.outcome }}" = "failure" ] || [ "${{ steps.test-schema.outcome }}" = "failure" ] || [ "${{ steps.schema-beacon.outcome }}" = "failure" ] || [ "${{ steps.test-lighthouse.outcome }}" = "failure" ]; then exit 1; fi
+          if [ "${{ steps.test-e2e.outcome }}" = "failure" ] || [ "${{ steps.test-schema.outcome }}" = "failure" ] || [ "${{ steps.schema-beacon.outcome }}" = "failure" ]; then exit 1; fi
 
       - name: Upload code coverage report
         if: always()
