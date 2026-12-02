@@ -75,6 +75,17 @@ test.describe("server-rendered JSON-LD browser validation", () => {
 
     expect(activeLocales.length, "The mock translation API must expose at least one active locale.").toBeGreaterThan(0);
 
+    const expectedLocales = (process.env.SCHEMA_EXPECTED_ACTIVE_LOCALES || "")
+      .split(",")
+      .map((locale) => locale.trim())
+      .filter(Boolean);
+    if (expectedLocales.length > 0) {
+      expect(
+        [...activeLocales].sort(),
+        "The schema E2E locale matrix must match SCHEMA_EXPECTED_ACTIVE_LOCALES; otherwise active production locales may be silently skipped.",
+      ).toEqual([...expectedLocales].sort());
+    }
+
     const record = (condition: boolean, message: string) => {
       if (!condition) failures.push(message);
     };
