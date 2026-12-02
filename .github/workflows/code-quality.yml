@@ -134,7 +134,7 @@ jobs:
           sudo install -m 0755 /tmp/gitleaks /usr/local/bin/gitleaks
           gitleaks version
       - name: Scan repository history
-        run: gitleaks git --redact .
+        run: gitleaks git --redact --verbose .
 
   osv:
     name: OSV-Scanner - dependency vulnerabilities
