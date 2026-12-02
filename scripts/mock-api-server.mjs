@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 const host = "127.0.0.1";
 const port = Number(process.env.MOCK_API_PORT || 9999);
-const appBaseUrl = process.env.LHCI_BASE_URL || "http://127.0.0.1:5175";
+const appBaseUrl = (process.env.LHCI_BASE_URL || "http://localhost:5175").replace("127.0.0.1", "localhost");
 // Discover dictionaries and merge them with configurable active mock locales.
 const languageCodePattern = /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/;
 const rtlLanguageCodes = new Set(["ar", "fa", "he", "ps", "ur"]);
