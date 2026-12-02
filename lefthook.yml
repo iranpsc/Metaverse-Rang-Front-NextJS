@@ -24,7 +24,7 @@ pre-push:
       run: semgrep scan --config p/react --config p/security-audit --error src
 
     gitleaks:
-      run: gitleaks git --redact .
+      run: gitleaks git --redact --verbose .
 
     osv-scanner:
       run: osv-scanner scan --lockfile=./package-lock.json
