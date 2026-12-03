@@ -143,6 +143,7 @@ export async function generateMetadata({ params }: NewsCategoryPageProps) {
         alternates: {
           canonical: `${siteUrl}${categoryPath}`,
         },
+        robots: { index: false, follow: false },
       };
     }
 
