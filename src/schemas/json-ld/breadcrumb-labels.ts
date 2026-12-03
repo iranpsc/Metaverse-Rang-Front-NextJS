@@ -1,0 +1,50 @@
+export type BreadcrumbLabelKey =
+  | "home"
+  | "articles"
+  | "news"
+  | "education"
+  | "newsCategories";
+
+const labels: Record<string, Record<BreadcrumbLabelKey, string>> = {
+  fa: {
+    home: "صفحه نخست",
+    articles: "مقالات",
+    news: "اخبار",
+    education: "آموزش‌ها",
+    newsCategories: "دسته‌بندی اخبار",
+  },
+  en: {
+    home: "Home",
+    articles: "Articles",
+    news: "News",
+    education: "Education",
+    newsCategories: "News categories",
+  },
+  ar: {
+    home: "الرئيسية",
+    articles: "المقالات",
+    news: "الأخبار",
+    education: "التعليم",
+    newsCategories: "تصنيفات الأخبار",
+  },
+  ru: {
+    home: "Главная",
+    articles: "Статьи",
+    news: "Новости",
+    education: "Обучение",
+    newsCategories: "Категории новостей",
+  },
+  zh: {
+    home: "首页",
+    articles: "文章",
+    news: "新闻",
+    education: "教育",
+    newsCategories: "新闻分类",
+  },
+};
+
+const fallbackLabels = labels.en;
+
+export function getBreadcrumbLabel(lang: string, key: BreadcrumbLabelKey): string {
+  return labels[lang]?.[key] ?? fallbackLabels[key];
+}
