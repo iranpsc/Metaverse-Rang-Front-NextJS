@@ -23,8 +23,10 @@ export async function generateMetadata({ params }: CategoriesPageProps) {
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
     const title = `${findByUniqueId(mainData, 1516)}  |  ${findByUniqueId(mainData, 148)}`;
-    const description =
-      "در بخش دسته‌بندی مقالات متاورس رنگ، با موضوعات مختلفی از فناوری متاورس، هوش مصنوعی، بلاک‌چین و دنیای دیجیتال آشنا شوید.";
+    const description = findByUniqueId(mainData, 1592) ||
+      (lang === "fa"
+        ? "دسته‌بندی مقالات متاورس رنگ درباره فناوری متاورس، هوش مصنوعی، بلاک‌چین و دنیای دیجیتال."
+        : "Browse MetaRang articles about the metaverse, artificial intelligence, blockchain, and digital technology.");
 
     return {
       title,
@@ -47,11 +49,12 @@ export async function generateMetadata({ params }: CategoriesPageProps) {
       },
     };
   } catch (error) {
-    console.error("❌ Metadata error (LevelsPage):", error);
-
+    console.error("❌ Articles categories metadata error:", error);
     return {
-      title: "خطا",
-      description: "مشکلی در بارگذاری صفحه رخ داده است",
+      title: lang === "fa" ? "دسته‌بندی مقالات | متاورس رنگ" : "Article Categories | MetaRang",
+      description: lang === "fa" ? "مرور دسته‌بندی‌ها و موضوعات مقالات متاورس رنگ." : "Browse article categories and topics published by MetaRang.",
+      alternates: { canonical: `https://metarang.com/${lang}/articles/categories` },
+      robots: { index: false, follow: false },
     };
   }
 }
@@ -71,11 +74,16 @@ export default async function CategoriesPage({ params }: CategoriesPageProps) {
     return (
       <section className="w-full  bg-bg-primary  px-5 3xl:px-10 ">
         <CleanAutoRetryParam />
+        <JsonLdScript schemaId="breadcrumb" values={{ items: [
+          { "@type": "ListItem", position: 1, name: ({ fa: "صفحه نخست", en: "Home", ar: "الرئيسية", ru: "Главная", zh: "首页" }[lang] || "Home"), item: `https://metarang.com/${lang}` },
+          { "@type": "ListItem", position: 2, name: ({ fa: "مقالات", en: "Articles", ar: "المقالات", ru: "Статьи", zh: "文章" }[lang] || "Articles"), item: `https://metarang.com/${lang}/articles` },
+          { "@type": "ListItem", position: 3, name: findByUniqueId(mainData, 1516), item: `https://metarang.com/${lang}/articles/categories` },
+        ] }} />
         <JsonLdScript schemaId="collection-page" values={{
           name: findByUniqueId(mainData, 1516),
           canonicalUrl: `https://metarang.com/${lang}/articles/categories`,
           description: findByUniqueId(mainData, 1592),
-          lang: lang === "fa" ? "fa-IR" : "en-US",
+          lang: ({ fa: "fa-IR", en: "en-US", ar: "ar", ru: "ru", zh: "zh-CN" }[lang] || lang),
         }} />
         <div className="mb-6 mt-[60px] lg:mt-0">
           <BreadCrumb params={resolvedParams} />
