@@ -12,7 +12,7 @@ import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam  from "@/components/system/CleanAutoRetryParam";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
-import { getBreadcrumbLabel, getSchemaLanguage } from "@/schemas/json-ld/breadcrumb-labels";
+import { getBreadcrumbLabel, getOpenGraphLocale, getSchemaLanguage } from "@/schemas/json-ld/breadcrumb-labels";
 interface EventPageProps {
   params: Promise<{
     id: string; lang: string 
@@ -97,7 +97,7 @@ const mainData = await getMainFile(langData);
       url: `https://metarang.com/${lang}/calendar/${resolvedParams.id}`,
       type: "website",
       images: [{ url: event.image || "https://metarang.com/default-image.jpg", width: 1200, height: 630, alt: cleanTitle }],
-      locale: lang === "fa" ? "fa_IR" : "en_US",
+      locale: getOpenGraphLocale(lang),
     },
     twitter: {
       card: "summary_large_image",
