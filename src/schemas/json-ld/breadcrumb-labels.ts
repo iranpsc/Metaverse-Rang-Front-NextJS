@@ -48,3 +48,15 @@ const fallbackLabels = labels.en;
 export function getBreadcrumbLabel(lang: string, key: BreadcrumbLabelKey): string {
   return labels[lang]?.[key] ?? fallbackLabels[key];
 }
+
+const schemaLanguages: Record<string, string> = {
+  fa: "fa-IR",
+  en: "en-US",
+  ar: "ar",
+  ru: "ru",
+  zh: "zh-CN",
+};
+
+export function getSchemaLanguage(lang: string): string {
+  return schemaLanguages[lang] ?? lang;
+}
