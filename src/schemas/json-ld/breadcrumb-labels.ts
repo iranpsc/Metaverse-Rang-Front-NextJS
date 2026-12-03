@@ -60,3 +60,15 @@ const schemaLanguages: Record<string, string> = {
 export function getSchemaLanguage(lang: string): string {
   return schemaLanguages[lang] ?? lang;
 }
+
+const openGraphLocales: Record<string, string> = {
+  fa: "fa_IR",
+  en: "en_US",
+  ar: "ar_AR",
+  ru: "ru_RU",
+  zh: "zh_CN",
+};
+
+export function getOpenGraphLocale(lang: string): string {
+  return openGraphLocales[lang] ?? "en_US";
+}
