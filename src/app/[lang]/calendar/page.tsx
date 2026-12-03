@@ -12,7 +12,7 @@ import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 import FixLinks from "../../../components/templates/envent/FixLinks";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
-import { getBreadcrumbLabel } from "@/schemas/json-ld/breadcrumb-labels";
+import { getBreadcrumbLabel, getSchemaLanguage } from "@/schemas/json-ld/breadcrumb-labels";
 
 interface CalendarPageProps {
   params: Promise<{ lang: string }>;
@@ -144,7 +144,7 @@ export default async function CalendarPage({ params }: CalendarPageProps) {
           name: findByUniqueId(mainData, 1463),
           canonicalUrl: calendarUrl,
           description: findByUniqueId(mainData, 1464),
-          lang: ({ fa: "fa-IR", en: "en-US", ar: "ar", ru: "ru", zh: "zh-CN" }[lang] || lang),
+          lang: getSchemaLanguage(lang),
         }} />
         {calendarItems.length > 0 ? <JsonLdScript schemaId="item-list" values={{
           name: findByUniqueId(mainData, 1463),
