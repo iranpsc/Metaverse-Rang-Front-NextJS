@@ -26,7 +26,7 @@ function stripHtml(html: string, limit = 200) {
 
   if (typeof window === "undefined") {
     // SSR / Node.js
-    text = String(html).replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\\s+/g, " ").trim();
+    text = String(html).replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim();
   } else {
     // Browser
     const div = document.createElement("div");
