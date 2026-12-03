@@ -82,7 +82,7 @@ export default async function CategoriesPage({ params }: CategoriesPageProps) {
         <JsonLdScript schemaId="breadcrumb" values={{ items: [
           { "@type": "ListItem", position: 1, name: getBreadcrumbLabel(lang, "home"), item: `https://metarang.com/${lang}` },
           { "@type": "ListItem", position: 2, name: getBreadcrumbLabel(lang, "articles"), item: `https://metarang.com/${lang}/articles` },
-          { "@type": "ListItem", position: 3, name: findByUniqueId(mainData, 1516), item: `https://metarang.com/${lang}/articles/categories` },
+          { "@type": "ListItem", position: 3, name: getBreadcrumbLabel(lang, "articleCategories"), item: `https://metarang.com/${lang}/articles/categories` },
         ] }} />
         <JsonLdScript schemaId="collection-page" values={{
           name: findByUniqueId(mainData, 1516),
