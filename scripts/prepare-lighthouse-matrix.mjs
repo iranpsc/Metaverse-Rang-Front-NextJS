@@ -7,7 +7,7 @@ const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 
 const localeLayoutPath = path.join(root, "src/app/[lang]/layout.tsx");
 const localeLayout = await readFile(localeLayoutPath, "utf8");
-if (!/<html\\s+className="dark"/.test(localeLayout)) {
+if (!/<html\s+className="dark"/.test(localeLayout)) {
   throw new Error("Lighthouse dark-theme preflight failed: the shared locale layout must render <html className=\"dark\">.");
 }
 
