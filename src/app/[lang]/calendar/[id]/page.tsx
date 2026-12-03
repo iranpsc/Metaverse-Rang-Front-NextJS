@@ -80,7 +80,8 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
     const { lang } = resolvedParams;
   try {
   const event = await getEvent(resolvedParams.id);
-  const cleanTitle = stripHtml(event.title);
+  const cleanTitle = stripHtml(event.title) || (lang === "fa" ? "رویداد متاورس رنگ" : "MetaRang event");
+  const metaTitle = (`${cleanTitle} | ${findByUniqueId(mainData, 148)}`).slice(0, 70);
   const cleanDescription = stripHtml(event.desc, 150) || (lang === "fa"
     ? "جزئیات رویداد در تقویم رویدادهای متاورس رنگ."
     : "Event details in the MetaRang events calendar.");
@@ -90,11 +91,11 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
   ]);
 const mainData = await getMainFile(langData);
   return {
-    title: `${cleanTitle} | ${findByUniqueId(mainData, 148)}` ,
+    title: metaTitle,
     description: cleanDescription,
     keywords: [cleanTitle, "رویداد", "تقویم رویدادها", "برنامه‌های متاورس رنگ", "رویدادهای مهم"],
     openGraph: {
-      title: `${cleanTitle} | ${findByUniqueId(mainData, 148)}`,
+      title: metaTitle,
       description: cleanDescription,
       url: `https://metarang.com/${lang}/calendar/${resolvedParams.id}`,
       type: "website",
@@ -103,7 +104,7 @@ const mainData = await getMainFile(langData);
     },
     twitter: {
       card: "summary_large_image",
-      title: cleanTitle,
+      title: metaTitle,
       description: cleanDescription,
       images: [event.image || "https://metarang.com/default-image.jpg"],
     },
