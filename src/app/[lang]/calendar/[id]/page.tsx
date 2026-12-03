@@ -81,7 +81,6 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
   try {
   const event = await getEvent(resolvedParams.id);
   const cleanTitle = stripHtml(event.title) || (lang === "fa" ? "رویداد متاورس رنگ" : "MetaRang event");
-  const metaTitle = (`${cleanTitle} | ${findByUniqueId(mainData, 148)}`).slice(0, 70);
   const cleanDescription = stripHtml(event.desc, 150) || (lang === "fa"
     ? "جزئیات رویداد در تقویم رویدادهای متاورس رنگ."
     : "Event details in the MetaRang events calendar.");
@@ -90,6 +89,7 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
 
   ]);
 const mainData = await getMainFile(langData);
+  const metaTitle = (`${cleanTitle} | ${findByUniqueId(mainData, 148)}`).slice(0, 70);
   return {
     title: metaTitle,
     description: cleanDescription,
