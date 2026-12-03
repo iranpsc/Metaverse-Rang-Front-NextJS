@@ -13,7 +13,7 @@ import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 import { getBreadcrumbLabel, getOpenGraphLocale } from "@/schemas/json-ld/breadcrumb-labels";
 async function makeLessCharacter(_desc: unknown) {
   if (typeof _desc !== "string") return "";
-  const text = _desc.replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\\s+/g, " ").trim();
+  const text = _desc.replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim();
   return text.length > 155 ? text.slice(0, 152).trim() + "..." : text;
 }
 
