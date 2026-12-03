@@ -311,6 +311,7 @@ export default function LoginMenuModule({ isClosed, tabsMenu, params, sidebarLab
         <button
           disabled={isLoading}
           onClick={handleLogin}
+          aria-label={sidebarLabels?.login || "Login"}
           className={`
     w-full
     rounded-[15px]
