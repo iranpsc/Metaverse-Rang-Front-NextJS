@@ -3,7 +3,8 @@ export type BreadcrumbLabelKey =
   | "articles"
   | "news"
   | "education"
-  | "newsCategories";
+  | "newsCategories"
+  | "articleCategories";
 
 const labels: Record<string, Record<BreadcrumbLabelKey, string>> = {
   fa: {
@@ -12,6 +13,7 @@ const labels: Record<string, Record<BreadcrumbLabelKey, string>> = {
     news: "اخبار",
     education: "آموزش‌ها",
     newsCategories: "دسته‌بندی اخبار",
+    articleCategories: "دسته‌بندی مقالات",
   },
   en: {
     home: "Home",
@@ -19,6 +21,7 @@ const labels: Record<string, Record<BreadcrumbLabelKey, string>> = {
     news: "News",
     education: "Education",
     newsCategories: "News categories",
+    articleCategories: "Article categories",
   },
   ar: {
     home: "الرئيسية",
@@ -26,6 +29,7 @@ const labels: Record<string, Record<BreadcrumbLabelKey, string>> = {
     news: "الأخبار",
     education: "التعليم",
     newsCategories: "تصنيفات الأخبار",
+    articleCategories: "تصنيفات المقالات",
   },
   ru: {
     home: "Главная",
@@ -33,6 +37,7 @@ const labels: Record<string, Record<BreadcrumbLabelKey, string>> = {
     news: "Новости",
     education: "Обучение",
     newsCategories: "Категории новостей",
+    articleCategories: "Категории статей",
   },
   zh: {
     home: "首页",
@@ -40,6 +45,7 @@ const labels: Record<string, Record<BreadcrumbLabelKey, string>> = {
     news: "新闻",
     education: "教育",
     newsCategories: "新闻分类",
+    articleCategories: "文章分类",
   },
 };
 
