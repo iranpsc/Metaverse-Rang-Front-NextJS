@@ -281,7 +281,7 @@
     }
   ],
   "notes": [
-    "This manifest maps the 32 locale-scoped App Router page patterns currently present under src/app/[lang].",
+    "This manifest maps the 32 public locale-scoped App Router route patterns. Internal admin tools such as /admin/webhook-inspector are excluded from public SEO coverage and inherit noindex from the /admin layout.",
     "The 32 entries are source route patterns, not concrete URL counts. Dynamic route parameters and the active locale list returned by the API expand the runtime URL set.",
     "A route is migrated only when its page renders the central JsonLdScript component. Manifest schemaIds describe the schema types that the page may emit; optional lists can be omitted when no source data is available.",
     "The first URL segment is the locale and is resolved dynamically; no active locale list is hardcoded in this manifest.",
