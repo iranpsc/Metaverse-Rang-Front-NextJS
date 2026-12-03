@@ -12,7 +12,7 @@ import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam  from "@/components/system/CleanAutoRetryParam";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
-import { getBreadcrumbLabel } from "@/schemas/json-ld/breadcrumb-labels";
+import { getBreadcrumbLabel, getSchemaLanguage } from "@/schemas/json-ld/breadcrumb-labels";
 interface EventPageProps {
   params: Promise<{
     id: string; lang: string 
@@ -156,7 +156,7 @@ export default async function EventPage({ params }: EventPageProps ) {
         name: cleanTitle,
         canonicalUrl: `https://metarang.com/${lang}/calendar/${encodeURIComponent(resolvedParams.id)}`,
         description: stripHtml(selectedEvent.desc, 150),
-        lang: ({ fa: "fa-IR", en: "en-US", ar: "ar", ru: "ru", zh: "zh-CN" }[lang] || lang),
+        lang: getSchemaLanguage(lang),
         websiteUrl: "https://metarang.com",
       }} />
       <main className="flex flex-col  min-w-[340px] w-full" dir={langData.direction}>
