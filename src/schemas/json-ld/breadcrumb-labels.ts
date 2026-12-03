@@ -46,7 +46,8 @@ const labels: Record<string, Record<BreadcrumbLabelKey, string>> = {
 const fallbackLabels = labels.en;
 
 export function getBreadcrumbLabel(lang: string, key: BreadcrumbLabelKey): string {
-  return labels[lang]?.[key] ?? fallbackLabels[key];
+  const language = lang.toLowerCase().split("-")[0];
+  return labels[lang]?.[key] ?? labels[language]?.[key] ?? fallbackLabels[key];
 }
 
 const schemaLanguages: Record<string, string> = {
@@ -58,7 +59,8 @@ const schemaLanguages: Record<string, string> = {
 };
 
 export function getSchemaLanguage(lang: string): string {
-  return schemaLanguages[lang] ?? lang;
+  const language = lang.toLowerCase().split("-")[0];
+  return schemaLanguages[lang] ?? schemaLanguages[language] ?? lang;
 }
 
 const openGraphLocales: Record<string, string> = {
@@ -70,5 +72,6 @@ const openGraphLocales: Record<string, string> = {
 };
 
 export function getOpenGraphLocale(lang: string): string {
-  return openGraphLocales[lang] ?? "en_US";
+  const language = lang.toLowerCase().split("-")[0];
+  return openGraphLocales[lang] ?? openGraphLocales[language] ?? "en_US";
 }
