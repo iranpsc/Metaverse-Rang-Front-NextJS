@@ -44,6 +44,7 @@ export async function generateMetadata({ params  }: CategoryPageProps) {
         alternates: {
           canonical: `${siteUrl}/${lang}/articles/categories/${categorySlug}`,
         },
+        robots: { index: false, follow: false },
       };
     }
 
