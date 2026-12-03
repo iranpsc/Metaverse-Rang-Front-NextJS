@@ -67,6 +67,7 @@
       "pattern": "/calendar",
       "page": "calendar/page.tsx",
       "schemaIds": [
+        "breadcrumb",
         "collection-page",
         "item-list"
       ],
@@ -76,6 +77,7 @@
       "pattern": "/calendar/[id]",
       "page": "calendar/[id]/page.tsx",
       "schemaIds": [
+        "breadcrumb",
         "webpage"
       ],
       "indexable": true
@@ -167,6 +169,7 @@
       "pattern": "/education/category/[category]/[subcategory]",
       "page": "education/category/[category]/[subcategory]/page.tsx",
       "schemaIds": [
+        "breadcrumb",
         "collection-page",
         "item-list"
       ],
