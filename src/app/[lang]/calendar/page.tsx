@@ -12,7 +12,7 @@ import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 import FixLinks from "../../../components/templates/envent/FixLinks";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
-import { getBreadcrumbLabel, getSchemaLanguage } from "@/schemas/json-ld/breadcrumb-labels";
+import { getBreadcrumbLabel, getOpenGraphLocale, getSchemaLanguage } from "@/schemas/json-ld/breadcrumb-labels";
 
 interface CalendarPageProps {
   params: Promise<{ lang: string }>;
@@ -89,7 +89,7 @@ export async function generateMetadata({
         url: canonicalUrl,
         siteName: "متاورس رنگ",
         type: "website",
-        locale: lang === "fa" ? "fa_IR" : "en_US",
+        locale: getOpenGraphLocale(lang),
       },
 
       twitter: {
