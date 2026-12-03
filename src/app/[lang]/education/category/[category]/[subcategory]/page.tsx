@@ -10,6 +10,7 @@ import {
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam  from "@/components/system/CleanAutoRetryParam";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
+import { getBreadcrumbLabel } from "@/schemas/json-ld/breadcrumb-labels";
 async function makeLessCharacter(_desc: any) {
   return _desc ? _desc.slice(0, 155) : "";
 }
@@ -125,8 +126,8 @@ export default async function EducationSubcategory({ params }:EducationSubcatego
     return (
       <>
         <JsonLdScript schemaId="breadcrumb" values={{ items: [
-          { "@type": "ListItem", position: 1, name: ({ fa: "صفحه نخست", en: "Home", ar: "الرئيسية", ru: "Главная", zh: "首页" }[lang] || "Home"), item: "https://metarang.com/" + lang },
-          { "@type": "ListItem", position: 2, name: ({ fa: "آموزش‌ها", en: "Education", ar: "التعليم", ru: "Обучение", zh: "教育" }[lang] || "Education"), item: "https://metarang.com/" + lang + "/education" },
+          { "@type": "ListItem", position: 1, name: getBreadcrumbLabel(lang, "home"), item: "https://metarang.com/" + lang },
+          { "@type": "ListItem", position: 2, name: getBreadcrumbLabel(lang, "education"), item: "https://metarang.com/" + lang + "/education" },
           { "@type": "ListItem", position: 3, name: decodeURIComponent(resolvedParams.category), item: "https://metarang.com/" + lang + "/education/category/" + encodeURIComponent(resolvedParams.category) },
           { "@type": "ListItem", position: 4, name: subCategoryData.name, item: subcategoryCanonicalUrl },
         ] }} />
