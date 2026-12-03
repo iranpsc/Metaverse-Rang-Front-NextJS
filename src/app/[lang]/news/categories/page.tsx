@@ -9,7 +9,7 @@ import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
-import { getBreadcrumbLabel } from "@/schemas/json-ld/breadcrumb-labels";
+import { getBreadcrumbLabel, getSchemaLanguage } from "@/schemas/json-ld/breadcrumb-labels";
 
 interface NewsCategoriesPageProps {
   params: Promise<{ lang: string }>;
@@ -110,7 +110,7 @@ export default async function NewsCategoriesPage({
           name: pageTitle,
           canonicalUrl: pageUrl,
           description: pageDescription,
-          lang: ({ fa: "fa-IR", en: "en-US", ar: "ar", ru: "ru", zh: "zh-CN" }[lang] || lang),
+          lang: getSchemaLanguage(lang),
         }} />
 
 
