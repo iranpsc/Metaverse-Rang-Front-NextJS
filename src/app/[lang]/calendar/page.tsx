@@ -60,7 +60,7 @@ export async function generateMetadata({
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
 
-    const title = `${findByUniqueId(mainData, 1463)} | ${findByUniqueId(mainData, 148)}` ;
+    const title = (`${findByUniqueId(mainData, 1463)} | ${findByUniqueId(mainData, 148)}`).slice(0, 70);
     const description = (findByUniqueId(mainData, 1464) ||
       (lang === "fa"
         ? "مشاهده رویدادها و برنامه‌های متاورس رنگ در تقویم رویدادها."
