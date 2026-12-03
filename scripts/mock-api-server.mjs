@@ -285,7 +285,7 @@ function json(response, status, body, extraHeaders = {}) {
     "cache-control": "no-store",
     "access-control-allow-origin": "*",
     "access-control-allow-methods": "GET,HEAD,OPTIONS,POST,DELETE",
-    "access-control-allow-headers": "Accept,Authorization,Content-Type,apikey,prefer,x-client-info",
+    "access-control-allow-headers": "Accept,Authorization,Content-Type,apikey,prefer,x-client-info,accept-profile,x-retry-count",
     ...extraHeaders,
   });
   response.end(JSON.stringify(body));
@@ -298,7 +298,7 @@ const server = http.createServer(async (request, response) => {
     response.writeHead(204, {
       "access-control-allow-origin": "*",
       "access-control-allow-methods": "GET,HEAD,OPTIONS,POST,DELETE",
-      "access-control-allow-headers": "Accept,Authorization,Content-Type,apikey,prefer,x-client-info",
+      "access-control-allow-headers": "Accept,Authorization,Content-Type,apikey,prefer,x-client-info,accept-profile,x-retry-count",
     });
     return response.end();
   }
