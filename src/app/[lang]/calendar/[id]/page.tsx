@@ -151,7 +151,7 @@ export default async function EventPage({ params }: EventPageProps ) {
         lang: lang === "fa" ? "fa-IR" : "en-US",
         websiteUrl: "https://metarang.com",
       }} />
-      <div className="flex flex-col  min-w-[340px] w-full" dir={langData.direction}>
+      <main className="flex flex-col  min-w-[340px] w-full" dir={langData.direction}>
         <section className="w-full relative mt-[60px] lg:mt-0 lg:pt-0 bg-bg-primary  bg-opacity20">
           <CleanAutoRetryParam />
           <div className="px-12">
@@ -170,7 +170,7 @@ export default async function EventPage({ params }: EventPageProps ) {
             </div>
           </div>
         </section>
-      </div>
+      </main>
     </>
   );
 } catch (error) {
