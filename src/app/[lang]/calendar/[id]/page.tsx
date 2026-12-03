@@ -117,8 +117,10 @@ catch (error) {
     console.error("❌ Metadata error (LevelsPage):", error);
 
     return {
-      title: "خطا",
-      description: "مشکلی در بارگذاری صفحه رخ داده است",
+      title: lang === "fa" ? "رویداد تقویم | متاورس رنگ" : "Calendar Event | MetaRang",
+      description: lang === "fa" ? "جزئیات رویداد در تقویم رویدادهای متاورس رنگ." : "Event details in the MetaRang events calendar.",
+      alternates: { canonical: "https://metarang.com/" + lang + "/calendar/" + encodeURIComponent(resolvedParams.id) },
+      robots: { index: false, follow: false },
     };
   }
 }
@@ -144,11 +146,16 @@ export default async function EventPage({ params }: EventPageProps ) {
 
   return (
     <>
+      <JsonLdScript schemaId="breadcrumb" values={{ items: [
+        { "@type": "ListItem", position: 1, name: ({ fa: "صفحه نخست", en: "Home", ar: "الرئيسية", ru: "Главная", zh: "首页" }[lang] || "Home"), item: "https://metarang.com/" + lang },
+        { "@type": "ListItem", position: 2, name: findByUniqueId(mainData, 1463), item: "https://metarang.com/" + lang + "/calendar" },
+        { "@type": "ListItem", position: 3, name: cleanTitle, item: "https://metarang.com/" + lang + "/calendar/" + encodeURIComponent(resolvedParams.id) },
+      ] }} />
       <JsonLdScript schemaId="webpage" values={{
         name: cleanTitle,
         canonicalUrl: `https://metarang.com/${lang}/calendar/${encodeURIComponent(resolvedParams.id)}`,
         description: stripHtml(selectedEvent.desc, 150),
-        lang: lang === "fa" ? "fa-IR" : "en-US",
+        lang: ({ fa: "fa-IR", en: "en-US", ar: "ar", ru: "ru", zh: "zh-CN" }[lang] || lang),
         websiteUrl: "https://metarang.com",
       }} />
       <main className="flex flex-col  min-w-[340px] w-full" dir={langData.direction}>
