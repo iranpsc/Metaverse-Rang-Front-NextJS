@@ -8,7 +8,7 @@ import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
-import { getBreadcrumbLabel, getSchemaLanguage } from "@/schemas/json-ld/breadcrumb-labels";
+import { getBreadcrumbLabel, getOpenGraphLocale, getSchemaLanguage } from "@/schemas/json-ld/breadcrumb-labels";
 
 interface CategoriesPageProps {
   params: Promise<{ lang: string }>;
@@ -23,11 +23,11 @@ export async function generateMetadata({ params }: CategoriesPageProps) {
     const fullPageUrl = `${baseUrl}${langPrefix}/articles/categories`;
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
-    const title = `${findByUniqueId(mainData, 1516)}  |  ${findByUniqueId(mainData, 148)}`;
-    const description = findByUniqueId(mainData, 1592) ||
+    const title = `${findByUniqueId(mainData, 1516)} | ${findByUniqueId(mainData, 148)}`.slice(0, 70);
+    const description = (findByUniqueId(mainData, 1592) ||
       (lang === "fa"
         ? "دسته‌بندی مقالات متاورس رنگ درباره فناوری متاورس، هوش مصنوعی، بلاک‌چین و دنیای دیجیتال."
-        : "Browse MetaRang articles about the metaverse, artificial intelligence, blockchain, and digital technology.");
+        : "Browse MetaRang articles about the metaverse, artificial intelligence, blockchain, and digital technology.");.slice(0, 155);
 
     return {
       title,
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: CategoriesPageProps) {
         url: fullPageUrl,
         siteName: "MetaRang",
         images: "https://metarang.com/_next/image?url=%2Flogo.png&w=128&q=75",
-        locale: lang === "fa" ? "fa_IR" : "en_US",
+        locale: getOpenGraphLocale(lang),
         type: "website",
       },
       twitter: {
