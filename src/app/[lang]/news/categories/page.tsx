@@ -33,7 +33,7 @@ export async function generateMetadata({
     const description = (findByUniqueId(mainData, 1592) ||
       (lang === "fa"
         ? "دسته‌بندی اخبار متاورس رنگ درباره فناوری، متاورس، بلاک‌چین و هوش مصنوعی."
-        : "Browse MetaRang news categories covering technology, the metaverse, blockchain, and artificial intelligence.");.slice(0, 155);
+        : "Browse MetaRang news categories covering technology, the metaverse, blockchain, and artificial intelligence.")).slice(0, 155);
 
     return {
       title,
