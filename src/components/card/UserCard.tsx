@@ -221,7 +221,7 @@ function UserCard({
         )}
 
         <button
-          aria-label="citizen information"
+          aria-label={buttonText}
           onClick={handleButtonClick}
           disabled={isLoading}
           className={
