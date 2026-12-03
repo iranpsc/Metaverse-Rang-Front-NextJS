@@ -71,6 +71,10 @@ export default async function CategoriesPage({ params }: CategoriesPageProps) {
     // می‌کرد. الان رفته داخل ArticleCategoriesContent زیر <Suspense>.
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
+    const pageDescription = findByUniqueId(mainData, 1592) ||
+      (lang === "fa"
+        ? "دسته‌بندی مقالات متاورس رنگ درباره فناوری متاورس، هوش مصنوعی، بلاک‌چین و دنیای دیجیتال."
+        : "Browse MetaRang articles about the metaverse, artificial intelligence, blockchain, and digital technology.");
 
     return (
       <section className="w-full  bg-bg-primary  px-5 3xl:px-10 ">
@@ -83,7 +87,7 @@ export default async function CategoriesPage({ params }: CategoriesPageProps) {
         <JsonLdScript schemaId="collection-page" values={{
           name: findByUniqueId(mainData, 1516),
           canonicalUrl: `https://metarang.com/${lang}/articles/categories`,
-          description: findByUniqueId(mainData, 1592),
+          description: pageDescription,
           lang: getSchemaLanguage(lang),
         }} />
         <div className="mb-6 mt-[60px] lg:mt-0">
@@ -93,7 +97,7 @@ export default async function CategoriesPage({ params }: CategoriesPageProps) {
         <div className="text-center mt-5">
           <h1 className="font-rokh font-bold text-[30px] dark:text-white">{findByUniqueId(mainData, 1516)} </h1>
           <p className="text-matn-2 dark:text-matn-2 text-lg mt-2">
-            {findByUniqueId(mainData, 1592)}
+            {pageDescription}
           </p>
         </div>
 
