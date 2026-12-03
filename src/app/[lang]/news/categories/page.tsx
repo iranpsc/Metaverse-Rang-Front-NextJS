@@ -9,6 +9,7 @@ import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
+import { getBreadcrumbLabel } from "@/schemas/json-ld/breadcrumb-labels";
 
 interface NewsCategoriesPageProps {
   params: Promise<{ lang: string }>;
@@ -101,9 +102,9 @@ export default async function NewsCategoriesPage({
       <section className="w-full bg-bg-primary px-5 3xl:px-10">
         <CleanAutoRetryParam />
         <JsonLdScript schemaId="breadcrumb" values={{ items: [
-          { "@type": "ListItem", position: 1, name: ({ fa: "صفحه نخست", en: "Home", ar: "الرئيسية", ru: "Главная", zh: "首页" }[lang] || "Home"), item: `https://metarang.com/${lang}` },
-          { "@type": "ListItem", position: 2, name: ({ fa: "اخبار", en: "News", ar: "الأخبار", ru: "Новости", zh: "新闻" }[lang] || "News"), item: `https://metarang.com/${lang}/news` },
-          { "@type": "ListItem", position: 3, name: ({ fa: "دسته‌بندی اخبار", en: "News categories", ar: "تصنيفات الأخبار", ru: "Категории новостей", zh: "新闻分类" }[lang] || "News categories"), item: pageUrl },
+          { "@type": "ListItem", position: 1, name: getBreadcrumbLabel(lang, "home"), item: `https://metarang.com/${lang}` },
+          { "@type": "ListItem", position: 2, name: getBreadcrumbLabel(lang, "news"), item: `https://metarang.com/${lang}/news` },
+          { "@type": "ListItem", position: 3, name: getBreadcrumbLabel(lang, "newsCategories"), item: pageUrl },
         ] }} />
         <JsonLdScript schemaId="collection-page" values={{
           name: pageTitle,
