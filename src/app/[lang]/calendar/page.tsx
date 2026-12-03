@@ -132,7 +132,7 @@ export default async function CalendarPage({ params }: CalendarPageProps) {
       }));
 
     return (
-      <div className="flex flex-col  w-full" dir={langData.direction}>
+      <main className="flex flex-col  w-full" dir={langData.direction}>
         <FixLinks />
         <JsonLdScript schemaId="collection-page" values={{
           name: findByUniqueId(mainData, 1463),
@@ -165,7 +165,7 @@ export default async function CalendarPage({ params }: CalendarPageProps) {
             <EventsCalendarClient lang={lang} mainData={mainData} params={resolvedParams} />
           </div>
         </section>
-      </div>
+      </main>
     );
   } catch (error) {
     const serializedError = {
