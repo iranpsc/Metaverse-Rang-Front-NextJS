@@ -309,9 +309,6 @@ export default function LoginMenuModule({ isClosed, tabsMenu, params, sidebarLab
         </div>
       ) : (
         <button
-          type="button"
-          aria-label={sidebarLabels?.login || (params?.lang === "fa" ? "ورود" : "Login")}
-          aria-busy={isLoading}
           disabled={isLoading}
           onClick={handleLogin}
           className={`
