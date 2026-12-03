@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: CategoriesPageProps) {
     const description = (findByUniqueId(mainData, 1592) ||
       (lang === "fa"
         ? "دسته‌بندی مقالات متاورس رنگ درباره فناوری متاورس، هوش مصنوعی، بلاک‌چین و دنیای دیجیتال."
-        : "Browse MetaRang articles about the metaverse, artificial intelligence, blockchain, and digital technology.");.slice(0, 155);
+        : "Browse MetaRang articles about the metaverse, artificial intelligence, blockchain, and digital technology.")).slice(0, 155);
 
     return {
       title,
