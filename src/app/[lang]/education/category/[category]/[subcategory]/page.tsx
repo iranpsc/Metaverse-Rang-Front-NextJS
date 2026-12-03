@@ -11,8 +11,10 @@ import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam  from "@/components/system/CleanAutoRetryParam";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 import { getBreadcrumbLabel, getOpenGraphLocale } from "@/schemas/json-ld/breadcrumb-labels";
-async function makeLessCharacter(_desc: any) {
-  return _desc ? _desc.slice(0, 155) : "";
+async function makeLessCharacter(_desc: unknown) {
+  if (typeof _desc !== "string") return "";
+  const text = _desc.replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\\s+/g, " ").trim();
+  return text.length > 155 ? text.slice(0, 152).trim() + "..." : text;
 }
 
 
@@ -177,10 +179,14 @@ export async function generateMetadata({ params }:EducationSubcategoryProps) {
     const subCategoryData = await getSubcategoryData(resolvedParams.category, resolvedParams.subcategory);
 
     const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}`;
+    const metaDescription = (await makeLessCharacter(subCategoryData.description)) ||
+      (lang === "fa"
+        ? `آموزش‌ها و اطلاعات مربوط به ${subCategoryData.name} در متاورس رنگ.`
+        : `Guides and information about ${subCategoryData.name} on MetaRang.`);
 
     return {
       title: (findByUniqueId(mainData, 455) + " " + subCategoryData.name + " | " + findByUniqueId(mainData, 148)).slice(0, 70),
-      description: await makeLessCharacter(subCategoryData.description),
+      description: metaDescription,
       alternates: { canonical: canonicalUrl },
       openGraph: {
         type: "website",
