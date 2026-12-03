@@ -12,6 +12,7 @@ import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 import FixLinks from "../../../components/templates/envent/FixLinks";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
+import { getBreadcrumbLabel } from "@/schemas/json-ld/breadcrumb-labels";
 
 interface CalendarPageProps {
   params: Promise<{ lang: string }>;
@@ -136,7 +137,7 @@ export default async function CalendarPage({ params }: CalendarPageProps) {
       <main className="flex flex-col  w-full" dir={langData.direction}>
         <FixLinks />
         <JsonLdScript schemaId="breadcrumb" values={{ items: [
-          { "@type": "ListItem", position: 1, name: ({ fa: "صفحه نخست", en: "Home", ar: "الرئيسية", ru: "Главная", zh: "首页" }[lang] || "Home"), item: "https://metarang.com/" + lang },
+          { "@type": "ListItem", position: 1, name: getBreadcrumbLabel(lang, "home"), item: "https://metarang.com/" + lang },
           { "@type": "ListItem", position: 2, name: findByUniqueId(mainData, 1463), item: calendarUrl },
         ] }} />
         <JsonLdScript schemaId="collection-page" values={{
