@@ -8,7 +8,7 @@ import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
-import { getBreadcrumbLabel } from "@/schemas/json-ld/breadcrumb-labels";
+import { getBreadcrumbLabel, getSchemaLanguage } from "@/schemas/json-ld/breadcrumb-labels";
 
 interface CategoriesPageProps {
   params: Promise<{ lang: string }>;
@@ -84,7 +84,7 @@ export default async function CategoriesPage({ params }: CategoriesPageProps) {
           name: findByUniqueId(mainData, 1516),
           canonicalUrl: `https://metarang.com/${lang}/articles/categories`,
           description: findByUniqueId(mainData, 1592),
-          lang: ({ fa: "fa-IR", en: "en-US", ar: "ar", ru: "ru", zh: "zh-CN" }[lang] || lang),
+          lang: getSchemaLanguage(lang),
         }} />
         <div className="mb-6 mt-[60px] lg:mt-0">
           <BreadCrumb params={resolvedParams} />
