@@ -10,7 +10,7 @@ import {
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam  from "@/components/system/CleanAutoRetryParam";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
-import { getBreadcrumbLabel } from "@/schemas/json-ld/breadcrumb-labels";
+import { getBreadcrumbLabel, getOpenGraphLocale } from "@/schemas/json-ld/breadcrumb-labels";
 async function makeLessCharacter(_desc: any) {
   return _desc ? _desc.slice(0, 155) : "";
 }
@@ -179,14 +179,14 @@ export async function generateMetadata({ params }:EducationSubcategoryProps) {
     const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}`;
 
     return {
-      title: findByUniqueId(mainData, 455) + " " + subCategoryData.name + " | " + findByUniqueId(mainData, 148),
+      title: (findByUniqueId(mainData, 455) + " " + subCategoryData.name + " | " + findByUniqueId(mainData, 148)).slice(0, 70),
       description: await makeLessCharacter(subCategoryData.description),
       alternates: { canonical: canonicalUrl },
       openGraph: {
         type: "website",
         title: findByUniqueId(mainData, 455) + " " + subCategoryData.name,
         description: await makeLessCharacter(subCategoryData.description),
-        locale: lang == "fa" ? "fa_IR" : "en_US",
+        locale: getOpenGraphLocale(lang),
         url: canonicalUrl,
         images: subCategoryData.image ? [{ url: subCategoryData.image, width: 800, height: 400, alt: subCategoryData.name }] : [],
       },
@@ -197,7 +197,7 @@ export async function generateMetadata({ params }:EducationSubcategoryProps) {
         images: subCategoryData.image ? [subCategoryData.image] : [],
       },
     };
-  } catch {
+  } catch (error) {
     console.error("[Education subcategory metadata] Failed:", error);
     return {
       title: lang === "fa" ? decodeURIComponent(resolvedParams.subcategory) + " | آموزش متاورس رنگ" : decodeURIComponent(resolvedParams.subcategory) + " | MetaRang Education",
