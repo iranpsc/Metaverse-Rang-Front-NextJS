@@ -26,7 +26,7 @@ function stripHtml(html: string, limit = 200) {
 
   if (typeof window === "undefined") {
     // SSR / Node.js
-    text = html.replace(/<|>/g, "");
+    text = String(html).replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\\s+/g, " ").trim();
   } else {
     // Browser
     const div = document.createElement("div");
@@ -81,7 +81,9 @@ export async function generateMetadata({ params }: EventPageProps): Promise<Meta
   try {
   const event = await getEvent(resolvedParams.id);
   const cleanTitle = stripHtml(event.title);
-  const cleanDescription = stripHtml(event.desc, 150);
+  const cleanDescription = stripHtml(event.desc, 150) || (lang === "fa"
+    ? "جزئیات رویداد در تقویم رویدادهای متاورس رنگ."
+    : "Event details in the MetaRang events calendar.");
     const [ langData] = await Promise.all([
     getTranslation(lang),
 
