@@ -124,6 +124,12 @@ export default async function EducationSubcategory({ params }:EducationSubcatego
 
     return (
       <>
+        <JsonLdScript schemaId="breadcrumb" values={{ items: [
+          { "@type": "ListItem", position: 1, name: ({ fa: "صفحه نخست", en: "Home", ar: "الرئيسية", ru: "Главная", zh: "首页" }[lang] || "Home"), item: "https://metarang.com/" + lang },
+          { "@type": "ListItem", position: 2, name: ({ fa: "آموزش‌ها", en: "Education", ar: "التعليم", ru: "Обучение", zh: "教育" }[lang] || "Education"), item: "https://metarang.com/" + lang + "/education" },
+          { "@type": "ListItem", position: 3, name: decodeURIComponent(resolvedParams.category), item: "https://metarang.com/" + lang + "/education/category/" + encodeURIComponent(resolvedParams.category) },
+          { "@type": "ListItem", position: 4, name: subCategoryData.name, item: subcategoryCanonicalUrl },
+        ] }} />
         <JsonLdScript schemaId="collection-page" values={subcategoryPageSchemaValues} />
         {subcategoryVideos.length > 0 ? (
           <JsonLdScript schemaId="item-list" values={subcategoryItemListValues} />
@@ -181,13 +187,22 @@ export async function generateMetadata({ params }:EducationSubcategoryProps) {
         description: await makeLessCharacter(subCategoryData.description),
         locale: lang == "fa" ? "fa_IR" : "en_US",
         url: canonicalUrl,
-        images: [{ url: subCategoryData.image, width: 800, height: 400 }],
+        images: subCategoryData.image ? [{ url: subCategoryData.image, width: 800, height: 400, alt: subCategoryData.name }] : [],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: findByUniqueId(mainData, 455) + " " + subCategoryData.name,
+        description: await makeLessCharacter(subCategoryData.description),
+        images: subCategoryData.image ? [subCategoryData.image] : [],
       },
     };
   } catch {
+    console.error("[Education subcategory metadata] Failed:", error);
     return {
-      title: " خطایی رخ داده است صفحه یافت نشد",
-      description: "زیر دسته یافت نشد",
+      title: lang === "fa" ? decodeURIComponent(resolvedParams.subcategory) + " | آموزش متاورس رنگ" : decodeURIComponent(resolvedParams.subcategory) + " | MetaRang Education",
+      description: lang === "fa" ? "اطلاعات و آموزش‌های این زیر‌دسته در متاورس رنگ." : "Educational content and resources in this MetaRang subcategory.",
+      alternates: { canonical: "https://metarang.com/" + lang + "/education/category/" + encodeURIComponent(resolvedParams.category) + "/" + encodeURIComponent(resolvedParams.subcategory) },
+      robots: { index: false, follow: false },
     };
   }
 }
