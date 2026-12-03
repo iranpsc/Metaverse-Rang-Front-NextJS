@@ -128,7 +128,7 @@ export default async function EducationSubcategory({ params }:EducationSubcatego
         {subcategoryVideos.length > 0 ? (
           <JsonLdScript schemaId="item-list" values={subcategoryItemListValues} />
         ) : null}
-        <div className="flex  w-full" dir={langData.direction}>
+        <main className="flex  w-full" dir={langData.direction}>
           <CleanAutoRetryParam />
           <section className="w-full  mt-[60px] lg:mt-0 lg:pt-0 bg-bg-primary  bg-opacity20 xl:px-8 lg:px-8 md:px-5 sm:px-5 xs:px-1">
             <div className="ps-4 lg:ps-5">
@@ -142,7 +142,7 @@ export default async function EducationSubcategory({ params }:EducationSubcatego
             />
 
           </section>
-        </div>
+        </main>
       </>
     );
   } catch (error) {
