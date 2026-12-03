@@ -101,9 +101,10 @@ export async function generateMetadata({
     console.error("❌ Calendar generateMetadata error:", error);
 
     return {
-      title: "تقویم رویدادها | متاورس رنگ",
-      description:
-        "مشاهده جدیدترین رویدادها و برنامه‌های متاورس رنگ در تقویم رویدادها.",
+      title: lang === "fa" ? "تقویم رویدادها | متاورس رنگ" : "Events Calendar | MetaRang",
+      description: lang === "fa" ? "مشاهده رویدادها و برنامه‌های متاورس رنگ در تقویم رویدادها." : "Explore upcoming events and schedules in the MetaRang events calendar.",
+      alternates: { canonical: "https://metarang.com/" + lang + "/calendar" },
+      robots: { index: false, follow: false },
     };
   }
 }
@@ -134,11 +135,15 @@ export default async function CalendarPage({ params }: CalendarPageProps) {
     return (
       <main className="flex flex-col  w-full" dir={langData.direction}>
         <FixLinks />
+        <JsonLdScript schemaId="breadcrumb" values={{ items: [
+          { "@type": "ListItem", position: 1, name: ({ fa: "صفحه نخست", en: "Home", ar: "الرئيسية", ru: "Главная", zh: "首页" }[lang] || "Home"), item: "https://metarang.com/" + lang },
+          { "@type": "ListItem", position: 2, name: findByUniqueId(mainData, 1463), item: calendarUrl },
+        ] }} />
         <JsonLdScript schemaId="collection-page" values={{
           name: findByUniqueId(mainData, 1463),
           canonicalUrl: calendarUrl,
           description: findByUniqueId(mainData, 1464),
-          lang: lang === "fa" ? "fa-IR" : "en-US",
+          lang: ({ fa: "fa-IR", en: "en-US", ar: "ar", ru: "ru", zh: "zh-CN" }[lang] || lang),
         }} />
         {calendarItems.length > 0 ? <JsonLdScript schemaId="item-list" values={{
           name: findByUniqueId(mainData, 1463),
