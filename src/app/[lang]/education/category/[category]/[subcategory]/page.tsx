@@ -191,7 +191,7 @@ export async function generateMetadata({ params }:EducationSubcategoryProps) {
       openGraph: {
         type: "website",
         title: findByUniqueId(mainData, 455) + " " + subCategoryData.name,
-        description: await makeLessCharacter(subCategoryData.description),
+        description: metaDescription,
         locale: getOpenGraphLocale(lang),
         url: canonicalUrl,
         images: subCategoryData.image ? [{ url: subCategoryData.image, width: 800, height: 400, alt: subCategoryData.name }] : [],
@@ -199,7 +199,7 @@ export async function generateMetadata({ params }:EducationSubcategoryProps) {
       twitter: {
         card: "summary_large_image",
         title: findByUniqueId(mainData, 455) + " " + subCategoryData.name,
-        description: await makeLessCharacter(subCategoryData.description),
+        description: metaDescription,
         images: subCategoryData.image ? [subCategoryData.image] : [],
       },
     };
