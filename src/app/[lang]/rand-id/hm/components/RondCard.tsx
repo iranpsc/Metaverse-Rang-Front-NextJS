@@ -204,7 +204,6 @@ const RondCard: React.FC<RondCardProps> = ({ item, mainData, params }) => {
                     {/* BUY BUTTON */}
                     <div className="flex justify-center">
                         <button
-                            aria-label="BUY BUTTON"
                             onClick={() => setModalOpen(true)}
                             className="bg-primary-tint-1/15  w-max font-semibold text-sm px-5 md:px-10 border dark:hover:border-primary hover:border-primary text-primary dark:border-transparent  py-3 rounded-xl transition"
                         >
