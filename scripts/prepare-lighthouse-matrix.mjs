@@ -5,6 +5,12 @@ const root = process.cwd();
 const manifestPath = path.join(root, "src/schemas/json-ld/index.manifest.json");
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 
+const localeLayoutPath = path.join(root, "src/app/[lang]/layout.tsx");
+const localeLayout = await readFile(localeLayoutPath, "utf8");
+if (!/<html\\s+className="dark"/.test(localeLayout)) {
+  throw new Error("Lighthouse dark-theme preflight failed: the shared locale layout must render <html className=\"dark\">.");
+}
+
 const samplePathByPattern = {
   "/": "/",
   "/about": "/about",
@@ -79,6 +85,7 @@ await writeFile(outputPath, JSON.stringify({
   generatedAt: new Date().toISOString(),
   sourceManifest: "src/schemas/json-ld/index.manifest.json",
   localeDirections: { fa: "rtl", en: "ltr" },
+  theme: "dark",
   deviceProfiles: ["mobile", "desktop"],
   archetypeCount: indexablePatterns.length,
   localeCount: locales.length,
@@ -86,5 +93,5 @@ await writeFile(outputPath, JSON.stringify({
   routes: urls,
 }, null, 2));
 
-console.log(`Lighthouse matrix: ${indexablePatterns.length} indexable archetypes × ${locales.length} locales × 2 device profiles = ${urls.length * 2} audits.`);
+console.log(`Lighthouse matrix: ${indexablePatterns.length} indexable archetypes × ${locales.length} locales × 2 device profiles = ${urls.length * 2} dark-theme audits.`);
 console.log(`Route matrix saved to ${outputPath}`);
