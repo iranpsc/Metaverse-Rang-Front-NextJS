@@ -20,7 +20,7 @@ interface CalendarPageProps {
 
 function cleanDescription(html: string, limit = 200) {
   if (!html) return "";
-  const text = html.replace(/<|>/g, "").trim();
+  const text = String(html).replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\\s+/g, " ").trim();
   return text.length > limit ? text.slice(0, limit).trim() + "…" : text;
 }
 
@@ -61,7 +61,10 @@ export async function generateMetadata({
     const mainData = await getMainFile(langData);
 
     const title = `${findByUniqueId(mainData, 1463)} | ${findByUniqueId(mainData, 148)}` ;
-    const description = findByUniqueId(mainData, 1464).slice(0, 150);
+    const description = (findByUniqueId(mainData, 1464) ||
+      (lang === "fa"
+        ? "مشاهده رویدادها و برنامه‌های متاورس رنگ در تقویم رویدادها."
+        : "Explore events and schedules in the MetaRang events calendar.")).slice(0, 150);
 
     const canonicalUrl = `https://metarang.com/${lang}/calendar`;
 
