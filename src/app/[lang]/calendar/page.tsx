@@ -18,6 +18,67 @@ interface CalendarPageProps {
   params: Promise<{ lang: string }>;
 }
 
+const calendarSeoFallbacks: Record<string, { title: string; description: string; brand: string }> = {
+  fa: {
+    title: "تقویم رویدادها",
+    description: "رویدادها و برنامه‌های متاورس رنگ را در تقویم رویدادها دنبال کنید.",
+    brand: "متاورس رنگ",
+  },
+  en: {
+    title: "Events Calendar",
+    description: "Explore upcoming events and schedules in the MetaRang events calendar.",
+    brand: "MetaRang",
+  },
+  ar: {
+    title: "تقويم الفعاليات",
+    description: "اكتشف الفعاليات والمواعيد القادمة في تقويم فعاليات MetaRang.",
+    brand: "MetaRang",
+  },
+  ru: {
+    title: "Календарь событий",
+    description: "Следите за предстоящими событиями и расписанием в календаре MetaRang.",
+    brand: "MetaRang",
+  },
+  zh: {
+    title: "活动日历",
+    description: "查看 MetaRang 活动日历中的即将举行的活动和日程安排。",
+    brand: "MetaRang",
+  },
+  ja: {
+    title: "イベントカレンダー",
+    description: "MetaRang のイベントカレンダーで今後のイベントや予定を確認できます。",
+    brand: "MetaRang",
+  },
+  tr: {
+    title: "Etkinlik Takvimi",
+    description: "MetaRang etkinlik takvimindeki yaklaşan etkinlikleri ve programları keşfedin.",
+    brand: "MetaRang",
+  },
+};
+
+function getCalendarSeoMetadata(mainData: unknown, lang: string) {
+  const fallback = calendarSeoFallbacks[lang] || calendarSeoFallbacks.en;
+  const translatedTitle = findByUniqueId(mainData as object, 1463).trim();
+  const translatedBrand = findByUniqueId(mainData as object, 148).trim();
+  const translatedDescription = findByUniqueId(mainData as object, 1464).trim();
+
+  const pageTitle = translatedTitle && translatedTitle !== "1463"
+    ? translatedTitle
+    : fallback.title;
+  const brand = translatedBrand && translatedBrand !== "148"
+    ? translatedBrand
+    : fallback.brand;
+  const description = translatedDescription && translatedDescription !== "1464"
+    ? translatedDescription
+    : fallback.description;
+
+  return {
+    title: `${pageTitle} | ${brand}`.slice(0, 70),
+    description: description.slice(0, 150),
+    pageTitle,
+  };
+}
+
 function cleanDescription(html: string, limit = 200) {
   if (!html) return "";
   const text = String(html).replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim();
@@ -60,11 +121,7 @@ export async function generateMetadata({
     const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
 
-    const title = (`${findByUniqueId(mainData, 1463)} | ${findByUniqueId(mainData, 148)}`).slice(0, 70);
-    const description = (findByUniqueId(mainData, 1464) ||
-      (lang === "fa"
-        ? "مشاهده رویدادها و برنامه‌های متاورس رنگ در تقویم رویدادها."
-        : "Explore events and schedules in the MetaRang events calendar.")).slice(0, 150);
+    const { title, description } = getCalendarSeoMetadata(mainData, lang);
 
     const canonicalUrl = `https://metarang.com/${lang}/calendar`;
 
@@ -105,8 +162,8 @@ export async function generateMetadata({
     console.error("❌ Calendar generateMetadata error:", error);
 
     return {
-      title: lang === "fa" ? "تقویم رویدادها | متاورس رنگ" : "Events Calendar | MetaRang",
-      description: lang === "fa" ? "مشاهده رویدادها و برنامه‌های متاورس رنگ در تقویم رویدادها." : "Explore upcoming events and schedules in the MetaRang events calendar.",
+      title: `${calendarSeoFallbacks[lang]?.title || calendarSeoFallbacks.en.title} | ${calendarSeoFallbacks[lang]?.brand || calendarSeoFallbacks.en.brand}`,
+      description: calendarSeoFallbacks[lang]?.description || calendarSeoFallbacks.en.description,
       alternates: { canonical: "https://metarang.com/" + lang + "/calendar" },
       robots: { index: false, follow: false },
     };
@@ -144,9 +201,9 @@ export default async function CalendarPage({ params }: CalendarPageProps) {
           { "@type": "ListItem", position: 2, name: findByUniqueId(mainData, 1463), item: calendarUrl },
         ] }} />
         <JsonLdScript schemaId="collection-page" values={{
-          name: findByUniqueId(mainData, 1463),
+          name: getCalendarSeoMetadata(mainData, lang).pageTitle,
           canonicalUrl: calendarUrl,
-          description: findByUniqueId(mainData, 1464),
+          description: getCalendarSeoMetadata(mainData, lang).description,
           lang: getSchemaLanguage(lang),
         }} />
         {calendarItems.length > 0 ? <JsonLdScript schemaId="item-list" values={{
