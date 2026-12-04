@@ -106,7 +106,7 @@ const contentClassName = `
   [&_a]:[overflow-wrap:anywhere]
   [&_iframe]:max-w-full
   [&_video]:max-w-full
-`;;
+`;
 
 /**
  * Find a suitable insertion position after the third paragraph/list,
