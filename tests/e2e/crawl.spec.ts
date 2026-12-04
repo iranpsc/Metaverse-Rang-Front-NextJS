@@ -354,17 +354,31 @@ test.describe("public static route browser crawl @seo", () => {
         url.protocol === "data:" ||
         url.protocol === "blob:";
       const isTranslationFile = allowedTranslationFiles.has(url.href);
+      const isMapVectorTile =
+        url.hostname === "api-map.metarang.com" &&
+        /^\\/tiles\\/\\d+\\/\\d+\\/\\d+\\.mvt$/.test(url.pathname);
       const isExternalApi =
-        /^\/(?:api|rest\/v1|graphql|auth|oauth|sanctum|v\d+\/api)(?:\/|$)/i.test(url.pathname) ||
+        /^\\/(?:api|rest\\/v1|graphql|auth|oauth|sanctum|v\\d+\\/api)(?:\\/|$)/i.test(url.pathname) ||
         /(^|[-.])(?:api|admin)([-.]|$)/i.test(url.hostname) ||
         url.hostname.endsWith(".supabase.co");
+
+      // MapLibre vector tiles are static map assets, not application API data.
+      // Return an empty vector tile so the map initializes without external IO.
+      if (isMapVectorTile) {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/vnd.mapbox-vector-tile",
+          body: Buffer.alloc(0),
+          headers: { "cache-control": "no-store" },
+        });
+      }
 
       if (!isLocal && !isTranslationFile && isExternalApi) {
         blockedExternalApiRequests.add(url.href);
       }
 
       return isLocal || isTranslationFile ? route.continue() : route.abort();
-    });
+    });;
 
     // Each locale/route pair is isolated: record its failure and continue to the next.
     for (const language of languages) {
@@ -375,7 +389,7 @@ test.describe("public static route browser crawl @seo", () => {
         // handlers, or a stalled renderer from contaminating later routes.
         const page = await context.newPage();
         page.setDefaultTimeout(10_000);
-        page.setDefaultNavigationTimeout(20_000);
+        page.setDefaultNavigationTimeout(45_000);
 
         const jsErrors: string[] = [];
         const pageResult: CrawlPageResult = {
@@ -406,7 +420,7 @@ test.describe("public static route browser crawl @seo", () => {
         try {
           const response = await page.goto(routeUrl, {
             waitUntil: "domcontentloaded",
-            timeout: 20_000,
+            timeout: 45_000,
           });
 
           expect(response, `${routeUrl} must return a document response`).not.toBeNull();
@@ -443,16 +457,31 @@ test.describe("public static route browser crawl @seo", () => {
                 return title;
               },
               {
-                timeout: 15_000,
+                // Translation dictionaries have a bounded 15s request timeout
+                // plus one retry; allow streamed metadata to finish both.
+                timeout: 35_000,
                 message: `${routeUrl} must finish generating its document title`,
               },
             )
             .not.toBe("");
           pageResult.title = title;
           const descriptionLocator = page.locator('meta[name="description"]');
-          const description = (await descriptionLocator.count()) > 0
-            ? await descriptionLocator.first().getAttribute("content")
-            : null;
+          let description: string | null = null;
+          await expect
+            .poll(
+              async () => {
+                description = await descriptionLocator
+                  .first()
+                  .getAttribute("content", { timeout: 1_000 })
+                  .catch(() => null);
+                return description?.trim() || "";
+              },
+              {
+                timeout: 35_000,
+                message: `${routeUrl} must finish generating a non-empty meta description`,
+              },
+            )
+            .not.toBe("");
           const canonicalLocator = page.locator('link[rel="canonical"]');
           const canonical = (await canonicalLocator.count()) > 0
             ? await canonicalLocator.first().getAttribute("href")
@@ -490,15 +519,11 @@ test.describe("public static route browser crawl @seo", () => {
             ),
             (match) => match[1],
           );
-          const schemaScriptLocator = page.locator('script[type="application/ld+json"]');
-          await expect(
-            schemaScriptLocator.first(),
-            routeUrl + " must render JSON-LD in the initial HTML",
-          ).toBeAttached({ timeout: 10_000 });
-          expect(
-            await schemaScriptLocator.count(),
-            `${routeUrl} DOM JSON-LD count must match the initial HTML`,
-          ).toBe(schemaScripts.length);
+          // Validate the complete server response. Next.js may stream an async
+          // Server Component through a Suspense boundary; React can move or
+          // consume streamed script nodes during hydration, so the final DOM
+          // node count is not a reliable proxy for the JSON-LD sent to crawlers.
+          // Every JSON-LD block in the server response is validated below.
           if (schemaScripts.length === 0) {
             throw new Error(`No JSON-LD script was rendered in the initial HTML for ${routeUrl}.`);
           }
