@@ -81,7 +81,14 @@ export default function ArticleContent({
           [&_td]:[overflow-wrap:anywhere]
           [&_th]:break-words
           [&_td]:break-words
-
+[&_th]:px-4
+[&_th]:py-3
+[&_td]:px-4
+[&_td]:py-3
+[&_th]:border-gray-300
+[&_td]:border-gray-300
+dark:[&_table]:border-gray-300!
+[&_table]:border-gray-700!
           prose-pre:max-w-full
           prose-pre:overflow-x-auto
           prose-pre:whitespace-pre
