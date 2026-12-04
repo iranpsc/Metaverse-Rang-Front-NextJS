@@ -151,13 +151,6 @@ export default async function NewsCategoriesContent({
     }];
   });
 
-  const breadcrumbValues = {
-    items: [
-      { "@type": "ListItem", position: 1, name: "صفحه اصلی", item: `${baseUrl}${langPrefix}` },
-      { "@type": "ListItem", position: 2, name: "اخبار", item: `${baseUrl}${langPrefix}/news` },
-      { "@type": "ListItem", position: 3, name: "دسته‌بندی اخبار", item: fullPageUrl },
-    ],
-  };
   const categoryListValues = {
     name: "دسته‌بندی‌های اخبار",
     canonicalUrl: fullPageUrl,
@@ -167,7 +160,6 @@ export default async function NewsCategoriesContent({
 
   return (
     <>
-      <JsonLdScript schemaId="breadcrumb" values={breadcrumbValues} />
       {categoryItems.length > 0 ? (
         <JsonLdScript schemaId="item-list" values={categoryListValues} />
       ) : null}
