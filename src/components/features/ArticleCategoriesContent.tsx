@@ -62,11 +62,6 @@ export default async function ArticleCategoriesContent({
 
   return (
     <>
-      <JsonLdScript schemaId="breadcrumb" values={{ items: [
-        { "@type": "ListItem", position: 1, name: lang === "fa" ? "صفحه اصلی" : "Home", item: `${baseUrl}${langPrefix}` },
-        { "@type": "ListItem", position: 2, name: lang === "fa" ? "مقالات" : "Articles", item: `${baseUrl}${langPrefix}/articles` },
-        { "@type": "ListItem", position: 3, name: lang === "fa" ? "دسته‌بندی مقالات" : "Article categories", item: fullPageUrl },
-      ] }} />
       {categoryItems.length > 0 ? <JsonLdScript schemaId="item-list" values={{
         name: lang === "fa" ? "دسته‌بندی‌های مقالات" : "Article categories", canonicalUrl: fullPageUrl,
         numberOfItems: categoryItems.length, items: categoryItems,
