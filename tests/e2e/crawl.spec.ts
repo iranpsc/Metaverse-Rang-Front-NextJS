@@ -466,14 +466,20 @@ test.describe("public static route browser crawl @seo", () => {
             .not.toBe("");
           pageResult.title = title;
           const descriptionLocator = page.locator('meta[name="description"]');
+          let description = "";
           await expect
             .poll(
               async () => {
-                const value = await descriptionLocator
-                  .first()
-                  .getAttribute("content", { timeout: 1_000 })
-                  .catch(() => null);
-                return value?.trim() || "";
+                // Capture the value that satisfies the poll. Re-querying after
+                // the poll can race with streamed metadata/hydration and turn a
+                // successful check into a false locator timeout.
+                description = (
+                  (await descriptionLocator
+                    .first()
+                    .getAttribute("content", { timeout: 1_000 })
+                    .catch(() => "")) || ""
+                ).trim();
+                return description;
               },
               {
                 timeout: 35_000,
@@ -481,8 +487,6 @@ test.describe("public static route browser crawl @seo", () => {
               },
             )
             .not.toBe("");
-          const description =
-            (await descriptionLocator.first().getAttribute("content", { timeout: 1_000 })) || "";
           const canonicalLocator = page.locator('link[rel="canonical"]');
           const canonical = (await canonicalLocator.count()) > 0
             ? await canonicalLocator.first().getAttribute("href")
