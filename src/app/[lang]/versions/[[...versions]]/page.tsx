@@ -9,6 +9,7 @@ import { Metadata } from "next";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
+import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 
 interface VersionItem {
   id: number;
@@ -273,50 +274,18 @@ export default async function VersionPage({ params }: VersionPageProps) {
         ? versions[0].version
         : null;
 
-    {/* SCHEMA** */}
-    const versionSchema = {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      name: `${findByUniqueId(mainData, 1458)} | ${findByUniqueId(mainData, 148)}`,
-      url: `https://metarang.com/${lang}/versions${
-        versionSlug ? `/${encodeURIComponent(versionSlug)}` : ""
-      }`,
-      description: currentVersion
-        ? stripHtmlTags(currentVersion.description).slice(0, 155)
-        : "صفحه نسخه‌های نرم‌افزار",
-      author: {
-        "@type": "Organization",
-        name: "RGB IRPSC",
-      },
-      datePublished: currentVersion
-        ? currentVersion.date
-        : new Date().toISOString().slice(0, 10),
-      softwareVersion: versionSlug || (versions.length > 0 ? versions[0].version : ""),
-      version: versions.map((v) => ({
-        "@type": "CreativeWork",
-        name: v.title,
-        datePublished: v.date,
-        description: stripHtmlTags(v.description),
-      })),
-      image: currentVersion?.image || DEFAULT_IMAGE,
-      applicationCategory: "GameApplication",
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: "4.5",
-        ratingCount: "15",
-        reviewCount: "27",
-      },
-    };
-    {/*END SCHEMA** */}
-
+    const versionDescription = currentVersion
+      ? stripHtmlTags(currentVersion.description).slice(0, 155)
+      : undefined;
     return (
       <>
-        {/* SCHEMA** */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(versionSchema) }}
-        />
-        {/* schema END */}
+        <JsonLdScript schemaId="webpage" values={{
+          name: `${findByUniqueId(mainData, 1458)} | ${findByUniqueId(mainData, 148)}`,
+          canonicalUrl: `https://metarang.com/${lang}/versions${versionSlug ? `/${encodeURIComponent(versionSlug)}` : ""}`,
+          description: versionDescription || findByUniqueId(mainData, 1452).trim() || undefined,
+          lang: lang === "fa" ? "fa-IR" : "en-US",
+          websiteUrl: "https://metarang.com",
+        }} />
         <CleanAutoRetryParam />
         <div className="flex w-full" dir={langData.direction}>
           <section

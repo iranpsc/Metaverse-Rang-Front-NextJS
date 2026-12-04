@@ -1,0 +1,291 @@
+{
+  "version": "1.0.0",
+  "localeSegment": "[lang]",
+  "routePatternBase": "src/app/[lang]",
+  "routes": [
+    {
+      "pattern": "/",
+      "page": "page.tsx",
+      "schemaIds": [
+        "local-business"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/about",
+      "page": "about/page.tsx",
+      "schemaIds": [
+        "about-page"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/admin",
+      "page": "admin/page.tsx",
+      "schemaIds": [],
+      "indexable": false
+    },
+    {
+      "pattern": "/articles",
+      "page": "articles/page.tsx",
+      "schemaIds": [
+        "breadcrumb",
+        "collection-page",
+        "item-list"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/articles/categories",
+      "page": "articles/categories/page.tsx",
+      "schemaIds": [
+        "collection-page",
+        "breadcrumb",
+        "item-list"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/articles/categories/[category]",
+      "page": "articles/categories/[category]/page.tsx",
+      "schemaIds": [
+        "breadcrumb",
+        "collection-page",
+        "item-list"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/articles/categories/[category]/[slug]",
+      "page": "articles/categories/[category]/[slug]/page.tsx",
+      "schemaIds": [
+        "article"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/calendar",
+      "page": "calendar/page.tsx",
+      "schemaIds": [
+        "breadcrumb",
+        "collection-page",
+        "item-list"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/calendar/[id]",
+      "page": "calendar/[id]/page.tsx",
+      "schemaIds": [
+        "breadcrumb",
+        "webpage"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/citizens",
+      "page": "citizens/page.tsx",
+      "schemaIds": [
+        "collection-page"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/citizens/[id]",
+      "page": "citizens/[id]/page.tsx",
+      "schemaIds": [
+        "profile-page"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/citizens/[id]/buildings",
+      "page": "citizens/[id]/buildings/page.tsx",
+      "schemaIds": [
+        "citizen-workspace-page"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/citizens/[id]/referral",
+      "page": "citizens/[id]/referral/page.tsx",
+      "schemaIds": [
+        "citizen-person"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/citizens/[id]/summary",
+      "page": "citizens/[id]/summary/page.tsx",
+      "schemaIds": [
+        "citizen-workspace-page"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/citizens/[id]/wallet",
+      "page": "citizens/[id]/wallet/page.tsx",
+      "schemaIds": [
+        "citizen-workspace-page"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/contact",
+      "page": "contact/page.tsx",
+      "schemaIds": [
+        "contact-page"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/education",
+      "page": "education/page.tsx",
+      "schemaIds": [
+        "collection-page",
+        "item-list"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/education/category",
+      "page": "education/category/page.tsx",
+      "schemaIds": [
+        "collection-page",
+        "item-list"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/education/category/[category]",
+      "page": "education/category/[category]/page.tsx",
+      "schemaIds": [
+        "collection-page",
+        "item-list"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/education/category/[category]/[subcategory]",
+      "page": "education/category/[category]/[subcategory]/page.tsx",
+      "schemaIds": [
+        "breadcrumb",
+        "collection-page",
+        "item-list"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/education/category/[category]/[subcategory]/[videoId]",
+      "page": "education/category/[category]/[subcategory]/[videoId]/page.tsx",
+      "schemaIds": [
+        "video-object",
+        "item-list"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/enamad",
+      "page": "enamad/page.tsx",
+      "schemaIds": [
+        "webpage"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/levels/citizen",
+      "page": "levels/citizen/page.tsx",
+      "schemaIds": [
+        "collection-page",
+        "item-list"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/levels/citizen/[levelName]/[tabs]",
+      "page": "levels/citizen/[levelName]/[tabs]/page.tsx",
+      "schemaIds": [
+        "webpage",
+        "breadcrumb"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/news",
+      "page": "news/page.tsx",
+      "schemaIds": [
+        "breadcrumb",
+        "organization",
+        "website",
+        "collection-page"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/news/admin",
+      "page": "news/admin/page.tsx",
+      "schemaIds": [],
+      "indexable": false
+    },
+    {
+      "pattern": "/news/categories",
+      "page": "news/categories/page.tsx",
+      "schemaIds": [
+        "collection-page",
+        "breadcrumb",
+        "item-list"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/news/categories/[category]",
+      "page": "news/categories/[category]/page.tsx",
+      "schemaIds": [
+        "breadcrumb",
+        "collection-page",
+        "item-list"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/news/categories/[category]/[slug]",
+      "page": "news/categories/[category]/[slug]/page.tsx",
+      "schemaIds": [
+        "article-news"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/rand-id/hm",
+      "page": "rand-id/hm/page.tsx",
+      "schemaIds": [
+        "webpage"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/versions/[[...versions]]",
+      "page": "versions/[[...versions]]/page.tsx",
+      "schemaIds": [
+        "webpage"
+      ],
+      "indexable": true
+    },
+    {
+      "pattern": "/whitepaper",
+      "page": "whitepaper/page.tsx",
+      "schemaIds": [
+        "whitepaper-page"
+      ],
+      "indexable": true
+    }
+  ],
+  "notes": [
+    "This manifest maps the 32 public locale-scoped App Router route patterns. Internal admin tools such as /admin/webhook-inspector are excluded from public SEO coverage and inherit noindex from the /admin layout.",
+    "The 32 entries are source route patterns, not concrete URL counts. Dynamic route parameters and the active locale list returned by the API expand the runtime URL set.",
+    "A route is migrated only when its page renders the central JsonLdScript component. Manifest schemaIds describe the schema types that the page may emit; optional lists can be omitted when no source data is available.",
+    "The first URL segment is the locale and is resolved dynamically; no active locale list is hardcoded in this manifest.",
+    "All registered route patterns are configured as indexable except /admin and /news/admin, which remain non-indexable.",
+    "Citizen workspace routes are configured as indexable and retain their page/profile JSON-LD through the central registry."
+  ]
+}

@@ -21,7 +21,7 @@ jobs:
   test:
     name: Unit, integration and browser tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 60
 
     env:
       CI: true
@@ -37,6 +37,7 @@ jobs:
       SMTP_PORT: 1025
       SMTP_USER: ci-mock
       SMTP_PASS: ci-mock-password
+      SCHEMA_EXPECTED_ACTIVE_LOCALES: fa,en,ar,ru,zh,ja,tr
 
     steps:
       - name: Checkout
@@ -45,7 +46,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.19.0
           cache: npm
 
       - name: Install dependencies
@@ -79,7 +80,7 @@ jobs:
 
       - name: Start translation and application API mock
         run: |
-          node scripts/mock-api-server.mjs > /tmp/metarang-mock-api.log 2>&1 &
+          MOCK_ACTIVE_LANGUAGES="$SCHEMA_EXPECTED_ACTIVE_LOCALES" node scripts/mock-api-server.mjs > /tmp/metarang-mock-api.log 2>&1 &
           for attempt in {1..30}; do
             if curl --fail --silent http://127.0.0.1:9999/health > /dev/null; then
               echo "Mock API is ready."
@@ -98,6 +99,11 @@ jobs:
       - name: Install Playwright Chromium
         id: playwright-install
         run: npx playwright install --with-deps chromium
+
+      - name: Resolve Chromium executable for Lighthouse
+        id: lighthouse-chrome
+        if: always() && steps.playwright-install.outcome == 'success'
+        run: node -e "console.log('CHROME_PATH=' + require('playwright').chromium.executablePath())" >> "$GITHUB_ENV"
 
       - name: Run untagged end-to-end tests
         id: test-e2e
@@ -137,6 +143,21 @@ jobs:
         if: always() && steps.build-seo-translations.outcome == 'success'
         run: npm run test:seo
 
+      - name: Run dedicated JSON-LD and Google feature browser validation
+        id: test-schema
+        if: always() && steps.build-seo-translations.outcome == 'success' && steps.playwright-install.outcome == 'success'
+        run: npm run test:schema:all
+
+      - name: Run schema-beacon Google rich-result checks
+        id: schema-beacon
+        if: always() && steps.test-schema.outcome != 'skipped' && hashFiles('schema-validation/schema-beacon-input/**/*.html') != ''
+        uses: MrLouisWright/schema-beacon@ead927fc9a180876b96b1bb626c87246c7eb2de7
+        with:
+          path: schema-validation/schema-beacon-input
+          fail-on: high
+          json: schema-validation/schema-beacon-report.json
+          job-summary: true
+
       - name: Write Phase 1 GitHub Actions summary
         if: always()
         env:
@@ -148,13 +169,14 @@ jobs:
           UI_STATUS: ${{ steps.test-ui.outcome || 'skipped' }}
           FORMS_STATUS: ${{ steps.test-forms.outcome || 'skipped' }}
           SEO_STATUS: ${{ steps.test-seo.outcome || 'skipped' }}
+          SCHEMA_STATUS: ${{ steps.test-schema.outcome == 'failure' && 'failure' || steps.schema-beacon.outcome || steps.test-schema.outcome || 'skipped' }}
           SECURITY_STATUS: ${{ steps.test-security.outcome || 'skipped' }}
         run: node scripts/write-phase-1-summary.mjs
 
       - name: Fail workflow if any test suite failed
         if: always()
         run: |
-          if [ "${{ steps.test-e2e.outcome }}" = "failure" ]; then exit 1; fi
+          if [ "${{ steps.test-e2e.outcome }}" = "failure" ] || [ "${{ steps.test-schema.outcome }}" = "failure" ] || [ "${{ steps.schema-beacon.outcome }}" = "failure" ]; then exit 1; fi
 
       - name: Upload code coverage report
         if: always()
@@ -172,6 +194,7 @@ jobs:
           name: playwright-report
           path: |
             playwright-report/
+            schema-validation/
             test-results/
             phase-1-results/
           if-no-files-found: ignore

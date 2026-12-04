@@ -23,6 +23,45 @@ import ShowSocialWrapper from "@/components/shared/ShowSocialWrapper";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
+import JsonLdScript from "../../../../../../schemas/json-ld/JsonLdScript";
+
+function toPublicImageUrl(value: unknown): string | undefined {
+  if (typeof value !== "string" || !value.trim()) return undefined;
+  try {
+    const url = new URL(value, "https://metarang.com");
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function toPublicImageUrlArray(value: unknown): string[] | undefined {
+  const url = toPublicImageUrl(value);
+  return url ? [url] : undefined;
+}
+
+function toGoogleIsoDate(value: unknown): string | undefined {
+  if (typeof value !== "string" || !/^(19|20|21)\d{2}-\d{2}-\d{2}(?:T.*)?$/.test(value)) {
+    return undefined;
+  }
+  const [datePart] = value.split("T");
+  const [yearText, monthText, dayText] = datePart.split("-");
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const calendarDate = new Date(Date.UTC(year, month - 1, day));
+  if (
+    calendarDate.getUTCFullYear() !== year ||
+    calendarDate.getUTCMonth() !== month - 1 ||
+    calendarDate.getUTCDate() !== day
+  ) {
+    return undefined;
+  }
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+}
+
+
 
 interface ArticlePageProps {
   
@@ -93,11 +132,11 @@ export async function generateMetadata({ params  }: ArticlePageProps) {
 
     return {
       title: `${article.title} | ${findByUniqueId(mainData, 148)}`,
-      description: cleanDescription(article.description || "مقالات متاورس رنگ"),
+      description: article.description ? cleanDescription(article.description) : undefined,
       alternates: { canonical: canonicalUrl },
       openGraph: {
         title: article.title,
-        description: cleanDescription(article.description || "مقالات متاورس رنگ"),
+        description: article.description ? cleanDescription(article.description) : undefined,
         url: canonicalUrl,
         type: "article",
         images: article.image ? [{ url: article.image }] : [],
@@ -105,7 +144,7 @@ export async function generateMetadata({ params  }: ArticlePageProps) {
       twitter: {
         card: "summary_large_image",
         title: article.title,
-        description: cleanDescription(article.description || "مقالات متاورس رنگ"),
+        description: article.description ? cleanDescription(article.description) : undefined,
         images: article.image ? [article.image] : [],
       },
       robots: { index: true, follow: true },
@@ -201,6 +240,8 @@ export default async function ArticlePage({ params } :ArticlePageProps) {
       );
     }
 
+    const canonicalUrl = `https://metarang.com/${lang}/articles/categories/${article.categorySlug}/${article.slug}`;
+
     // مقالات همان دسته برای Prev/Next
     const { data: categoryArticles } = await supabase
       .from("articles")
@@ -223,37 +264,35 @@ export default async function ArticlePage({ params } :ArticlePageProps) {
       )
       .slice(0, 10);
 
-    // JSON-LD Schema
-    const schema = {
-      "@context": "https://schema.org",
-      "@type": "Article",
-      headline: article.title,
-      description: cleanDescription(article.description || "مقالات متاورس رنگ"),
-      image: article.image ? [article.image] : undefined,
-      author: {
-        "@type": "Person",
-        name: article.author?.name ?? "نویسنده",
-      },
-      datePublished: article.date,
-      mainEntityOfPage: {
-        "@type": "WebPage",
-        "@id": `https://metarang.com/${lang}/articles/categories/${category}/${slug}`,
-      },
-      publisher: {
-        "@type": "Organization",
-        name: "متاورس رنگ",
-        logo: {
-          "@type": "ImageObject",
-          url: "https://s3.metarang.com/metarang/logo/metarang-logo-512.png",
-        },
-      },
-    };
-
     return (
       <div className="w-full  relative bg-bg-primary " dir={langData.direction}>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        <JsonLdScript
+          schemaId="article"
+          values={{
+            headline: article.title,
+            canonicalUrl,
+            datePublished: toGoogleIsoDate(article.date),
+            description: article.description ? cleanDescription(article.description) : undefined,
+            imageUrl: toPublicImageUrlArray(article.image),
+            author: article.author?.name
+              ? {
+                  "@type": "Person",
+                  name: article.author.name,
+                }
+              : undefined,
+            mainEntityOfPage: {
+              "@type": "WebPage",
+              "@id": canonicalUrl,
+            },
+            publisher: {
+              "@type": "Organization",
+              name: "متاورس رنگ",
+              logo: {
+                "@type": "ImageObject",
+                url: "https://s3.metarang.com/metarang/logo/metarang-logo-512.png",
+              },
+            },
+          }}
         />
         <CleanAutoRetryParam />
         <section className="w-full  relative bg-bg-primary  mt-[60px] lg:mt-0">

@@ -1,0 +1,48 @@
+{
+  "schemaId": "event",
+  "version": "1.0.0",
+  "expectedType": "Event",
+  "requiredFields": [
+    "@context",
+    "@type",
+    "name",
+    "startDate",
+    "location"
+  ],
+  "fieldTypes": {
+    "@context": "string",
+    "@type": "string",
+    "name": "string",
+    "startDate": "iso-datetime",
+    "endDate": "iso-datetime",
+    "url": "url",
+    "description": "string",
+    "image": "url",
+    "location": "object",
+    "organizer": "object",
+    "location.address.streetAddress": "string",
+    "location.address.addressCountry": "country-code"
+  },
+  "placeholders": [
+    "name",
+    "startDate",
+    "endDate",
+    "canonicalUrl",
+    "description",
+    "imageUrl",
+    "location",
+    "organizer"
+  ],
+  "template": {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    "name": "{{name}}",
+    "startDate": "{{startDate}}",
+    "endDate": "{{endDate}}",
+    "url": "{{canonicalUrl}}",
+    "description": "{{description}}",
+    "image": "{{imageUrl}}",
+    "location": "{{location}}",
+    "organizer": "{{organizer}}"
+  }
+}

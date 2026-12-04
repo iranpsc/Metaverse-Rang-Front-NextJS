@@ -170,9 +170,9 @@ style={{
 
                                     <div>
 
-                                        <h3 className="text-3xl lg:text-5xl font-bold uppercase text-white leading-tight">
+                                        <h2 className="text-3xl lg:text-5xl font-bold uppercase text-white leading-tight">
                                             {card.title}
-                                        </h3>
+                                        </h2>
 
                                         <p className="mt-7 max-w-xl text-white/75 leading-8">
                                             {card.description}

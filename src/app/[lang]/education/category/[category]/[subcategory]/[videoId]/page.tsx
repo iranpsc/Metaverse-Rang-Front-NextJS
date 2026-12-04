@@ -17,6 +17,7 @@ import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
 import NotFoundPage from "@/components/error/NotFoundPage"; // فرض کردم صفحه 404 اینجاست
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
+import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 
 // Cache کردن getSingleVideoData برای جلوگیری از درخواست‌های تکراری در generateMetadata و صفحه اصلی
 const getCachedSingleVideoData = cache(async (videoId: string) => {
@@ -61,112 +62,93 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
       resolvedParams.subcategory
     );
 
-    function stripHtmlTags(str: string): string {
-      if (!str) return "";
+    function stripHtmlTags(value: unknown): string {
+      if (typeof value !== "string") return "";
+      return value.replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&")
+        .replace(/\s+/g, " ").trim();
+    }
 
-      // SSR / Node
-      if (typeof window === "undefined") {
-        return str.replace(/<|>/g, "").trim();
+    function toValidIsoDate(value: unknown): string | undefined {
+      if (typeof value !== "string" || !value.trim()) return undefined;
+      const parsed = new Date(value);
+      if (Number.isNaN(parsed.getTime())) return undefined;
+      return parsed.toISOString();
+    }
+
+    function isHttpUrl(value: unknown): value is string {
+      if (typeof value !== "string") return false;
+      try {
+        const parsed = new URL(value);
+        return (parsed.protocol === "https:" || parsed.protocol === "http:") && Boolean(parsed.hostname);
+      } catch {
+        return false;
       }
-
-      // Browser
-      const div = document.createElement("div");
-      div.innerHTML = str;
-
-      return (div.textContent || div.innerText || "").trim();
     }
 
+    const videoDescription = stripHtmlTags(DataVideo.description).slice(0, 200);
+    const videoThumbnail = isHttpUrl(DataVideo.image_url) ? DataVideo.image_url : undefined;
+    const videoUploadDate = toValidIsoDate(DataVideo.upload_date);
+    const videoTitle = typeof DataVideo.title === "string" ? DataVideo.title.trim() : "";
+    const creatorName =
+      typeof DataVideo.creator?.name === "string" ? DataVideo.creator.name.trim() : "";
+    const creatorCode =
+      typeof DataVideo.creator?.code === "string" ? DataVideo.creator.code.trim() : "";
 
-    async function makeLessCharacter(_desc: any) {
-      const clean = stripHtmlTags(_desc);
-      return clean.slice(0, 200);
-    }
+    const interactionStatistics = [
+      { "@type": "InteractionCounter", interactionType: "https://schema.org/LikeAction", userInteractionCount: Number(DataVideo.likes_count) },
+      { "@type": "InteractionCounter", interactionType: "https://schema.org/DislikeAction", userInteractionCount: Number(DataVideo.dislikes_count) },
+      { "@type": "InteractionCounter", interactionType: "https://schema.org/WatchAction", userInteractionCount: Number(DataVideo.views_count) },
+    ].filter((item) => Number.isFinite(item.userInteractionCount) && item.userInteractionCount >= 0);
 
-
-
-    const singleVideoSchema = {
-      "@context": "http://schema.org",
-      "@type": "WebSite",
-      name: `${DataVideo.title} | ${findByUniqueId(mainData, 148)}`,
-      url: canonicalUrl,
-      description: await makeLessCharacter(DataVideo.description),
-      mainEntity: {
-        "@type": "VideoObject",
-        name: DataVideo.title,
-        thumbnailUrl: DataVideo.image_url,
-        url: canonicalUrl,
-        uploadDate: DataVideo.upload_date || "",
-        publisher: {
-          "@type": "Organization",
-          name: DataVideo.creator.name || DataVideo.creator.code,
-        },
-        interactionStatistic: [
-          {
-            "@type": "InteractionCounter",
-            interactionType: "http://schema.org/LikeAction",
-            userInteractionCount: DataVideo.likes_count,
-          },
-          {
-            "@type": "InteractionCounter",
-            interactionType: "http://schema.org/DislikeAction",
-            userInteractionCount: DataVideo.dislikes_count,
-          },
-          {
-            "@type": "InteractionCounter",
-            interactionType: "http://schema.org/WatchAction",
-            userInteractionCount: DataVideo.views_count,
-          },
-        ],
-      },
+    const singleVideoSchemaValues = {
+      name: videoTitle,
+      description: videoDescription,
+      thumbnailUrl: videoThumbnail,
+      uploadDate: videoUploadDate,
+      canonicalUrl,
+      creator: creatorName || creatorCode ? { "@type": "Organization", ...(creatorName ? { name: creatorName } : {}), ...(creatorCode ? { alternateName: creatorCode } : {}) } : undefined,
+      interactionStatistic: interactionStatistics.length > 0 ? interactionStatistics : undefined,
     };
 
-    const relatedVideosSchema = {
-      "@context": "https://schema.org",
-      "@type": "ItemList",
+    const relatedVideoItems = (Array.isArray(DataVideos?.videos) ? DataVideos.videos : [])
+      .map((video: any, index: number) => {
+        const title = typeof video?.title === "string" ? video.title.trim() : "";
+        const thumbnailUrl = isHttpUrl(video?.image_url) ? video.image_url : undefined;
+        const uploadDate = toValidIsoDate(video?.upload_date);
+        const slug = typeof video?.slug === "string" ? video.slug.trim() : "";
+        if (!title || !thumbnailUrl || !uploadDate || !slug) return undefined;
+        const creatorName = typeof video?.creator?.name === "string" ? video.creator.name.trim() : "";
+        const creatorCode = typeof video?.creator?.code === "string" ? video.creator.code.trim() : "";
+        return {
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "VideoObject",
+            name: title,
+            thumbnailUrl,
+            uploadDate,
+            url: `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(slug)}`,
+            ...(creatorName || creatorCode ? { creator: { "@type": "Organization", ...(creatorName ? { name: creatorName } : {}), ...(creatorCode ? { alternateName: creatorCode } : {}) } } : {}),
+          },
+        };
+      })
+      .filter((item: unknown) => item !== undefined);
+
+    const relatedVideosSchemaValues = {
       name: "Related Videos",
-      itemListElement: DataVideos.videos.map((video: any, index: number) => ({
-        "@type": "VideoObject",
-        position: index + 1,
-        name: video.title,
-        thumbnailUrl: video.image_url,
-        url: `https://metarang.com/${lang}/education/category/${decodeURIComponent(
-          resolvedParams.category
-        )}/${resolvedParams.subcategory}/${video.slug}`,
-        uploadDate: video.upload_date || "",
-        publisher: {
-          "@type": "Organization",
-          name: video.creator.name || video.creator.code,
-        },
-        interactionStatistic: [
-          {
-            "@type": "InteractionCounter",
-            interactionType: "http://schema.org/LikeAction",
-            userInteractionCount: video.likes_count,
-          },
-          {
-            "@type": "InteractionCounter",
-            interactionType: "http://schema.org/DislikeAction",
-            userInteractionCount: video.dislikes_count,
-          },
-          {
-            "@type": "InteractionCounter",
-            interactionType: "http://schema.org/WatchAction",
-            userInteractionCount: video.views_count,
-          },
-        ],
-      })),
+      canonicalUrl,
+      numberOfItems: relatedVideoItems.length,
+      items: relatedVideoItems,
     };
 
     return (
       <>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(singleVideoSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(relatedVideosSchema) }}
-        />
+        {videoTitle && videoThumbnail && videoUploadDate ? (
+          <JsonLdScript schemaId="video-object" values={singleVideoSchemaValues} />
+        ) : null}
+        {relatedVideoItems.length > 0 ? (
+          <JsonLdScript schemaId="item-list" values={relatedVideosSchemaValues} />
+        ) : null}
         <CleanAutoRetryParam />
         <div className="flex w-full" dir={langData.direction}>
 

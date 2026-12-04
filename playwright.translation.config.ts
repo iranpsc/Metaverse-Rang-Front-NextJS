@@ -18,7 +18,13 @@ const webServers = Array.isArray(baseConfig.webServer)
     : [];
 
 const translationWebServers = webServers.map((server) => {
-  if (!server.command.includes("npm run start")) return server;
+  // The app server may run through npm start or the standalone launcher.
+  // Do not inject the real translation origin into the local mock API server.
+  const isApplicationServer =
+    server.command.includes("npm run start") ||
+    server.command.includes("scripts/start-playwright-standalone.mjs");
+
+  if (!isApplicationServer) return server;
 
   return {
     ...server,

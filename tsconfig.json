@@ -58,6 +58,9 @@
       ],
       "@/context/*": [
         "./src/components/context/*"
+      ],
+            "@/schemas/*": [
+        "./src/schemas/*"
       ]
     },
     "forceConsistentCasingInFileNames": true

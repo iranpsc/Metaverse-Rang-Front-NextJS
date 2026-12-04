@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:5175";
 const mockApiURL = process.env.PLAYWRIGHT_MOCK_API_URL || "http://127.0.0.1:9999";
+process.env.PLAYWRIGHT_MOCK_API_URL = mockApiURL;
 
 // Playwright requires webServer.env to contain strings only. Node's
 // process.env typing permits undefined values, so filter them once here.
@@ -47,7 +48,9 @@ export default defineConfig({
         },
       },
       ...(process.env.PLAYWRIGHT_BASE_URL ? [] : [{
-        command: process.env.CI ? "npm run start" : "npm run build && npm run start",
+        command: process.env.CI
+          ? "node scripts/start-playwright-standalone.mjs"
+          : "npm run build && node scripts/start-playwright-standalone.mjs",
         url: baseURL,
         // Keep application APIs and translation dictionaries on local fixtures.
         reuseExistingServer: false,
@@ -55,6 +58,8 @@ export default defineConfig({
         env: {
           ...inheritedEnv,
           NODE_ENV: "production",
+          HOSTNAME: "127.0.0.1",
+          PORT: "5175",
           PLAYWRIGHT_E2E: "true",
           // Guard server-side fetch calls: local mocks and translation dictionary
           // URLs are allowed; external application APIs are blocked.

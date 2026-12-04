@@ -9,8 +9,12 @@ import {
 } from "@/components/utils/actions";
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam  from "@/components/system/CleanAutoRetryParam";
-async function makeLessCharacter(_desc: any) {
-  return _desc ? _desc.slice(0, 155) : "";
+import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
+import { getBreadcrumbLabel, getOpenGraphLocale } from "@/schemas/json-ld/breadcrumb-labels";
+async function makeLessCharacter(_desc: unknown) {
+  if (typeof _desc !== "string") return "";
+  const text = _desc.replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim();
+  return text.length > 155 ? text.slice(0, 152).trim() + "..." : text;
 }
 
 
@@ -68,53 +72,72 @@ export default async function EducationSubcategory({ params }:EducationSubcatego
       );
     }
 
-    const subCategorySchema = {
-      "@context": "http://schema.org",
-      "@type": "WebSite",
-      name: `${subCategoryData.name} | ${findByUniqueId(mainData, 148)}`,
-      url: `https://metarang.com/${lang}/education/category/${decodeURIComponent(
-        resolvedParams.category
-      )}/${resolvedParams.subcategory}`,
-      description: await makeLessCharacter(subCategoryData.description),
-      mainEntity: subCategoryData.videos.map((video: any) => ({
-        "@type": "VideoObject",
-        name: video.title,
-        thumbnailUrl: video.image_url,
-        url: `https://metarang.com/${lang}/education/category/${decodeURIComponent(
-          resolvedParams.category
-        )}/${resolvedParams.subcategory}/${video.slug}`,
-        uploadDate: video.upload_date || "",
-        publisher: {
-          "@type": "Organization",
-          name: video.creator.name || video.creator.code,
-        },
-        interactionStatistic: [
-          {
-            "@type": "InteractionCounter",
-            interactionType: "http://schema.org/LikeAction",
-            userInteractionCount: video.likes_count,
+    const subcategoryCanonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}`;
+    const subcategoryDescription = typeof subCategoryData.description === "string"
+      ? subCategoryData.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 155)
+      : "";
+    const subcategoryName = `${subCategoryData.name || ""} | ${findByUniqueId(mainData, 148) || "MetaRang"}`;
+    const subcategoryVideos = (Array.isArray(subCategoryData.videos) ? subCategoryData.videos : [])
+      .map((video: any, index: number) => {
+        const title = typeof video?.title === "string" ? video.title.trim() : "";
+        const thumbnailUrl = typeof video?.image_url === "string" && /^https?:\/\//i.test(video.image_url) ? video.image_url : "";
+        const uploadDate = typeof video?.upload_date === "string" && !Number.isNaN(Date.parse(video.upload_date))
+          ? new Date(video.upload_date).toISOString()
+          : "";
+        const slug = typeof video?.slug === "string" ? video.slug.trim() : "";
+        if (!title || !thumbnailUrl || !uploadDate || !slug) return null;
+        return {
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "VideoObject",
+            name: title,
+            thumbnailUrl,
+            uploadDate,
+            url: `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}/${encodeURIComponent(slug)}`,
+            ...(typeof video?.creator?.name === "string" && video.creator.name.trim()
+              ? {
+                  creator: {
+                    "@type": "Organization",
+                    name: video.creator.name.trim(),
+                    ...(typeof video?.creator?.code === "string" && video.creator.code.trim()
+                      ? { alternateName: video.creator.code.trim() }
+                      : {}),
+                  },
+                }
+              : typeof video?.creator?.code === "string" && video.creator.code.trim()
+                ? { creator: { "@type": "Organization", alternateName: video.creator.code.trim() } }
+                : {}),
           },
-          {
-            "@type": "InteractionCounter",
-            interactionType: "http://schema.org/DislikeAction",
-            userInteractionCount: video.dislikes_count,
-          },
-          {
-            "@type": "InteractionCounter",
-            interactionType: "http://schema.org/WatchAction",
-            userInteractionCount: video.views_count,
-          },
-        ],
-      })),
+        };
+      })
+      .filter((item: any) => item !== null);
+    const subcategoryPageSchemaValues = {
+      name: subcategoryName,
+      canonicalUrl: subcategoryCanonicalUrl,
+      description: subcategoryDescription,
+      lang: lang === "fa" ? "fa-IR" : "en-US",
+    };
+    const subcategoryItemListValues = {
+      name: subcategoryName,
+      canonicalUrl: subcategoryCanonicalUrl,
+      numberOfItems: subcategoryVideos.length,
+      items: subcategoryVideos,
     };
 
     return (
       <>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(subCategorySchema) }}
-        />
-        <div className="flex  w-full" dir={langData.direction}>
+        <JsonLdScript schemaId="breadcrumb" values={{ items: [
+          { "@type": "ListItem", position: 1, name: getBreadcrumbLabel(lang, "home"), item: "https://metarang.com/" + lang },
+          { "@type": "ListItem", position: 2, name: getBreadcrumbLabel(lang, "education"), item: "https://metarang.com/" + lang + "/education" },
+          { "@type": "ListItem", position: 3, name: decodeURIComponent(resolvedParams.category), item: "https://metarang.com/" + lang + "/education/category/" + encodeURIComponent(resolvedParams.category) },
+          { "@type": "ListItem", position: 4, name: subCategoryData.name, item: subcategoryCanonicalUrl },
+        ] }} />
+        <JsonLdScript schemaId="collection-page" values={subcategoryPageSchemaValues} />
+        {subcategoryVideos.length > 0 ? (
+          <JsonLdScript schemaId="item-list" values={subcategoryItemListValues} />
+        ) : null}
+        <main className="flex  w-full" dir={langData.direction}>
           <CleanAutoRetryParam />
           <section className="w-full  mt-[60px] lg:mt-0 lg:pt-0 bg-bg-primary  bg-opacity20 xl:px-8 lg:px-8 md:px-5 sm:px-5 xs:px-1">
             <div className="ps-4 lg:ps-5">
@@ -128,7 +151,7 @@ export default async function EducationSubcategory({ params }:EducationSubcatego
             />
 
           </section>
-        </div>
+        </main>
       </>
     );
   } catch (error) {
@@ -156,24 +179,37 @@ export async function generateMetadata({ params }:EducationSubcategoryProps) {
     const subCategoryData = await getSubcategoryData(resolvedParams.category, resolvedParams.subcategory);
 
     const canonicalUrl = `https://metarang.com/${lang}/education/category/${encodeURIComponent(resolvedParams.category)}/${encodeURIComponent(resolvedParams.subcategory)}`;
+    const metaDescription = (await makeLessCharacter(subCategoryData.description)) ||
+      (lang === "fa"
+        ? `آموزش‌ها و اطلاعات مربوط به ${subCategoryData.name} در متاورس رنگ.`
+        : `Guides and information about ${subCategoryData.name} on MetaRang.`);
 
     return {
-      title: findByUniqueId(mainData, 455) + " " + subCategoryData.name + " | " + findByUniqueId(mainData, 148),
-      description: await makeLessCharacter(subCategoryData.description),
+      title: (findByUniqueId(mainData, 455) + " " + subCategoryData.name + " | " + findByUniqueId(mainData, 148)).slice(0, 70),
+      description: metaDescription,
       alternates: { canonical: canonicalUrl },
       openGraph: {
         type: "website",
         title: findByUniqueId(mainData, 455) + " " + subCategoryData.name,
-        description: await makeLessCharacter(subCategoryData.description),
-        locale: lang == "fa" ? "fa_IR" : "en_US",
+        description: metaDescription,
+        locale: getOpenGraphLocale(lang),
         url: canonicalUrl,
-        images: [{ url: subCategoryData.image, width: 800, height: 400 }],
+        images: subCategoryData.image ? [{ url: subCategoryData.image, width: 800, height: 400, alt: subCategoryData.name }] : [],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: findByUniqueId(mainData, 455) + " " + subCategoryData.name,
+        description: metaDescription,
+        images: subCategoryData.image ? [subCategoryData.image] : [],
       },
     };
-  } catch {
+  } catch (error) {
+    console.error("[Education subcategory metadata] Failed:", error);
     return {
-      title: " خطایی رخ داده است صفحه یافت نشد",
-      description: "زیر دسته یافت نشد",
+      title: lang === "fa" ? decodeURIComponent(resolvedParams.subcategory) + " | آموزش متاورس رنگ" : decodeURIComponent(resolvedParams.subcategory) + " | MetaRang Education",
+      description: lang === "fa" ? "اطلاعات و آموزش‌های این زیر‌دسته در متاورس رنگ." : "Educational content and resources in this MetaRang subcategory.",
+      alternates: { canonical: "https://metarang.com/" + lang + "/education/category/" + encodeURIComponent(resolvedParams.category) + "/" + encodeURIComponent(resolvedParams.subcategory) },
+      robots: { index: false, follow: false },
     };
   }
 }

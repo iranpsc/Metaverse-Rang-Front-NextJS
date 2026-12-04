@@ -23,7 +23,14 @@
     "test:e2e:install": "playwright install chromium",
     "test:crawl": "playwright test -c playwright.translation.config.ts tests/e2e/crawl.spec.ts",
     "test:ui": "playwright test --grep @ui",
-    "test:forms": "playwright test --grep @forms"
+    "test:forms": "playwright test --grep @forms",
+    "test:schema": "vitest run src/schemas/json-ld/registry.test.ts src/schemas/json-ld/google-rich-results.test.ts",
+    "test:schema:google": "vitest run src/schemas/json-ld/google-rich-results.test.ts",
+    "test:schema:e2e": "playwright test tests/e2e/schema.spec.ts",
+    "test:schema:google:inspection": "node scripts/google-rich-results-inspection.mjs",
+    "test:schema:offline": "node scripts/schemaorg-validation.mjs",
+    "test:schema:all": "npm run test:schema && npm run test:schema:e2e && npm run test:schema:offline",
+    "test:lighthouse": "node scripts/prepare-lighthouse-matrix.mjs && node scripts/run-lighthouse-ci.mjs"
   },
   "overrides": {
     "minimatch": "^11.0.8",
@@ -119,7 +126,8 @@
     "typescript": "^5.9.3",
     "vite": "6.4.5",
     "vitest": "4.1.12",
-    "webpack-bundle-analyzer": "^4.10.2"
+    "webpack-bundle-analyzer": "^4.10.2",
+    "@schemaorg-rs/wasm": "0.3.0"
   },
   "browserslist": {
     "production": [

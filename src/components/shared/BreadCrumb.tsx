@@ -558,6 +558,7 @@ temp.forEach((x) => {
             }
           }}
             href={x.link}
+            aria-label={x.fa || x.en || x.name || x.link}
             className={`${index === buildedArray.length - 1
               ? "text-primary "
               : "text-extraGray"
@@ -579,6 +580,7 @@ temp.forEach((x) => {
         : buildedArray.map((x, index) => (
           <Link
             href={x.link}
+            aria-label={x.fa || x.en || x.name || x.link}
             className={`${index === buildedArray.length - 1
               ? "text-primary "
               : "text-extraGray"

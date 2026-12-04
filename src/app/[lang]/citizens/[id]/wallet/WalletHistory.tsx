@@ -362,6 +362,14 @@ export default function WalletHistory({
                 key={key}
                 className="flex items-center gap-3 cursor-pointer select-none transition-opacity duration-200"
                 onClick={() => handleLegendClick(key, groupIndex)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    handleLegendClick(key, groupIndex);
+                  }
+                }}
+                role="button"
+                tabIndex={0}
                 aria-pressed={isVisible}
               >
                 <div
