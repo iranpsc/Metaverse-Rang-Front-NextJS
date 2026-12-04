@@ -378,7 +378,7 @@ test.describe("public static route browser crawl @seo", () => {
       }
 
       return isLocal || isTranslationFile ? route.continue() : route.abort();
-    });;
+    });
 
     // Each locale/route pair is isolated: record its failure and continue to the next.
     for (const language of languages) {
