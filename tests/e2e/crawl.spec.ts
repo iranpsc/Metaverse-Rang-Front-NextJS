@@ -356,7 +356,7 @@ test.describe("public static route browser crawl @seo", () => {
       const isTranslationFile = allowedTranslationFiles.has(url.href);
       const isMapVectorTile =
         url.hostname === "api-map.metarang.com" &&
-        /^\\/tiles\\/\\d+\\/\\d+\\/\\d+\\.mvt$/.test(url.pathname);
+        /^\/tiles\/\d+\/\d+\/\d+\.mvt$/.test(url.pathname);
       const isExternalApi =
         /^\\/(?:api|rest\\/v1|graphql|auth|oauth|sanctum|v\\d+\\/api)(?:\\/|$)/i.test(url.pathname) ||
         /(^|[-.])(?:api|admin)([-.]|$)/i.test(url.hostname) ||
