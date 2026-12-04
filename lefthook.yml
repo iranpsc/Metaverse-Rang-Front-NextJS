@@ -1,0 +1,30 @@
+# Install the Lefthook CLI and run "lefthook install" once per clone.
+# The hooks intentionally report existing project findings instead of hiding them.
+
+pre-commit:
+  parallel: true
+  commands:
+    eslint-staged:
+      glob: "*.{js,jsx,ts,tsx,mjs,cjs}"
+      run: npx eslint {staged_files}
+
+pre-push:
+  parallel: false
+  commands:
+    eslint:
+      run: npm run lint
+
+    knip:
+      run: npx --yes knip --no-progress
+
+    duplicate-code:
+      run: npx --yes jscpd src --min-lines 5 --min-tokens 50 --threshold 5 --reporters console
+
+    semgrep:
+      run: semgrep scan --config p/react --config p/security-audit --error src
+
+    gitleaks:
+      run: gitleaks git --redact --verbose .
+
+    osv-scanner:
+      run: osv-scanner scan --lockfile=./package-lock.json

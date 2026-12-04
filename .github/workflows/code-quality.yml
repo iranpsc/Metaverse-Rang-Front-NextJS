@@ -1,0 +1,146 @@
+name: Code Quality
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  security-events: write
+
+concurrency:
+  group: code-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# All jobs are independent. A finding or execution failure in one scanner
+# must not prevent the remaining checks from reporting their results.
+
+jobs:
+  eslint:
+    name: ESLint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Run ESLint with Next.js rules
+        run: npm run lint
+
+  knip:
+    name: Knip - unused code and dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Detect unused and unlisted code
+        run: npx --yes knip --no-progress
+
+  jscpd:
+    name: jscpd - duplicated code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Detect duplicated source code
+        run: npx --yes jscpd src --min-lines 5 --min-tokens 50 --threshold 5 --reporters console
+
+  semgrep:
+    name: Semgrep - security analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install Semgrep
+        run: |
+          python3 -m pipx install semgrep
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Scan source code
+        run: semgrep scan --config p/react --config p/security-audit --error src
+
+  build:
+    name: Production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: true
+      NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:9999
+      NEXT_PUBLIC_ADMIN_API_BASE_URL: http://127.0.0.1:9999
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:9999
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-mock-supabase-anon-key
+      INTERNAL_GO_SERVICE_URL: http://127.0.0.1:9999
+      INTERNAL_SERVICE_KEY: ci-mock-internal-service-key
+      CACHE_INVALIDATION_HMAC_SECRET: ci-mock-hmac-secret
+      WEBHOOK_SECRET: ci-mock-webhook-secret
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: 1025
+      SMTP_USER: ci-mock
+      SMTP_PASS: ci-mock-password
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Prepare isolated environment
+        run: |
+          cp .env.example .env.local
+          test -s .env.local
+      - name: Start isolated API mock
+        run: |
+          node scripts/mock-api-server.mjs > /tmp/metarang-mock-api.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:9999/health > /dev/null; then
+              echo "Mock API is ready."
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/metarang-mock-api.log
+          echo "Mock API did not become ready."
+          exit 1
+      - name: Build production bundle
+        run: npm run build
+
+  gitleaks:
+    name: Gitleaks - secret scanning
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full Git history
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Install pinned Gitleaks CLI
+        run: |
+          curl --fail --silent --show-error --location \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            --output /tmp/gitleaks.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tar.gz" | sha256sum --check
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          sudo install -m 0755 /tmp/gitleaks /usr/local/bin/gitleaks
+          gitleaks version
+      - name: Scan repository history
+        run: gitleaks git --redact --verbose .
+
+  osv:
+    name: OSV-Scanner - dependency vulnerabilities
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.7.1
+    with:
+      scan-args: |-
+        --lockfile=./package-lock.json
+      fail-on-vuln: true
+      upload-sarif: true
