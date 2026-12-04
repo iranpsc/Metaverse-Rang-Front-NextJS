@@ -181,6 +181,7 @@ export default async function CalendarPage({ params }: CalendarPageProps) {
     // کش‌شونده‌ست (revalidate: 60) پس بلاک‌کننده‌ی جدی برای LCP نیست
     const publicEvents = await fetchPublicEvents();
     const calendarUrl = `https://metarang.com/${lang}/calendar`;
+    const calendarSeo = getCalendarSeoMetadata(mainData, lang);
     const calendarItems = publicEvents
       .filter((event) => Boolean(event?.id && event?.title))
       .map((event, index) => ({
@@ -201,9 +202,9 @@ export default async function CalendarPage({ params }: CalendarPageProps) {
           { "@type": "ListItem", position: 2, name: findByUniqueId(mainData, 1463), item: calendarUrl },
         ] }} />
         <JsonLdScript schemaId="collection-page" values={{
-          name: getCalendarSeoMetadata(mainData, lang).pageTitle,
+          name: calendarSeo.pageTitle,
           canonicalUrl: calendarUrl,
-          description: getCalendarSeoMetadata(mainData, lang).description,
+          description: calendarSeo.description,
           lang: getSchemaLanguage(lang),
         }} />
         {calendarItems.length > 0 ? <JsonLdScript schemaId="item-list" values={{
