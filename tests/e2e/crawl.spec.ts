@@ -466,15 +466,14 @@ test.describe("public static route browser crawl @seo", () => {
             .not.toBe("");
           pageResult.title = title;
           const descriptionLocator = page.locator('meta[name="description"]');
-          let description: string | null = null;
           await expect
             .poll(
               async () => {
-                description = await descriptionLocator
+                const value = await descriptionLocator
                   .first()
                   .getAttribute("content", { timeout: 1_000 })
                   .catch(() => null);
-                return description?.trim() || "";
+                return value?.trim() || "";
               },
               {
                 timeout: 35_000,
@@ -482,6 +481,8 @@ test.describe("public static route browser crawl @seo", () => {
               },
             )
             .not.toBe("");
+          const description =
+            (await descriptionLocator.first().getAttribute("content", { timeout: 1_000 })) || "";
           const canonicalLocator = page.locator('link[rel="canonical"]');
           const canonical = (await canonicalLocator.count()) > 0
             ? await canonicalLocator.first().getAttribute("href")
@@ -490,9 +491,9 @@ test.describe("public static route browser crawl @seo", () => {
           expect(mainText, `${routeUrl} must render non-empty main content`).not.toBe("");
           expect(title, `${routeUrl} must have a document title`).not.toBe("");
           expect(title.length, `${routeUrl} title must be at most 70 characters`).toBeLessThanOrEqual(70);
-          expect(description?.trim(), `${routeUrl} must have a meta description`).toBeTruthy();
+          expect(description.trim(), `${routeUrl} must have a meta description`).toBeTruthy();
           expect(
-            description!.trim().length,
+            description.trim().length,
             `${routeUrl} meta description must be at most 160 characters`,
           ).toBeLessThanOrEqual(160);
           await expect(page.locator("html")).toHaveAttribute("lang", language.code);
