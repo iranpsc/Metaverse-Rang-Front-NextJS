@@ -23,7 +23,7 @@ export default function CitizenList({
 
   const [localCitizenArray, setLocalCitizenArray] = useState(allCitizenArray);
   const isDisabled = false;
-  const [currentPage, setCurrentPage] = useState(2);
+  const [currentPage, setCurrentPage] = useState(1);
   const [lastPage, setLastPage] = useState(2);
   const [isMounted, setIsMounted] = useState(false);
   const [loading, setLoading] = useState(false);

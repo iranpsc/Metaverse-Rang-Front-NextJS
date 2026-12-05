@@ -113,6 +113,7 @@ Pull requests targeting `main` run independent full-project quality and security
 
 See **[CODE_QUALITY.md](CODE_QUALITY.md)** for scan coverage, pass/fail criteria, local commands, failure diagnosis, exception policy, and developer remediation guidance. Findings are reported rather than silently ignored; one failed scan does not prevent the remaining independent scans from running.
 
+>>>>> 81edee100cb3d9ccb84e90be28d90c436be88dd4
 ## Contribution
 
 We welcome your contributions to improve the project. To contribute to the project, follow these steps:
@@ -145,3 +146,4 @@ For project developers, the following guidelines must be followed:
 ## FAQ
 
 If you encounter any problems or have any questions, feel free to contact us through the Issues section on GitHub and submit bug reports or requests.
+
