@@ -309,7 +309,7 @@ export default function Calendar({
 
   function jalaliStringToGregorianDate(jalaliDateTime: string): Date | null {
     // API values include a time suffix, e.g. "1405/08/10 12:00".
-    const datePart = jalaliDateTime.trim().split(/[T\\s]/, 1)[0];
+    const datePart = jalaliDateTime.trim().split(/[T\s]/, 1)[0];
     const parts = datePart.split("/");
     if (parts.length !== 3) return null;
     const [jy, jm, jd] = parts.map(Number);
