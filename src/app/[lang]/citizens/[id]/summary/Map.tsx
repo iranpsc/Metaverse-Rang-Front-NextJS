@@ -13,16 +13,21 @@ import type { StyleSpecification } from "maplibre-gl";
 const resolveMapStyle = (styleJson: unknown): StyleSpecification => {
   const style = styleJson as StyleSpecification;
   const localTileTemplate = process.env.NEXT_PUBLIC_MAP_TILES_URL;
-  if (!localTileTemplate) return style;
+  const localGlyphTemplate = process.env.NEXT_PUBLIC_MAP_GLYPHS_URL;
+  if (!localTileTemplate && !localGlyphTemplate) return style;
+
   const sources = style.sources;
-  const styleWithoutGlyphs = { ...style };
-  delete styleWithoutGlyphs.glyphs;
+  const styleWithLocalAssets = { ...style };
+  if (localGlyphTemplate) styleWithLocalAssets.glyphs = localGlyphTemplate;
+
   return {
-    ...styleWithoutGlyphs,
-    sources: {
-      ...sources,
-      carto: { type: "vector", tiles: [localTileTemplate], minzoom: 0, maxzoom: 14 },
-    },
+    ...styleWithLocalAssets,
+    sources: localTileTemplate
+      ? {
+          ...sources,
+          carto: { type: "vector", tiles: [localTileTemplate], minzoom: 0, maxzoom: 14 },
+        }
+      : sources,
   } as StyleSpecification;
 };
 const styleMapLight = resolveMapStyle(styleMapLightJson);
