@@ -326,7 +326,7 @@ export default function AvalancheStories({ params, mainData }: AvalancheStoriesP
 
     function SocialPill({ label }: { label: string }) {
         return (
-            <button
+            <div
                 className="
                 flex
                 items-center
@@ -375,8 +375,9 @@ export default function AvalancheStories({ params, mainData }: AvalancheStoriesP
                     <SocialIcon label={label} />
                 </div>
 
+                <span className="sr-only">{label}</span>
                 <span className='hidden lg:block'>{label}</span>
-            </button>
+            </div>
         );
     }
 
