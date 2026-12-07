@@ -37,7 +37,7 @@ const AuthorCard = ({ lang, article, mainData }: AuthorCardProps) => {
         <div className="flex flex-col gap-4 mt-[-85px]">
           <div className="relative w-[120px] h-[120px] bg-matn-2 rounded-full overflow-hidden border shadow-md">
             <Image
-              src={author.avatar || "/articles/author/fallback-avatar.jpg"}
+              src={author.avatar || "/default.png"}
               alt={author.name || "نویسنده"}
               width={120}
               height={120}
