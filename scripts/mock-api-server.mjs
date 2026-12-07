@@ -4,7 +4,6 @@ import { join } from "node:path";
 
 const host = "127.0.0.1";
 const port = Number(process.env.MOCK_API_PORT || 9999);
-const appBaseUrl = (process.env.LHCI_BASE_URL || "http://localhost:5175").replace("127.0.0.1", "localhost");
 // Discover dictionaries and merge them with configurable active mock locales.
 const languageCodePattern = /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/;
 const rtlLanguageCodes = new Set(["ar", "fa", "he", "ps", "ur"]);
@@ -48,7 +47,7 @@ const videoFixture = {
   description: "Deterministic tutorial content used by isolated end-to-end tests.",
   // VideoObject requires an absolute HTTP(S) thumbnail URL; a local relative
   // asset is intentionally not accepted by the page schema builder.
-  image_url: `${appBaseUrl}/team.webp`,
+  image_url: "/team.webp",
   upload_date: "2026-10-01",
   category: {
     id: 10,
@@ -160,7 +159,7 @@ const newsFixture = {
   description: "A deterministic news fixture for public route validation.",
   content: "<p>News content used by isolated end-to-end tests.</p>",
   // NewsArticle JSON-LD only accepts an absolute public image URL.
-  image: `${appBaseUrl}/team.webp`,
+  image: "/team.webp",
   date: "2026-10-01",
   category: "general",
   author: { name: "Sandbox News Author", citizenId: "hm-2000001" },
@@ -320,6 +319,60 @@ const server = http.createServer(async (request, response) => {
   if (url.pathname === "/health") {
     response.writeHead(200, { "content-type": "text/plain" });
     return response.end("ok");
+  }
+
+  // Deterministic local flag assets keep Lighthouse independent of Dev Admin.
+  const flagMatch = url.pathname.match(/^\\/assets\\/images\\/flags\\/(fa|en|ar|tr|zh|ru)\\.svg$/i);
+  if (flagMatch) {
+    response.writeHead(200, {
+      "content-type": "image/svg+xml; charset=utf-8",
+      "cache-control": "public, max-age=3600",
+      "access-control-allow-origin": "*",
+    });
+    return response.end('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#8b5cf6"/><path d="M8 24h32M24 8c8 8 8 24 0 32M24 8c-8 8-8 24 0 32" stroke="#fff" stroke-width="2" fill="none"/></svg>');
+  }
+
+  if (/^\\/tiles\\/\\d+\\/\\d+\\/\\d+\\.mvt$/.test(url.pathname)) {
+    response.writeHead(200, {
+      "content-type": "application/vnd.mapbox-vector-tile",
+      "content-length": "0",
+      "access-control-allow-origin": "*",
+      "cache-control": "no-store",
+    });
+    return response.end();
+  }
+
+  if (/^\\/metarang\\/firstpage\\/(mob2|metaverse-rang)\\.mp4$/.test(url.pathname)) {
+    const video = await readFile(join(process.cwd(), "public", "whitepaper", "video.mp4"));
+    const range = request.headers.range;
+    const commonHeaders = {
+      "content-type": "video/mp4",
+      "accept-ranges": "bytes",
+      "access-control-allow-origin": "*",
+      "cache-control": "no-store",
+    };
+    if (range) {
+      const match = range.match(/^bytes=(\\d*)-(\\d*)$/);
+      if (!match) {
+        response.writeHead(416, { ...commonHeaders, "content-range": `bytes */${video.length}` });
+        return response.end();
+      }
+      const start = match[1] ? Number(match[1]) : 0;
+      const end = match[2] ? Math.min(Number(match[2]), video.length - 1) : video.length - 1;
+      if (!Number.isSafeInteger(start) || start < 0 || start > end || start >= video.length) {
+        response.writeHead(416, { ...commonHeaders, "content-range": `bytes */${video.length}` });
+        return response.end();
+      }
+      const chunk = video.subarray(start, end + 1);
+      response.writeHead(206, {
+        ...commonHeaders,
+        "content-length": String(chunk.length),
+        "content-range": `bytes ${start}-${end}/${video.length}`,
+      });
+      return response.end(request.method === "HEAD" ? undefined : chunk);
+    }
+    response.writeHead(200, { ...commonHeaders, "content-length": String(video.length) });
+    return response.end(request.method === "HEAD" ? undefined : video);
   }
 
   // Translation metadata and dictionaries are served from repository fixtures.
@@ -485,6 +538,7 @@ const server = http.createServer(async (request, response) => {
         id: 11,
         slug: "basics",
         name: "Basics",
+        category: { id: 10, slug: "general", name: "General" },
         description: "Sandbox tutorial category.",
         image: "/team.webp",
         videos: [videoFixture],
