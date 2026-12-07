@@ -687,3 +687,21 @@ html[data-sidebar-state="closed"] .sb-closed-wrapper { display: contents; }
 
 html[data-sidebar-state="open"] .sb-closed-wrapper { display: none; }
 html[data-sidebar-state="open"] .sb-open-wrapper { display: contents; }
+
+/* Dark-theme text contrast corrections (WCAG AA).
+   Keep the existing brand surfaces and light-theme palette unchanged. */
+.dark .text-primary {
+  color: rgb(var(--color-primary-tint-1));
+}
+
+.dark .text-blueLink {
+  color: #66A3FF;
+}
+
+.dark .text-matn-3 {
+  color: rgb(var(--color-text-2));
+}
+
+.dark .bg-primary[class~="dark:text-black"] {
+  color: #FFFFFF;
+}
