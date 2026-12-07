@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 const S3_BASE_URL = (
   process.env.FIRSTPAGE_VIDEO_BASE_URL ||
   "https://s3.metarang.com/metarang/firstpage"
-).replace(/\\/+$/, "");
+).replace(/\/+$/, "");
 const CACHE_TTL = 60 * 60 * 24 * 30;
 const ALLOWED_FILES = new Set(["mob2.mp4", "metaverse-rang.mp4"]);
 
