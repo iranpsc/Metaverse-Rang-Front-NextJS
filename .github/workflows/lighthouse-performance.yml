@@ -25,7 +25,7 @@ jobs:
       NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:9999
       NEXT_PUBLIC_ADMIN_API_BASE_URL: http://127.0.0.1:9999
       FIRSTPAGE_VIDEO_BASE_URL: http://127.0.0.1:9999/metarang/firstpage
-      NEXT_PUBLIC_MAP_TILES_URL: http://127.0.0.1:9999/tiles/{z}/{x}/{y}.mvt
+      NEXT_PUBLIC_MAP_TILES_URL: "http://127.0.0.1:9999/tiles/{z}/{x}/{y}.mvt"
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:9999
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-mock-supabase-anon-key
       INTERNAL_GO_SERVICE_URL: http://127.0.0.1:9999
