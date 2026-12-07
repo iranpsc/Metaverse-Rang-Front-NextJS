@@ -12,6 +12,7 @@ const makeContext = (filename: string) => ({
 describe("GET /api/flag/[filename]", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it("rejects filenames outside the allowlist without calling upstream", async () => {
@@ -26,6 +27,7 @@ describe("GET /api/flag/[filename]", () => {
   });
 
   it("normalizes the filename and returns the upstream SVG with cache headers", async () => {
+    vi.stubEnv("FLAG_ADMIN_API_BASE_URL", "https://dev-admin.metarang.com");
     const fetchMock = vi.fn().mockResolvedValue(
       new Response("<svg />", {
         status: 200,
