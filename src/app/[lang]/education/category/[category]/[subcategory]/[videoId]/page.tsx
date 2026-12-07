@@ -75,18 +75,23 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
       return parsed.toISOString();
     }
 
-    function isHttpUrl(value: unknown): value is string {
-      if (typeof value !== "string") return false;
+    function toAbsoluteHttpUrl(value: unknown, baseUrl: string): string | undefined {
+      if (typeof value !== "string" || !value.trim()) return undefined;
       try {
-        const parsed = new URL(value);
-        return (parsed.protocol === "https:" || parsed.protocol === "http:") && Boolean(parsed.hostname);
+        const parsed = new URL(value.trim(), baseUrl);
+        return (parsed.protocol === "https:" || parsed.protocol === "http:") && parsed.hostname
+          ? parsed.toString()
+          : undefined;
       } catch {
-        return false;
+        return undefined;
       }
     }
 
     const videoDescription = stripHtmlTags(DataVideo.description).slice(0, 200);
-    const videoThumbnail = isHttpUrl(DataVideo.image_url) ? DataVideo.image_url : undefined;
+    // API image_url values may be site-relative (for example /team.webp).
+    // Resolve them to absolute HTTP(S) URLs because VideoObject.thumbnailUrl
+    // must be absolute for valid structured data.
+    const videoThumbnail = toAbsoluteHttpUrl(DataVideo.image_url, canonicalUrl);
     const videoUploadDate = toValidIsoDate(DataVideo.upload_date);
     const videoTitle = typeof DataVideo.title === "string" ? DataVideo.title.trim() : "";
     const creatorName =
@@ -113,7 +118,7 @@ export default async function EducationVideo({ params }: EducationVideoProps) {
     const relatedVideoItems = (Array.isArray(DataVideos?.videos) ? DataVideos.videos : [])
       .map((video: any, index: number) => {
         const title = typeof video?.title === "string" ? video.title.trim() : "";
-        const thumbnailUrl = isHttpUrl(video?.image_url) ? video.image_url : undefined;
+        const thumbnailUrl = toAbsoluteHttpUrl(video?.image_url, canonicalUrl);
         const uploadDate = toValidIsoDate(video?.upload_date);
         const slug = typeof video?.slug === "string" ? video.slug.trim() : "";
         if (!title || !thumbnailUrl || !uploadDate || !slug) return undefined;
