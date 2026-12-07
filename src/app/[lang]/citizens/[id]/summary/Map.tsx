@@ -10,8 +10,21 @@ import MapGL, { Marker } from "react-map-gl/maplibre";
 import { setWorkerUrl } from "maplibre-gl";
 import type { StyleSpecification } from "maplibre-gl";
 
-const styleMapLight = styleMapLightJson as unknown as StyleSpecification;
-const styleMapDark = styleMapDarkJson as unknown as StyleSpecification;
+const resolveMapStyle = (styleJson: unknown): StyleSpecification => {
+  const style = styleJson as StyleSpecification;
+  const localTileTemplate = process.env.NEXT_PUBLIC_MAP_TILES_URL;
+  if (!localTileTemplate) return style;
+  const { glyphs: _externalGlyphs, sources, ...styleWithoutGlyphs } = style;
+  return {
+    ...styleWithoutGlyphs,
+    sources: {
+      ...sources,
+      carto: { type: "vector", tiles: [localTileTemplate], minzoom: 0, maxzoom: 14 },
+    },
+  } as StyleSpecification;
+};
+const styleMapLight = resolveMapStyle(styleMapLightJson);
+const styleMapDark = resolveMapStyle(styleMapDarkJson);
 setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 
 /* ------------------------------------------------------------------ */
