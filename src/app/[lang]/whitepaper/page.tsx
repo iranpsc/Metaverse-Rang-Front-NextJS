@@ -33,7 +33,7 @@ import Logo from "@/components/ui/animations/Pressure";
 import ClipButton from "@/components/shared/ClipButton";
 import Image from "next/image";
 const baseUrl = "https://metarang.com"; // ← دامنه اصلی سایتت
-const imageUrl = "https://metarang.com/_next/image?url=%2Flogo.png&w=128&q=75";
+const imageUrl = "https://metarang.com/logo.png";
 // interface WhitePaperPageProps {
 //   params: Promise<{
 //     lang: string;
@@ -181,7 +181,7 @@ export default async function ArticlesPage({
       >
         <div className="w-full h-[280px] overflow-hidden rounded-xl lg:rounded-[32px] relative">
           <Image
-            src="https://s3.metarang.com/metarang/onepage/testimg.jpg"
+            src="/whitepaper/testimg.jpg"
             alt="whitepaper"
             fill
             sizes="70vw"
