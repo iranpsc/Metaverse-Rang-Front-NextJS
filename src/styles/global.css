@@ -698,6 +698,10 @@ html[data-sidebar-state="open"] .sb-open-wrapper { display: contents; }
   color: #66A3FF;
 }
 
+.dark .text-blue-500 {
+  color: #66A3FF;
+}
+
 .dark .text-matn-3 {
   color: rgb(var(--color-text-2));
 }
