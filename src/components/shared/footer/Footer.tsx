@@ -148,7 +148,6 @@ export default function Footer2({
                           ) : (
                             <Link
                               href={item.href}
-                              aria-label="footer links"
                               className={`${baseClass} ${linkClass} hover:text-[#8A2BE2]!`}
                               {...(isExternal
                                 ? {

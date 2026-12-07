@@ -1,0 +1,56 @@
+{
+  "schemaId": "software-application",
+  "version": "1.0.0",
+  "expectedType": "SoftwareApplication",
+  "requiredFields": [
+    "@context",
+    "@type",
+    "name",
+    "offers.price"
+  ],
+  "fieldTypes": {
+    "@context": "string",
+    "@type": "string",
+    "name": "string",
+    "url": "url",
+    "description": "string",
+    "applicationCategory": "string",
+    "operatingSystem": "string",
+    "author": "object",
+    "softwareVersion": "string",
+    "image": "url",
+    "offers": "object",
+    "offers.price": "number",
+    "aggregateRating": "object",
+    "review": "object",
+    "offers.priceCurrency": "currency-code"
+  },
+  "placeholders": [
+    "name",
+    "canonicalUrl",
+    "description",
+    "applicationCategory",
+    "operatingSystem",
+    "author",
+    "softwareVersion",
+    "image",
+    "offers",
+    "aggregateRating",
+    "review"
+  ],
+  "template": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "{{name}}",
+    "url": "{{canonicalUrl}}",
+    "description": "{{description}}",
+    "applicationCategory": "{{applicationCategory}}",
+    "operatingSystem": "{{operatingSystem}}",
+    "author": "{{author}}",
+    "softwareVersion": "{{softwareVersion}}",
+    "image": "{{image}}",
+    "offers": "{{offers}}",
+    "aggregateRating": "{{aggregateRating}}",
+    "review": "{{review}}"
+  }
+}

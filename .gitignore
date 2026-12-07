@@ -51,3 +51,8 @@ analyze/
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# Generated validation artifacts
+/schema-validation/
+/.lighthouseci/
+/lighthouse-reports/

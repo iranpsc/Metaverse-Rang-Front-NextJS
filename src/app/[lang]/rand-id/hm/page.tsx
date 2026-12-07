@@ -1,4 +1,4 @@
-// app/[lang]/citizen/rand-is/hm/page.tsx
+// app/[lang]/rand-id/hm/page.tsx
 
 import {
   getTranslation,
@@ -15,6 +15,7 @@ import RondId from "./components/RondId";
 
 import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam from "@/components/system/CleanAutoRetryParam";
+import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 
 /* -------------------------------------------------------------------------- */
 /*                                  Metadata                                  */
@@ -373,6 +374,13 @@ export default async function RounPage({ params }: RounPageProps) {
 
     return (
       <div className={`w-full mt-[60px] lg:mt-0 lg:pt-0 bg-bg-primary  bg-opacity20 `}>
+        <JsonLdScript schemaId="webpage" values={{
+          name: title,
+          canonicalUrl: `https://metarang.com/${lang}/rand-id/hm`,
+          description: desc,
+          lang: lang === "fa" ? "fa-IR" : "en-US",
+          websiteUrl: "https://metarang.com",
+        }} />
 
 
         <CleanAutoRetryParam />

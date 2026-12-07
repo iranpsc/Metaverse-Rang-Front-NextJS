@@ -1,0 +1,49 @@
+{
+  "schemaId": "video-object",
+  "version": "1.0.0",
+  "expectedType": "VideoObject",
+  "requiredFields": [
+    "@context",
+    "@type",
+    "name",
+    "thumbnailUrl",
+    "uploadDate"
+  ],
+  "fieldTypes": {
+    "@context": "string",
+    "@type": "string",
+    "name": "string",
+    "description": "string",
+    "thumbnailUrl": "url",
+    "uploadDate": "iso-datetime",
+    "contentUrl": "url",
+    "url": "url",
+    "interactionStatistic": "array",
+    "embedUrl": "url",
+    "creator": "object"
+  },
+  "placeholders": [
+    "name",
+    "description",
+    "thumbnailUrl",
+    "uploadDate",
+    "contentUrl",
+    "embedUrl",
+    "canonicalUrl",
+    "creator",
+    "interactionStatistic"
+  ],
+  "template": {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "name": "{{name}}",
+    "description": "{{description}}",
+    "thumbnailUrl": "{{thumbnailUrl}}",
+    "uploadDate": "{{uploadDate}}",
+    "contentUrl": "{{contentUrl}}",
+    "embedUrl": "{{embedUrl}}",
+    "url": "{{canonicalUrl}}",
+    "interactionStatistic": "{{interactionStatistic}}",
+    "creator": "{{creator}}"
+  }
+}

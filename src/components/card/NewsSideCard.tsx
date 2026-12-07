@@ -140,7 +140,7 @@ const NewsSideCard: React.FC<NewsSideCardProps> = ({
                     </div>
                 </div>
 
-                <h3 className="text-sm font-semibold dark:text-white">{news?.title}</h3>
+                <h2 className="text-sm font-semibold dark:text-white">{news?.title}</h2>
                 <p className="line-clamp-2 text-[#868B90] text-xs">{cleanDescription(news?.description)}</p>
             </div>
         </Link>

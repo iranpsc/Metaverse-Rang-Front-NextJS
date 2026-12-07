@@ -4,6 +4,7 @@ import { join } from "node:path";
 
 const host = "127.0.0.1";
 const port = Number(process.env.MOCK_API_PORT || 9999);
+const appBaseUrl = (process.env.LHCI_BASE_URL || "http://localhost:5175").replace("127.0.0.1", "localhost");
 // Discover dictionaries and merge them with configurable active mock locales.
 const languageCodePattern = /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/;
 const rtlLanguageCodes = new Set(["ar", "fa", "he", "ps", "ur"]);
@@ -45,7 +46,9 @@ const videoFixture = {
   slug: "1",
   title: "Sandbox tutorial video",
   description: "Deterministic tutorial content used by isolated end-to-end tests.",
-  image_url: "/team.webp",
+  // VideoObject requires an absolute HTTP(S) thumbnail URL; a local relative
+  // asset is intentionally not accepted by the page schema builder.
+  image_url: `${appBaseUrl}/team.webp`,
   upload_date: "2026-10-01",
   category: {
     id: 10,
@@ -156,7 +159,8 @@ const newsFixture = {
   title: "Sandbox news",
   description: "A deterministic news fixture for public route validation.",
   content: "<p>News content used by isolated end-to-end tests.</p>",
-  image: "/team.webp",
+  // NewsArticle JSON-LD only accepts an absolute public image URL.
+  image: `${appBaseUrl}/team.webp`,
   date: "2026-10-01",
   category: "general",
   author: { name: "Sandbox News Author", citizenId: "hm-2000001" },
@@ -280,8 +284,8 @@ function json(response, status, body, extraHeaders = {}) {
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
     "access-control-allow-origin": "*",
-    "access-control-allow-methods": "GET,HEAD,OPTIONS",
-    "access-control-allow-headers": "Accept,Authorization,Content-Type",
+    "access-control-allow-methods": "GET,HEAD,OPTIONS,POST,DELETE",
+    "access-control-allow-headers": "Accept,Authorization,Content-Type,apikey,prefer,x-client-info,accept-profile,x-retry-count",
     ...extraHeaders,
   });
   response.end(JSON.stringify(body));
@@ -290,17 +294,27 @@ function json(response, status, body, extraHeaders = {}) {
 const server = http.createServer(async (request, response) => {
   const url = new URL(request.url || "/", `http://${host}:${port}`);
 
-  if (request.method !== "GET" && request.method !== "HEAD" && request.method !== "OPTIONS") {
-    return json(response, 405, { message: "Method not allowed" });
-  }
-
   if (request.method === "OPTIONS") {
     response.writeHead(204, {
       "access-control-allow-origin": "*",
-      "access-control-allow-methods": "GET,HEAD,OPTIONS",
-      "access-control-allow-headers": "Accept,Authorization,Content-Type,apikey,prefer",
+      "access-control-allow-methods": "GET,HEAD,OPTIONS,POST,DELETE",
+      "access-control-allow-headers": "Accept,Authorization,Content-Type,apikey,prefer,x-client-info,accept-profile,x-retry-count",
     });
     return response.end();
+  }
+
+  // Auth actions are deterministic in the isolated Lighthouse environment.
+  // Public pages can issue logout on mount when no session cookie exists.
+  if (request.method === "POST" && url.pathname === "/api/auth/logout") {
+    return json(response, 200, { message: "Logged out" });
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/auth/register") {
+    return json(response, 200, { message: "Registration request accepted" });
+  }
+
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return json(response, 405, { message: "Method not allowed" });
   }
 
   if (url.pathname === "/health") {
@@ -370,6 +384,10 @@ const server = http.createServer(async (request, response) => {
     return json(response, 200, { data: levelFixtures.map(({ data }) => data) });
   }
 
+  if (url.pathname === "/api/calendar/filter") {
+    return json(response, 200, { data: calendarEvents });
+  }
+
   if (url.pathname === "/api/calendar") {
     if (url.searchParams.get("type") === "version") {
       return json(response, 200, { data: versionFixtures });
@@ -435,6 +453,14 @@ const server = http.createServer(async (request, response) => {
 
   if (/^\/api\/citizen\/[^/]+\/wallet\/history\/chart$/.test(url.pathname)) {
     return json(response, 200, { data: walletChartFixture });
+  }
+
+  if (/^\/api\/citizen\/[^/]+\/features$/.test(url.pathname)) {
+    return json(response, 200, {
+      data: [],
+      map_markers: [],
+      meta: { current_page: Number(url.searchParams.get("page") || 1), last_page: 1 },
+    });
   }
 
   if (/^\/api\/citizen\/[^/]+$/.test(url.pathname)) {
