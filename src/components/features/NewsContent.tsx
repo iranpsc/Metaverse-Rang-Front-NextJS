@@ -31,7 +31,8 @@ function normalizeHtml(content: string): string {
  */
 const contentClassName = `
   prose
-  max-w-none
+  w-full
+  max-w-full
   min-w-0
   break-words
   [overflow-wrap:anywhere]
@@ -69,9 +70,42 @@ const contentClassName = `
   prose-img:max-w-full
   prose-img:h-auto
 
-  prose-table:block
-  prose-table:max-w-full
-  prose-table:overflow-x-auto
+  [&_table]:block
+  [&_table]:w-full
+  [&_table]:max-w-full
+  [&_table]:overflow-x-auto
+  [&_table]:border-collapse
+  [&_th]:whitespace-normal
+  [&_td]:whitespace-normal
+  [&_th]:[overflow-wrap:anywhere]
+  [&_td]:[overflow-wrap:anywhere]
+  [&_th]:break-words
+  [&_td]:break-words
+  [&_th]:px-4
+  [&_th]:py-3
+  [&_td]:px-4
+  [&_td]:py-3
+  [&_th]:border
+  [&_td]:border
+  [&_th]:border-gray-300
+  [&_td]:border-gray-300
+  dark:[&_th]:border-gray-700
+  dark:[&_td]:border-gray-700
+  dark:[&_th]:bg-gray-800
+  [&_th]:text-right
+  [&_td]:text-right
+  [&_th]:align-middle
+  [&_td]:align-middle
+
+  prose-pre:max-w-full
+  prose-pre:overflow-x-auto
+  prose-pre:whitespace-pre
+  [&_pre]:max-w-full
+  [&_pre]:overflow-x-auto
+  [&_code]:[overflow-wrap:anywhere]
+  [&_a]:[overflow-wrap:anywhere]
+  [&_iframe]:max-w-full
+  [&_video]:max-w-full
 `;
 
 /**
@@ -198,7 +232,7 @@ export default function NewsContent({
   }, [normalizedContent, hasGallery]);
 
   return (
-    <div className="flex min-w-0 flex-col gap-6">
+    <div className="flex w-full min-w-0 max-w-full flex-col gap-6 self-stretch">
       {/* Content before the gallery */}
       <div
         dir="auto"

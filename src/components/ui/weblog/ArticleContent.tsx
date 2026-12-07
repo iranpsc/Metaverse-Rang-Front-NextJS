@@ -27,12 +27,13 @@ export default function ArticleContent({
   const normalizedHtml = normalizeHtml(content);
 
   return (
-    <div className="flex min-w-0 flex-col gap-6">
+    <div className="flex w-full min-w-0 max-w-full flex-col gap-6 self-stretch">
       {/* Article body */}
       <div
         dir="auto"
         className="
           prose
+          w-full
           max-w-none
           min-w-0
           space-y-5
@@ -69,9 +70,32 @@ export default function ArticleContent({
           prose-img:max-w-full
           prose-img:h-auto
 
-          prose-table:block
-          prose-table:max-w-full
-          prose-table:overflow-x-auto
+          [&_table]:block
+          [&_table]:w-full
+          [&_table]:max-w-full
+          [&_table]:overflow-x-auto
+          [&_table]:border-collapse
+          [&_th]:whitespace-normal
+          [&_td]:whitespace-normal
+          [&_th]:[overflow-wrap:anywhere]
+          [&_td]:[overflow-wrap:anywhere]
+          [&_th]:break-words
+          [&_td]:break-words
+          [&_th]:px-4
+          [&_th]:py-3
+          [&_td]:px-4
+          [&_td]:py-3
+          [&_th]:border
+          [&_td]:border
+          [&_th]:border-gray-300
+          [&_td]:border-gray-300
+          dark:[&_th]:border-gray-700
+          dark:[&_td]:border-gray-700
+          dark:[&_th]:bg-gray-800
+          [&_th]:text-right
+          [&_td]:text-right
+          [&_th]:align-middle
+          [&_td]:align-middle
         "
         dangerouslySetInnerHTML={{
           __html: normalizedHtml,

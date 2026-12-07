@@ -3,7 +3,10 @@ name: Isolated Test Suite
 on:
   push:
     branches:
-      - feat/phase-1-isolated-test-infrastructure
+      - dev
+      - main
+      - "feat/**"
+      - "fix/**"
   pull_request:
     branches:
       - dev

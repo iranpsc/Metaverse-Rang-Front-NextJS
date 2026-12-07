@@ -1,6 +1,12 @@
 name: Lighthouse Performance Tests
 
 on:
+  push:
+    branches:
+      - dev
+      - main
+      - "feat/**"
+      - "fix/**"
   pull_request:
     branches:
       - dev
