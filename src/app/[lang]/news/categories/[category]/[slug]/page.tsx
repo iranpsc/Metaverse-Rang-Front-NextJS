@@ -61,6 +61,16 @@ type NormalizedNews = {
 
 };
 
+function getAbsolutePublicImageUrl(value: unknown): string | undefined {
+  if (typeof value !== "string" || !value.trim()) return undefined;
+  try {
+    const url = new URL(value.trim(), "https://metarang.com");
+    return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function normalizeNewsItem(item: any): NormalizedNews {
   return {
     id: item.id,
@@ -237,6 +247,7 @@ export async function generateMetadata({ params }: NewsPageProps) {
     }
 
     const canonicalUrl = `https://metarang.com${articlePath}`;
+    const newsImageUrl = getAbsolutePublicImageUrl(news.image);
 
     return {
       title: `${news.title} | ${findByUniqueId(mainData, 148)}`,
@@ -247,13 +258,13 @@ export async function generateMetadata({ params }: NewsPageProps) {
         description: cleanDescription(news.description || "اخبار متاورس رنگ"),
         url: canonicalUrl,
         type: "article",
-        images: news.image ? [{ url: news.image }] : [],
+        images: newsImageUrl ? [{ url: newsImageUrl }] : [],
       },
       twitter: {
         card: "summary_large_image",
         title: news.title,
         description: cleanDescription(news.description || "اخبار متاورس رنگ"),
-        images: news.image ? [news.image] : [],
+        images: newsImageUrl ? [newsImageUrl] : [],
       },
       robots: { index: true, follow: true },
     };
@@ -374,9 +385,8 @@ export default async function NewsPage({ params }: NewsPageProps) {
       return <NotFoundPage lang={lang} params={resolvedParams} langData={langData} langArray={langArray} mainData={mainData} />;
     }
     const canonicalUrl = `https://metarang.com${articlePath}`;
-    const articleImage = typeof news.image === "string" && /^https?:\/\//i.test(news.image)
-      ? [news.image]
-      : undefined;
+    const normalizedArticleImage = getAbsolutePublicImageUrl(news.image);
+    const articleImage = normalizedArticleImage ? [normalizedArticleImage] : undefined;
     const publishedDate = typeof news.date === "string" && !Number.isNaN(Date.parse(news.date))
       ? new Date(news.date).toISOString()
       : undefined;
