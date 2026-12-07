@@ -322,7 +322,7 @@ const server = http.createServer(async (request, response) => {
   }
 
   // Deterministic local flag assets keep Lighthouse independent of Dev Admin.
-  const flagMatch = url.pathname.match(/^\\/assets\\/images\\/flags\\/(fa|en|ar|tr|zh|ru)\\.svg$/i);
+  const flagMatch = url.pathname.match(/^\/assets\/images\/flags\/(fa|en|ar|tr|zh|ru)\.svg$/i);
   if (flagMatch) {
     response.writeHead(200, {
       "content-type": "image/svg+xml; charset=utf-8",
@@ -332,7 +332,7 @@ const server = http.createServer(async (request, response) => {
     return response.end('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#8b5cf6"/><path d="M8 24h32M24 8c8 8 8 24 0 32M24 8c-8 8-8 24 0 32" stroke="#fff" stroke-width="2" fill="none"/></svg>');
   }
 
-  if (/^\\/tiles\\/\\d+\\/\\d+\\/\\d+\\.mvt$/.test(url.pathname)) {
+  if (/^\/tiles\/\d+\/\d+\/\d+\.mvt$/.test(url.pathname)) {
     response.writeHead(200, {
       "content-type": "application/vnd.mapbox-vector-tile",
       "content-length": "0",
@@ -342,7 +342,7 @@ const server = http.createServer(async (request, response) => {
     return response.end();
   }
 
-  if (/^\\/metarang\\/firstpage\\/(mob2|metaverse-rang)\\.mp4$/.test(url.pathname)) {
+  if (/^\/metarang\/firstpage\/(mob2|metaverse-rang)\.mp4$/.test(url.pathname)) {
     const video = await readFile(join(process.cwd(), "public", "whitepaper", "video.mp4"));
     const range = request.headers.range;
     const commonHeaders = {
@@ -352,7 +352,7 @@ const server = http.createServer(async (request, response) => {
       "cache-control": "no-store",
     };
     if (range) {
-      const match = range.match(/^bytes=(\\d*)-(\\d*)$/);
+      const match = range.match(/^bytes=(\d*)-(\d*)$/);
       if (!match) {
         response.writeHead(416, { ...commonHeaders, "content-range": `bytes */${video.length}` });
         return response.end();
