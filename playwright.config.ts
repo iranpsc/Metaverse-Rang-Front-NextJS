@@ -66,6 +66,8 @@ export default defineConfig({
           NODE_OPTIONS: [process.env.NODE_OPTIONS, "--import=./scripts/e2e-network-guard.mjs"].filter(Boolean).join(" "),
           NEXT_PUBLIC_API_BASE_URL: mockApiURL,
           NEXT_PUBLIC_ADMIN_API_BASE_URL: mockApiURL,
+          FIRSTPAGE_VIDEO_BASE_URL: `${mockApiURL}/metarang/firstpage`,
+          NEXT_PUBLIC_MAP_TILES_URL: `${mockApiURL}/tiles/{z}/{x}/{y}.mvt`,
           NEXT_PUBLIC_SUPABASE_URL: mockApiURL,
           NEXT_PUBLIC_SUPABASE_ANON_KEY: "playwright-local-mock-anon-key",
           INTERNAL_GO_SERVICE_URL: mockApiURL,
