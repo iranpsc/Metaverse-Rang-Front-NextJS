@@ -1,7 +1,10 @@
 import { NextRequest } from "next/server";
 
-const ADMIN_FLAG_BASE =
-  "https://dev-admin.metarang.com/assets/images/flags/";
+const ADMIN_FLAG_BASE = `${(
+  process.env.TRANSLATION_ADMIN_API_BASE_URL ||
+  process.env.NEXT_PUBLIC_ADMIN_API_BASE_URL ||
+  "https://dev-admin.metarang.com"
+).replace(/\\/+$/, "")}/assets/images/flags/`;
 
 const CACHE_TTL = 60 * 60 * 24 * 2;
 
