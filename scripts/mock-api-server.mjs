@@ -341,6 +341,18 @@ const server = http.createServer(async (request, response) => {
     });
     return response.end();
   }
+  
+  // MapLibre glyph responses are also local in CI; an empty protobuf is valid
+  // for the deterministic empty vector tiles returned above.
+  if (/^\/fonts\/[^/]+\/\d+-\d+\.pbf$/.test(url.pathname)) {
+    response.writeHead(200, {
+      "content-type": "application/x-protobuf",
+      "content-length": "0",
+      "access-control-allow-origin": "*",
+      "cache-control": "no-store",
+    });
+    return response.end();
+  }
 
   if (/^\/metarang\/firstpage\/(mob2|metaverse-rang)\.mp4$/.test(url.pathname)) {
     const video = await readFile(join(process.cwd(), "public", "whitepaper", "video.mp4"));
