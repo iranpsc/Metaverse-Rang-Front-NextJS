@@ -11,6 +11,14 @@ import CustomErrorPage from "@/components/error/CustomErrorPage";
 import CleanAutoRetryParam  from "@/components/system/CleanAutoRetryParam";
 import JsonLdScript from "@/schemas/json-ld/JsonLdScript";
 import { getBreadcrumbLabel, getOpenGraphLocale } from "@/schemas/json-ld/breadcrumb-labels";
+function getAbsolutePublicUrl(value: unknown): string {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try {
+    const url = new URL(value.trim(), "https://metarang.com");
+    return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : "";
+  } catch { return ""; }
+}
+
 async function makeLessCharacter(_desc: unknown) {
   if (typeof _desc !== "string") return "";
   const text = _desc.replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim();
@@ -80,7 +88,7 @@ export default async function EducationSubcategory({ params }:EducationSubcatego
     const subcategoryVideos = (Array.isArray(subCategoryData.videos) ? subCategoryData.videos : [])
       .map((video: any, index: number) => {
         const title = typeof video?.title === "string" ? video.title.trim() : "";
-        const thumbnailUrl = typeof video?.image_url === "string" && /^https?:\/\//i.test(video.image_url) ? video.image_url : "";
+        const thumbnailUrl = getAbsolutePublicUrl(video?.image_url);
         const uploadDate = typeof video?.upload_date === "string" && !Number.isNaN(Date.parse(video.upload_date))
           ? new Date(video.upload_date).toISOString()
           : "";
