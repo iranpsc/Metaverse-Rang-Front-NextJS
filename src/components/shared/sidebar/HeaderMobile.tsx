@@ -162,7 +162,7 @@ export default function ProfileHeaderMobile({
             {t.title}
           </p>
 
-          <p className="text-[12px] font-normal text-[#5A5858]">
+          <p className="text-[12px] font-normal text-[#5A5858] dark:text-matn-2">
             {t.subtitle}
           </p>
         </div>
