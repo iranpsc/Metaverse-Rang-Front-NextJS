@@ -307,38 +307,36 @@ export default function Calendar({
     return [...placeholders, ...days];
   };
 
-  function jalaliStringToGregorianDate(jalaliDateStr: string): Date {
-    const [jy, jm, jd] = jalaliDateStr.split("/").map(Number);
+  function jalaliStringToGregorianDate(jalaliDateTime: string): Date | null {
+    // API values include a time suffix, e.g. "1405/08/10 12:00".
+    const datePart = jalaliDateTime.trim().split(/[T\\s]/, 1)[0];
+    const parts = datePart.split("/");
+    if (parts.length !== 3) return null;
+    const [jy, jm, jd] = parts.map(Number);
+    if (!Number.isInteger(jy) || !Number.isInteger(jm) || !Number.isInteger(jd) ||
+        !isValidJalaaliDate(jy, jm, jd)) return null;
     const { gy, gm, gd } = jalaali.toGregorian(jy, jm, jd);
-    return new Date(gy, gm - 1, gd);
+    const date = new Date(gy, gm - 1, gd);
+    return Number.isNaN(date.getTime()) ? null : date;
   }
 
-  function getJalaaliDatesBetween(
-    startDate: string,
-    endDate: string
-  ): string[] {
+  function getJalaaliDatesBetween(startDate: string, endDate: string): string[] {
     const start = jalaliStringToGregorianDate(startDate);
     const end = jalaliStringToGregorianDate(endDate);
+    if (!start || !end || start > end) return [];
 
     const dates: string[] = [];
     const current = new Date(start);
-
     while (current <= end) {
       const { jy, jm, jd } = jalaali.toJalaali(
-        current.getFullYear(),
-        current.getMonth() + 1,
-        current.getDate()
+        current.getFullYear(), current.getMonth() + 1, current.getDate()
       );
-
-      const formatted = `${jy}/${String(jm).padStart(2, "0")}/${String(
-        jd
-      ).padStart(2, "0")}`;
-      dates.push(formatted);
-
+      dates.push(`${jy}/${String(jm).padStart(2, "0")}/${String(jd).padStart(2, "0")}`);
       current.setDate(current.getDate() + 1);
     }
     return dates;
   }
+
   const selectMonth = (monthIndex: number) => {
     const { jy } = toJalaali(currentDate);
     const newMonth = monthIndex + 1;
