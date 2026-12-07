@@ -14,7 +14,9 @@ const resolveMapStyle = (styleJson: unknown): StyleSpecification => {
   const style = styleJson as StyleSpecification;
   const localTileTemplate = process.env.NEXT_PUBLIC_MAP_TILES_URL;
   if (!localTileTemplate) return style;
-  const { glyphs: _externalGlyphs, sources, ...styleWithoutGlyphs } = style;
+  const sources = style.sources;
+  const styleWithoutGlyphs = { ...style };
+  delete styleWithoutGlyphs.glyphs;
   return {
     ...styleWithoutGlyphs,
     sources: {
