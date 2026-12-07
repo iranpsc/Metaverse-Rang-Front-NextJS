@@ -68,6 +68,7 @@ export default defineConfig({
           NEXT_PUBLIC_ADMIN_API_BASE_URL: mockApiURL,
           FIRSTPAGE_VIDEO_BASE_URL: `${mockApiURL}/metarang/firstpage`,
           NEXT_PUBLIC_MAP_TILES_URL: `${mockApiURL}/tiles/{z}/{x}/{y}.mvt`,
+          NEXT_PUBLIC_MAP_GLYPHS_URL: `${mockApiURL}/fonts/{fontstack}/{range}`,
           NEXT_PUBLIC_SUPABASE_URL: mockApiURL,
           NEXT_PUBLIC_SUPABASE_ANON_KEY: "playwright-local-mock-anon-key",
           INTERNAL_GO_SERVICE_URL: mockApiURL,
