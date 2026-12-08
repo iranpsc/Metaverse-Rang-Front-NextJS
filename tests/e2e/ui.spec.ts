@@ -30,8 +30,10 @@ test.describe("public page UI smoke tests @ui", () => {
             const message = error.message || String(error);
             // React #418 is the known non-blocking hydration warning already
             // excluded by the SEO crawl; all other uncaught errors are failures.
+            // Keep the full stack so intermittent DOM lifecycle errors can be
+            // traced to their owning component/library without speculative app changes.
             if (!/Minified React error #418(?:;|$)/.test(message)) {
-              browserErrors.push(message);
+              browserErrors.push(error.stack || message);
             }
           });
 
