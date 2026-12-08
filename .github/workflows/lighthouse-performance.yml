@@ -47,6 +47,8 @@ jobs:
       HOSTNAME: 127.0.0.1
       PORT: "5175"
       LHCI_BASE_URL: http://127.0.0.1:5175
+      LIGHTHOUSE_SOURCE_MAPS: "true"
+      LIGHTHOUSE_TEST_MODE: "true"
 
     steps:
       - name: Checkout
@@ -88,6 +90,8 @@ jobs:
       - name: Build production app with real translations and mocked application APIs
         env:
           TRANSLATION_ADMIN_API_BASE_URL: https://admin.metarang.com
+          LIGHTHOUSE_SOURCE_MAPS: "true"
+          LIGHTHOUSE_TEST_MODE: "true"
         run: npm run build
 
       - name: Install Playwright Chromium
