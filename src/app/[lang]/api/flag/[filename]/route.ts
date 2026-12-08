@@ -4,7 +4,7 @@ const getAdminFlagBase = () =>
   `${(
     process.env.FLAG_ADMIN_API_BASE_URL ||
     process.env.NEXT_PUBLIC_ADMIN_API_BASE_URL ||
-    "https://dev-admin.metarang.com"
+    "https://admin.metarang.com"
   ).replace(/\/+$/, "")}/assets/images/flags/`;
 
 const CACHE_TTL = 60 * 60 * 24 * 2;
