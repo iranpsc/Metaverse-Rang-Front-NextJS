@@ -108,7 +108,7 @@ describe('translation data actions', () => {
       ),
     );
 
-    await expect(translationActions.getTranslation('ar')).resolves.toBeNull();
+    await expect(translationActions.getTranslation('ar')).rejects.toThrow('Translation metadata for "ar" is unavailable.');
   });
 
   it('selects the requested language from the API response', async () => {
@@ -120,7 +120,7 @@ describe('translation data actions', () => {
   });
 
   it('returns null when the requested language is not available in the API list', async () => {
-    await expect(translationActions.getTranslation('de')).resolves.toBeNull();
+    await expect(translationActions.getTranslation('de')).rejects.toThrow('Translation metadata for "de" is unavailable.');
   });
 
   it('loads the selected language dictionary', async () => {
