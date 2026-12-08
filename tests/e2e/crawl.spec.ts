@@ -413,7 +413,8 @@ test.describe("public static route browser crawl @seo", () => {
           // for this crawl. Keep every other uncaught browser error fatal.
           if (/Minified React error #418(?:;|$)/.test(message)) return;
 
-          jsErrors.push(message);
+          // Preserve the browser stack so locale-specific runtime failures can be traced to the owning chunk/component.
+          jsErrors.push(error.stack || message);
         };
         page.on("pageerror", onPageError);
 
