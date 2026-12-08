@@ -552,13 +552,16 @@ temp.forEach((x) => {
       )}
       {direction === "rtl"
         ? buildedArray.map((x, index) => (
+          (() => {
+            const visibleLabel = x.fa || x.en || x.name || x.link;
+            return (
           <Link onClickCapture={() => {
             if (index !== buildedArray.length - 1) {
               setLinkLoading(true);
             }
           }}
             href={x.link}
-            aria-label={x.fa || x.en || x.name || x.link}
+            aria-label={visibleLabel}
             className={`${index === buildedArray.length - 1
               ? "text-primary "
               : "text-extraGray"
@@ -569,18 +572,20 @@ temp.forEach((x) => {
               } ${x.font} flex items-center`}
             key={index}
           >
-            {x.fa}
+            {visibleLabel}
             {buildedArray.length - 1 !== index && (
               <ArrowMenu
                 className={`w-[7px] h-[13px] stroke-matn-2 dark:stroke-white mx-2 rotate-180`}
               />
             )}
           </Link>
+            );
+          })()
         ))
         : buildedArray.map((x, index) => (
           <Link
             href={x.link}
-            aria-label={x.fa || x.en || x.name || x.link}
+            aria-label={x.en || x.fa || x.name || x.link}
             className={`${index === buildedArray.length - 1
               ? "text-primary "
               : "text-extraGray"
@@ -591,7 +596,7 @@ temp.forEach((x) => {
               } ${x.font} flex items-center`}
             key={index}
           >
-            {x.en}
+            {x.en || x.fa || x.name || x.link}
             {buildedArray.length - 1 !== index && (
               <ArrowMenu
                 className={`w-[7px] h-[13px] stroke-matn-2 dark:stroke-white mx-2 rotate-0`}
