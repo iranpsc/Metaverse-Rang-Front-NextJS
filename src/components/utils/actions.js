@@ -175,13 +175,24 @@ function sanitizePathSegment(segment) {
 export const getTranslation = cache(async function getTranslation(lang) {
   const languages = await getLangArray();
 
-  // Never silently serve another language for an unknown or unavailable code.
-  const language = languages.find((item) => item.code === lang) || null;
+  // A missing active-language record must never escape as null: pages rely
+  // on language metadata (especially direction) during server rendering.
+  // The language layout remains responsible for rendering a 404 for inactive
+  // locale routes; this explicit error protects page and metadata consumers
+  // that are evaluated alongside the layout.
+  const language = languages.find((item) => item.code === lang);
   if (!language) {
+    const availableLanguages = languages.map((item) => item.code);
+    const error = new Error(
+      'Translation metadata for "' + lang + '" is unavailable. Active languages: ' +
+        (availableLanguages.join(", ") || "none") + ".",
+    );
+    error.name = "TranslationLanguageUnavailableError";
     console.warn("[getTranslation] Requested language is not present in the active language list.", {
       requestedLanguage: lang,
-      availableLanguages: languages.map((item) => item.code),
+      availableLanguages,
     });
+    throw error;
   }
   return language;
 });
