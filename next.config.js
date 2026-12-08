@@ -2,7 +2,9 @@
 /** @type {import('next').NextConfig} */
 
 const nextConfig = {
-  productionBrowserSourceMaps: false,
+  // Source maps are exposed only by the ephemeral Lighthouse test server.
+  // Normal production builds keep them disabled to avoid publishing source.
+  productionBrowserSourceMaps: process.env.LIGHTHOUSE_SOURCE_MAPS === "true",
 
   output: "standalone",
 
