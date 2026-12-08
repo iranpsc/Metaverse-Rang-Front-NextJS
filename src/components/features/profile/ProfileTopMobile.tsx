@@ -6,7 +6,6 @@ import { Shahrvand } from "@/svgs/index";
 import Persian from "persianjs";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
 
-const DEFAULT_FLAG = "https://admin.metarang.com/assets/images/flags/fa.svg";
 
 /* slug (شمارهٔ سطح) → unique_id عنوان سطح در mainData
    همان مقادیری که در staticData صفحهٔ levels استفاده می‌شود. */
@@ -34,6 +33,7 @@ export default function ProfileTopMobile({
   mainData,
 }: any) {
   const lang = params.lang;
+  const defaultFlag = `/${lang}/api/flag/fa.svg`;
   const numberCurrentLevel =
     Number(profileData.data?.current_level?.slug) || 1;
 
@@ -78,7 +78,7 @@ export default function ProfileTopMobile({
           <hr className="grow mx-3 h-px hidden sm:block xl:visible lg:visible md:invisible sm:invisible xs:invisible border border-dashed text-matn-2 opacity-10 dark:text-white" />
 
           <Image
-            src={profileData.data?.kyc?.nationality || DEFAULT_FLAG}
+            src={profileData.data?.kyc?.nationality || defaultFlag}
             width={100}
             height={100}
             alt={titleData}
