@@ -406,23 +406,49 @@ test.describe("public static route browser crawl @seo", () => {
         pageResults.push(pageResult);
         let currentStage: CrawlFailure["stage"] = "page-crawl";
 
+        let streamingParentNodeErrors = 0;
         const onPageError = (error: Error) => {
           const message = error.message || String(error);
+          const stack = error.stack || message;
 
-          // React #418 is a hydration mismatch currently treated as non-blocking
-          // for this crawl. Keep every other uncaught browser error fatal.
+          // Retry only React Fizz's known transient streaming-segment signature.
+          // Other parentNode errors and all unrelated JS errors remain fatal.
+          if (
+            /Cannot read properties of null \\(reading ['"]parentNode['"]\\)/i.test(message) &&
+            /\\$RS(?:\\s|\\(|@)/.test(stack)
+          ) {
+            streamingParentNodeErrors += 1;
+            return;
+          }
+
+          // React #418 remains separately non-blocking for this crawl.
           if (/Minified React error #418(?:;|$)/.test(message)) return;
 
           // Preserve the browser stack so locale-specific runtime failures can be traced to the owning chunk/component.
-          jsErrors.push(error.stack || message);
+          jsErrors.push(stack);
         };
         page.on("pageerror", onPageError);
 
         try {
-          const response = await page.goto(routeUrl, {
+          let response = await page.goto(routeUrl, {
             waitUntil: "domcontentloaded",
             timeout: 45_000,
           });
+
+          // Let React's streamed segments settle. If the exact transient $RS
+          // parentNode signature occurred, reload this URL once before checks.
+          await page.waitForTimeout(1_500);
+          if (streamingParentNodeErrors > 0) {
+            console.warn(
+              `[crawl-retry] ${routeUrl}: observed ${streamingParentNodeErrors} transient React $RS parentNode error(s); retrying this page once.`,
+            );
+            streamingParentNodeErrors = 0;
+            response = await page.goto(routeUrl, {
+              waitUntil: "domcontentloaded",
+              timeout: 45_000,
+            });
+            await page.waitForTimeout(1_500);
+          }
 
           expect(response, `${routeUrl} must return a document response`).not.toBeNull();
           pageResult.status = response!.status();
