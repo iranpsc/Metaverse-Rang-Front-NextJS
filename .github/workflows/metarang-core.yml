@@ -1,6 +1,6 @@
 # ==============================================================================
 # WORLD-OF-METARANG — Unified Zero-Touch Repository Caller (v2.1.0)
-# All CI/Governance logic is centralized in WORLD-OF-METARANG/.github
+# All CI/Governance logic is centralized in WORLD-OF-METARANG/ci-actions@v2
 # ==============================================================================
 name: MetaRang Unified Governance & CI
 
@@ -14,16 +14,20 @@ on:
 jobs:
   governance:
     if: github.event_name == 'pull_request'
-    uses: WORLD-OF-METARANG/.github/.github/workflows/reusable-pr-governance.yml@main
+    uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-pr-governance.yml@v2
 
   auto-ci:
     if: github.event_name == 'pull_request'
-    uses: WORLD-OF-METARANG/.github/.github/workflows/reusable-auto-ci.yml@main
+    uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-auto-ci.yml@v2
+
+  domain-gates:
+    if: github.event_name == 'pull_request'
+    uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-domain-pr-gates.yml@v2
 
   ai-spec-gate:
     if: github.event_name == 'pull_request'
     needs: [governance]
-    uses: WORLD-OF-METARANG/.github/.github/workflows/reusable-ai-spec-gate.yml@main
+    uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-ai-spec-gate.yml@v2
     with:
       is_hub_tracked: ${{ needs.governance.outputs.is_hub_tracked }}
       linked_issue_number: ${{ needs.governance.outputs.linked_issue_number }}
@@ -34,4 +38,4 @@ jobs:
 
   semantic-release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    uses: WORLD-OF-METARANG/.github/.github/workflows/reusable-semantic-release.yml@main
+    uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-semantic-release.yml@v2
