@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import ClipSection from "@/components/shared/ClipContainer";
 
 const VIDEO_SOURCES = [
@@ -24,7 +24,13 @@ export default function PressureCenter() {
 
     const p = el.play();
     if (p && typeof p.catch === "function") {
-      p.catch((err) => console.error("video play() failed:", err));
+      p.catch((err) => {
+        // Autoplay can be rejected by the browser; the media remains available
+        // for the next user interaction without emitting a console error.
+        if (err?.name !== "NotAllowedError" && err?.name !== "AbortError") {
+          console.warn("Video playback could not start:", err);
+        }
+      });
     }
   };
 
@@ -35,12 +41,8 @@ export default function PressureCenter() {
     indexRef.current = (indexRef.current + 1) % VIDEO_SOURCES.length;
     el.src = VIDEO_SOURCES[indexRef.current];
     el.load();
-    safePlay();
   };
 
-  useEffect(() => {
-    safePlay();
-  }, []);
 
   return (
     <div className="h-full w-full">
@@ -52,11 +54,11 @@ export default function PressureCenter() {
           <video
             ref={videoRef}
             src={VIDEO_SOURCES[0]}
-            autoPlay
             muted
             playsInline
             preload="auto"
             onLoadedData={() => setLoaded(true)}
+            onCanPlay={safePlay}
             onEnded={handleEnded}
             className={`max-w-[600px] transition-all duration-1500 ease-out ${
               loaded ? "scale-100 opacity-100" : "scale-[0.25] opacity-0"
