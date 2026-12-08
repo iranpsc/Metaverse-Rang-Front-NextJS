@@ -414,8 +414,8 @@ test.describe("public static route browser crawl @seo", () => {
           // Retry only React Fizz's known transient streaming-segment signature.
           // Other parentNode errors and all unrelated JS errors remain fatal.
           if (
-            /Cannot read properties of null \\(reading ['"]parentNode['"]\\)/i.test(message) &&
-            /\\$RS(?:\\s|\\(|@)/.test(stack)
+            /Cannot read properties of null \(reading ['"]parentNode['"]\)/i.test(message) &&
+            /\$RS(?:\s|\(|@)/.test(stack)
           ) {
             streamingParentNodeErrors += 1;
             return;
