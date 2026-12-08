@@ -1,0 +1,37 @@
+# ==============================================================================
+# WORLD-OF-METARANG — Unified Zero-Touch Repository Caller (v2.1.0)
+# All CI/Governance logic is centralized in WORLD-OF-METARANG/.github
+# ==============================================================================
+name: MetaRang Unified Governance & CI
+
+on:
+  pull_request:
+    branches: [main, staging]
+    types: [opened, edited, synchronize, reopened, labeled]
+  push:
+    branches: [main]
+
+jobs:
+  governance:
+    if: github.event_name == 'pull_request'
+    uses: WORLD-OF-METARANG/.github/.github/workflows/reusable-pr-governance.yml@main
+
+  auto-ci:
+    if: github.event_name == 'pull_request'
+    uses: WORLD-OF-METARANG/.github/.github/workflows/reusable-auto-ci.yml@main
+
+  ai-spec-gate:
+    if: github.event_name == 'pull_request'
+    needs: [governance]
+    uses: WORLD-OF-METARANG/.github/.github/workflows/reusable-ai-spec-gate.yml@main
+    with:
+      is_hub_tracked: ${{ needs.governance.outputs.is_hub_tracked }}
+      linked_issue_number: ${{ needs.governance.outputs.linked_issue_number }}
+      task_uid: ${{ needs.governance.outputs.task_uid }}
+      citizen_id: ${{ needs.governance.outputs.citizen_id }}
+    secrets:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+  semantic-release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: WORLD-OF-METARANG/.github/.github/workflows/reusable-semantic-release.yml@main
