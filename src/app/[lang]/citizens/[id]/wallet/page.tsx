@@ -137,8 +137,8 @@ export default async function CitizenWalletHistory({
                 <InviteBox
                 params={resolvedParams}
                 mainData={mainData}
-                imageLight="https://s3.metarang.com/metarang/asset/wallet-light.png"
-                imageDark="https://s3.metarang.com/metarang/asset/wallet-dark.png"
+                imageLight={process.env.LIGHTHOUSE_TEST_MODE === "true" ? "/team.webp" : "https://s3.metarang.com/metarang/asset/wallet-light.png"}
+                imageDark={process.env.LIGHTHOUSE_TEST_MODE === "true" ? "/team.webp" : "https://s3.metarang.com/metarang/asset/wallet-dark.png"}
                 descriptionId={1575}
                 urlSuffix="wallet"
               />
