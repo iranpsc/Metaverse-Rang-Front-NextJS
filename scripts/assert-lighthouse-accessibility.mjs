@@ -74,6 +74,10 @@ for (const item of manifest ?? []) {
     fail(`Accessibility category/audit references are missing for ${item.url}.`);
     continue;
   }
+  if (typeof accessibility.score !== "number" || accessibility.score < 1) {
+    accessibilityFailures += 1;
+    fail(`${item.url}: Accessibility category score must be 100%; received ${accessibility.score ?? "missing"}.`);
+  }
 
   for (const reference of accessibility.auditRefs) {
     const auditId = reference.id;
@@ -97,7 +101,7 @@ for (const key of expectedKeys) {
 }
 
 console.log(
-  `[Lighthouse accessibility gate] Checked ${checkedReports}/${expectedCount} reports; ${accessibilityFailures} automated audit failures. No Accessibility audit is waived.`,
+  `[Lighthouse accessibility gate] Checked ${checkedReports}/${expectedCount} reports; ${accessibilityFailures} Accessibility category/audit failures. No Accessibility audit is waived.`,
 );
 
 if (accessibilityFailures === 0 && process.exitCode !== 1) {
