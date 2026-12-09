@@ -34,9 +34,8 @@ module.exports = {
     assert: {
       assertions: {
         "categories:performance": ["error", { minScore: 0.95 }],
-        // Accessibility is enforced per audit by scripts/assert-lighthouse-accessibility.mjs
-        // so the single explicitly waived link-in-text-block audit does not mask other failures.
-        "link-in-text-block": ["warn"],
+        // All Accessibility findings, including link-in-text-block, are blocking.
+        "link-in-text-block": ["error"],
         "categories:best-practices": ["error", { minScore: 1 }],
         "categories:seo": ["error", { minScore: 1 }],
         "first-contentful-paint": ["warn", { maxNumericValue: 1800 }],
