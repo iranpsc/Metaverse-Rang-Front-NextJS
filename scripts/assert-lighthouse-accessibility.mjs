@@ -3,11 +3,6 @@ import path from "node:path";
 
 const manifestPath = path.resolve("lighthouse-reports/manifest.json");
 const matrixPath = path.resolve(".lighthouseci/route-matrix.json");
-const waivedAuditId = "link-in-text-block";
-const waivedPathnames = new Set([
-  "/fa/education/category/general/basics/1",
-  "/en/education/category/general/basics/1",
-]);
 
 function fail(message) {
   console.error(`[Lighthouse accessibility gate] FAIL: ${message}`);
@@ -45,7 +40,6 @@ for (const route of matrix.routes ?? []) {
 
 const seenKeys = new Set();
 let checkedReports = 0;
-let waivedFindings = 0;
 let accessibilityFailures = 0;
 
 for (const item of manifest ?? []) {
@@ -90,11 +84,6 @@ for (const item of manifest ?? []) {
       continue;
     }
 
-    if (auditId === waivedAuditId && waivedPathnames.has(reportUrl.pathname)) {
-      if (typeof audit.score === "number" && audit.score < 1) waivedFindings += 1;
-      continue;
-    }
-
     // Manual, informative and not-applicable audits are not automated failures.
     if (typeof audit.score === "number" && audit.score < 1) {
       accessibilityFailures += 1;
@@ -108,9 +97,9 @@ for (const key of expectedKeys) {
 }
 
 console.log(
-  `[Lighthouse accessibility gate] Checked ${checkedReports}/${expectedCount} reports; ${accessibilityFailures} non-waived audit failures; ${waivedFindings} occurrence(s) of the documented link-in-text-block exception.`,
+  `[Lighthouse accessibility gate] Checked ${checkedReports}/${expectedCount} reports; ${accessibilityFailures} automated audit failures. No Accessibility audit is waived.`,
 );
 
 if (accessibilityFailures === 0 && process.exitCode !== 1) {
-  console.log("[Lighthouse accessibility gate] PASS: all automated accessibility audits passed apart from the explicitly documented exception.");
+  console.log("[Lighthouse accessibility gate] PASS: all automated accessibility audits passed.");
 }
