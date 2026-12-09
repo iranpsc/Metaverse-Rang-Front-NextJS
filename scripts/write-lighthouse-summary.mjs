@@ -44,11 +44,6 @@ const metric = (report, id) => {
 
 const rows = [];
 let categoryFailures = 0;
-let waivedAccessibilityFindings = 0;
-const waivedAccessibilityPaths = new Set([
-  "/fa/education/category/general/basics/1",
-  "/en/education/category/general/basics/1",
-]);
 for (const item of manifest) {
   const url = new URL(item.url);
   const locale = url.pathname.split("/").filter(Boolean)[0] || "—";
@@ -73,10 +68,6 @@ for (const item of manifest) {
   const accessibilityRefs = report?.categories?.accessibility?.auditRefs || [];
   const nonWaivedAccessibilityFailures = accessibilityRefs.filter(({ id }) => {
     const audit = report?.audits?.[id];
-    if (id === "link-in-text-block" && waivedAccessibilityPaths.has(url.pathname)) {
-      if (typeof audit?.score === "number" && audit.score < 1) waivedAccessibilityFindings += 1;
-      return false;
-    }
     return typeof audit?.score === "number" && audit.score < 1;
   });
   if (nonWaivedAccessibilityFailures.length) categoryFailures += 1;
@@ -100,9 +91,9 @@ for (const item of manifest) {
 const lines = [
   "## Lighthouse CI — Issue #126",
   "",
-  `**Reports:** ${rows.length} · **Expected matrix:** ${matrix.expectedAudits ?? "—"} · **Blocking gate violations:** ${categoryFailures} · **Waived link-in-text-block findings:** ${waivedAccessibilityFindings}`,
+  `**Reports:** ${rows.length} · **Expected matrix:** ${matrix.expectedAudits ?? "—"} · **Blocking gate violations:** ${categoryFailures}`,
   "",
-  "Quality gates: Performance ≥ 95; all automated Accessibility audits must pass except the four documented link-in-text-block reports on the two education sample routes; Best Practices = 100; SEO = 100. FCP/LCP/TBT/CLS budgets are warnings in this baseline run.",
+  "Quality gates: Performance ≥ 95; all automated Accessibility audits must pass; no audit findings are waived; Best Practices = 100; SEO = 100. FCP/LCP/TBT/CLS budgets are warnings in this baseline run.",
   "",
   "| Locale | Profile | Page archetype | Performance | Accessibility | Best Practices | SEO | FCP | LCP | TBT | CLS |",
   "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
