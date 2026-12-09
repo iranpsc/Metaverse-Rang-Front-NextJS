@@ -23,6 +23,20 @@ function run(args, env = {}) {
   });
 }
 
+function runNode(script) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [script], {
+      env: baseEnv,
+      stdio: "inherit",
+    });
+    child.once("error", reject);
+    child.once("exit", (code, signal) => {
+      if (code === 0) resolve();
+      else reject(new Error(`Node validation failed (exit=${code}, signal=${signal ?? "none"}): ${script}`));
+    });
+  });
+}
+
 const config = "--config=.lighthouserc.cjs";
 let pipelineError;
 
@@ -33,7 +47,7 @@ try {
   console.log("Collecting desktop Lighthouse reports without clearing mobile results...");
   await run(["collect", config, "--additive", "--settings.preset=desktop"], { LHCI_STRATEGY: "desktop" });
 
-  console.log("Applying the Issue #126 category quality gates...");
+  console.log("Applying the Issue #126 Performance, Best Practices and SEO quality gates...");
   await run(["assert", config]);
 } catch (error) {
   pipelineError = error;
@@ -47,6 +61,17 @@ try {
     } else {
       pipelineError = uploadError;
     }
+  }
+}
+
+try {
+  console.log("Validating every automated accessibility audit (with only the documented link-in-text-block exception)...");
+  await runNode("scripts/assert-lighthouse-accessibility.mjs");
+} catch (accessibilityError) {
+  if (pipelineError) {
+    console.error("Accessibility validation also failed:", accessibilityError);
+  } else {
+    pipelineError = accessibilityError;
   }
 }
 
