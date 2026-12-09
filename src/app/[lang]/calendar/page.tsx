@@ -20,9 +20,9 @@ interface CalendarPageProps {
 
 const calendarSeoFallbacks: Record<string, { title: string; description: string; brand: string }> = {
   fa: {
-    title: "تقویم رویدادها",
-    description: "رویدادها و برنامه‌های متاورس رنگ را در تقویم رویدادها دنبال کنید.",
-    brand: "متاورس رنگ",
+    title: "رویداد متاورس",
+    description: "در این بخش می‌توانید از رویدادها، نشست‌ها و برنامه‌های مرتبط با متاورس رنگ آگاه شوید. تقویم به شما کمک می‌کند هیچ فرصتی را برای مشارکت در فعالیت‌های علمی، فرهنگی و هنری این بستر از دست ندهید.",
+    brand: "متارنگ",
   },
   en: {
     title: "Events Calendar",
@@ -116,6 +116,23 @@ export async function generateMetadata({
   params,
 }: CalendarPageProps): Promise<Metadata> {
   const { lang } = await params;
+  const canonicalUrl = `https://metarang.com/${lang}/calendar`;
+
+  // Keep Persian SEO metadata independent from translation API latency.
+  if (lang === "fa") {
+    const { title, description } = getCalendarSeoMetadata(null, lang);
+    return {
+      title, description,
+      keywords: ["تقویم رویدادها", "رویدادهای متاورس", "رویدادهای مهم"],
+      alternates: { canonical: canonicalUrl, languages: {
+        "fa-IR": "https://metarang.com/fa/calendar",
+        "en-US": "https://metarang.com/en/calendar",
+      } },
+      robots: { index: true, follow: true },
+      openGraph: { title, description, url: canonicalUrl, siteName: "متارنگ", type: "website", locale: getOpenGraphLocale(lang) },
+      twitter: { card: "summary_large_image", title, description },
+    };
+  }
 
   try {
     const langData = await getTranslation(lang);
@@ -157,6 +174,7 @@ export async function generateMetadata({
         title,
         description,
       },
+      robots: { index: true, follow: true },
     };
   } catch (error) {
     console.error("❌ Calendar generateMetadata error:", error);
@@ -164,8 +182,8 @@ export async function generateMetadata({
     return {
       title: `${calendarSeoFallbacks[lang]?.title || calendarSeoFallbacks.en.title} | ${calendarSeoFallbacks[lang]?.brand || calendarSeoFallbacks.en.brand}`,
       description: calendarSeoFallbacks[lang]?.description || calendarSeoFallbacks.en.description,
-      alternates: { canonical: "https://metarang.com/" + lang + "/calendar" },
-      robots: { index: false, follow: false },
+      alternates: { canonical: canonicalUrl },
+      robots: { index: true, follow: true },
     };
   }
 }
