@@ -3,7 +3,11 @@ import path from "node:path";
 
 const manifestPath = path.resolve("lighthouse-reports/manifest.json");
 const matrixPath = path.resolve(".lighthouseci/route-matrix.json");
-const waivedAuditIds = new Set(["link-in-text-block"]);
+const waivedAuditId = "link-in-text-block";
+const waivedPathnames = new Set([
+  "/fa/education/category/general/basics/1",
+  "/en/education/category/general/basics/1",
+]);
 
 function fail(message) {
   console.error(`[Lighthouse accessibility gate] FAIL: ${message}`);
@@ -86,7 +90,7 @@ for (const item of manifest ?? []) {
       continue;
     }
 
-    if (waivedAuditIds.has(auditId)) {
+    if (auditId === waivedAuditId && waivedPathnames.has(reportUrl.pathname)) {
       if (typeof audit.score === "number" && audit.score < 1) waivedFindings += 1;
       continue;
     }
