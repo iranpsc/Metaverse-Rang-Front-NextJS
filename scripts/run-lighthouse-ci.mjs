@@ -65,7 +65,7 @@ try {
 }
 
 try {
-  console.log("Validating every automated accessibility audit (with only the documented link-in-text-block exception)...");
+  console.log("Validating the 100% Accessibility category score and every automated Accessibility audit (no exceptions)...");
   await runNode("scripts/assert-lighthouse-accessibility.mjs");
 } catch (accessibilityError) {
   if (pipelineError) {
