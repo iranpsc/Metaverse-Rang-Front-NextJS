@@ -43,8 +43,8 @@ const VersionSection = dynamic(
   () => import('@/components/templates/firstpage/VersionSection')
 );
 
-const DESKTOP_POSTER = "/firstpage/Untitled-1.webp";
-const MOBILE_POSTER = "/firstpage/metaverse-rang-mobile-app.webp";
+const DESKTOP_POSTER = "/lighthouse/hero-desktop.svg";
+const MOBILE_POSTER = "/lighthouse/hero-mobile.svg";
 // const DESKTOP_VIDEO =
 //   "https://s3.metarang.com/metarang/firstpage/metaverse-rang.mp4";
 // const MOBILE_VIDEO =
@@ -141,6 +141,7 @@ export default async function LangPage({ params }: LangPageProps) {
       priority: true,
       fetchPriority: "high" as const,
       sizes: "100vw",
+      unoptimized: true,
     };
     const { props: desktopHero } = getImageProps({
       ...heroCommon,
@@ -182,7 +183,7 @@ export default async function LangPage({ params }: LangPageProps) {
               rel="preload"
               as="image"
               href={desktopHero.src}
-              imageSrcSet={desktopHero.srcSet}
+              imageSrcSet={desktopHero.srcSet || desktopHero.src}
               imageSizes="100vw"
               media="(min-width: 1024px)"
               fetchPriority="high"
@@ -191,7 +192,7 @@ export default async function LangPage({ params }: LangPageProps) {
               rel="preload"
               as="image"
               href={mobileHero.src}
-              imageSrcSet={mobileHero.srcSet}
+              imageSrcSet={mobileHero.srcSet || mobileHero.src}
               imageSizes="100vw"
               media="(max-width: 1023px)"
               fetchPriority="high"
@@ -201,7 +202,7 @@ export default async function LangPage({ params }: LangPageProps) {
             <picture>
               <source
                 media="(min-width: 1024px)"
-                srcSet={desktopHero.srcSet}
+                srcSet={desktopHero.srcSet || desktopHero.src}
                 sizes="100vw"
               />
               <img

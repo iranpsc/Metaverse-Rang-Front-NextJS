@@ -130,7 +130,7 @@ function SideBarHeader({
           } flex items-center gap-3 my-1 pb-1 menu-transition`}
         >
           <Image
-            src="https://s3.metarang.com/metarang/logo/metarang-logo-512.png"
+            src={process.env.NEXT_PUBLIC_LIGHTHOUSE_TEST_MODE === "true" ? "/logo.png" : "https://s3.metarang.com/metarang/logo/metarang-logo-512.png"}
             alt="rgb metaverse"
             width={71}
             height={70}

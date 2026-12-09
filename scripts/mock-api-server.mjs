@@ -47,7 +47,7 @@ const videoFixture = {
   description: "Deterministic tutorial content used by isolated end-to-end tests.",
   // VideoObject requires an absolute HTTP(S) thumbnail URL; a local relative
   // asset is intentionally not accepted by the page schema builder.
-  image_url: "/team.webp",
+  image_url: "/lighthouse/team-video.svg",
   upload_date: "2026-10-01",
   category: {
     id: 10,
@@ -201,7 +201,7 @@ const referralFixtures = [
     code: "HM-124",
     citizen_id: "hm-2000001",
     name: "Sandbox Referral",
-    image: "/team.webp",
+    image: "/lighthouse/team-square.svg",
     referrerOrders: [{ amount: 12 }],
     registered_at: "2026-10-01",
     status: "active",
@@ -567,7 +567,7 @@ const server = http.createServer(async (request, response) => {
         name: "General",
         description: "Deterministic education category description for isolated route validation.",
         image: "/team.webp",
-        icon: "/team.webp",
+        icon: "/lighthouse/team-square.svg",
         subcategories: [
           {
             id: 11,
@@ -587,7 +587,7 @@ const server = http.createServer(async (request, response) => {
           id: 10,
           slug: "general",
           name: "General",
-          icon: "/team.webp",
+          icon: "/lighthouse/team-square.svg",
         },
       ],
     });

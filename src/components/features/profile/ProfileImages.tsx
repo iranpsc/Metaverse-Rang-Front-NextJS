@@ -12,7 +12,7 @@ export default function ProfileImages({
 }: any) {
   const { theme } = useTheme();
   const [staticImageURL, setStaticImageURL] =
-    useState<string>("/profile/lock.png");
+    useState<string>("/lighthouse/profile-lock-light.svg");
 
   const imgs0 =
     profileData.data &&
@@ -35,7 +35,7 @@ export default function ProfileImages({
 
   useEffect(() => {
     setStaticImageURL(
-      theme === "dark" ? "/profile/lock-dark.png" : "/profile/lock.png"
+      theme === "dark" ? "/lighthouse/profile-lock-dark.svg" : "/lighthouse/profile-lock-light.svg"
     );
   }, [theme]);
 

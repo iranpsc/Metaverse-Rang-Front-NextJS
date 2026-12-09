@@ -38,11 +38,15 @@ export default function ListVideos({ videos, params, subCategoryData, loadMore, 
           const isLoading = activeLoadingId === item.id;
           const sanitizedDesc = stripAnchorTags(item.description || "");
           return (
-            <Link aria-label="video card" href={`/${params.lang}/education/category/${subCategoryData.category.slug}/${subCategoryData.slug}/${item.slug}`}
+            <div
               onClickCapture={() => setActiveLoadingId(item.id)}
               key={item.id ?? index}
               className={`${isLoading ? "rotating-border-card cursor-not-allowed" : ""} w-full relative shadow-md hover:shadow-xl dark:hover:shadow-dark rounded-[10px] bg-white dark:bg-gray-1  flex flex-col justify-start  items-center`}
             >
+              <Link aria-hidden="true" tabIndex={-1}
+                href={`/${params.lang}/education/category/${subCategoryData.category.slug}/${subCategoryData.slug}/${item.slug}`}
+                className="absolute inset-0 z-0"
+              />
               {isLoading && (
                 <div className="absolute inset-0 z-50 flex items-center justify-center">
                   {/* بک‌گراند محو */}
@@ -131,7 +135,7 @@ export default function ListVideos({ videos, params, subCategoryData, loadMore, 
                   </Link>
                 </div>
               </div>
-            </Link>
+            </div>
           );
         })}
 

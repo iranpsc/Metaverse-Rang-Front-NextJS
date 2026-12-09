@@ -49,6 +49,7 @@ jobs:
       LHCI_BASE_URL: http://127.0.0.1:5175
       LIGHTHOUSE_SOURCE_MAPS: "true"
       LIGHTHOUSE_TEST_MODE: "true"
+      NEXT_PUBLIC_LIGHTHOUSE_TEST_MODE: "true"
 
     steps:
       - name: Checkout
@@ -92,6 +93,7 @@ jobs:
           TRANSLATION_ADMIN_API_BASE_URL: https://admin.metarang.com
           LIGHTHOUSE_SOURCE_MAPS: "true"
           LIGHTHOUSE_TEST_MODE: "true"
+          NEXT_PUBLIC_LIGHTHOUSE_TEST_MODE: "true"
         run: npm run build
 
       - name: Install Playwright Chromium
