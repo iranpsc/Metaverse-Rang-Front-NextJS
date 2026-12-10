@@ -84,6 +84,22 @@ type ApiLanguage = {
   name?: string;
 };
 
+/**
+ * Compare hreflang tags by exact locale first, then by primary language.
+ * This accepts valid regional tags (for example fa-IR for fa) without
+ * treating unrelated locales as equivalent.
+ */
+function normalizeHreflang(value: string): string {
+  return value.trim().replace(/_/g, "-").toLowerCase();
+}
+
+function hreflangMatches(actual: string, expected: string): boolean {
+  const actualTag = normalizeHreflang(actual);
+  const expectedTag = normalizeHreflang(expected);
+  if (actualTag === expectedTag) return true;
+  return actualTag.split("-")[0] === expectedTag.split("-")[0];
+}
+
 type CrawlFailure = {
   locale: string;
   route: string;
@@ -649,7 +665,17 @@ test.describe("public static route browser crawl @seo", () => {
             );
             for (const activeLanguage of languages) {
               await runSeoCheck(`hreflang-${activeLanguage.code}`, () => {
-                const alternate = alternateLinks.find((item) => item.hreflang === activeLanguage.code.toLowerCase());
+                const matchingAlternates = alternateLinks.filter((item) =>
+                  hreflangMatches(item.hreflang, activeLanguage.code),
+                );
+                const alternate =
+                  matchingAlternates.find((item) =>
+                    normalizeHreflang(item.hreflang) === normalizeHreflang(activeLanguage.code),
+                  ) ?? matchingAlternates[0];
+                expect(
+                  matchingAlternates.length,
+                  `${routeUrl} must expose exactly one hreflang for active locale ${activeLanguage.code}`,
+                ).toBe(1);
                 expect(alternate, `${routeUrl} must expose hreflang for active locale ${activeLanguage.code}`).toBeTruthy();
                 expect(alternate!.href, `${routeUrl} hreflang ${activeLanguage.code} URL must be absolute`).toMatch(/^https?:\/\//);
                 const alternateUrl = new URL(alternate!.href);
