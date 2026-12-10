@@ -246,6 +246,7 @@ test.describe("public static route browser crawl @seo", () => {
       descriptions: Map<string, string[]>;
       canonicals: Map<string, string[]>;
     }>();
+    let axeScanAttemptCount = 0;
     let axeScannedPageCount = 0;
     let accessibilityViolationCount = 0;
 
@@ -693,7 +694,7 @@ test.describe("public static route browser crawl @seo", () => {
 
           try {
             currentStage = "accessibility";
-            axeScannedPageCount += 1;
+            axeScanAttemptCount += 1;
             await page.addScriptTag({ content: axe.source });
             const axeResults = await page.evaluate(async (tags: string[]) => {
               const axeRuntime = (window as any).axe;
@@ -706,6 +707,7 @@ test.describe("public static route browser crawl @seo", () => {
                 nodes: Array<{ target: string[]; failureSummary: string | null }>;
               }>;
             };
+            axeScannedPageCount += 1;
             accessibilityViolationCount += axeResults.violations.length;
             if (axeResults.violations.length > 0) {
               const details = axeResults.violations.map((violation) => {
@@ -888,6 +890,22 @@ test.describe("public static route browser crawl @seo", () => {
       });
     }
 
+    const stageNames = ["seo-metadata", "accessibility", "schema-validation", "page-crawl"] as const;
+    const stageSummary = Object.fromEntries(stageNames.map((stage) => {
+      const stageFailures = failures.filter((failure) => failure.stage === stage);
+      const affectedPages = new Set(
+        stageFailures
+          .filter((failure) => pageResults.some((page) => page.locale === failure.locale && page.route === failure.route))
+          .map((failure) => `${failure.locale}:${failure.route}`),
+      );
+      return [stage, {
+        attemptedPages: pageResults.length,
+        passedPages: pageResults.length - affectedPages.size,
+        failedPages: affectedPages.size,
+        issueCount: stageFailures.length,
+      }];
+    }));
+
     const summary = {
       languageCodes: languages.map(({ code }) => code),
       blockedExternalApiRequests: [...blockedExternalApiRequests],
@@ -899,6 +917,8 @@ test.describe("public static route browser crawl @seo", () => {
       schemaValidatedPageCount: pageResults.filter((result) => result.schemaCount > 0).length,
       schemaScriptCount: pageResults.reduce((total, result) => total + result.schemaCount, 0),
       schemaRoutePatternCount: new Set(pageResults.map((result) => result.schemaPattern).filter(Boolean)).size,
+      stageSummary,
+      axeScanAttemptCount,
       axeScannedPageCount,
       accessibilityViolationCount,
       checked,
@@ -921,7 +941,13 @@ test.describe("public static route browser crawl @seo", () => {
 
     // Print every attempted URL at the end of the run, not only successful pages.
     console.log("\n========== STATIC CRAWL RESULTS ==========");
-    console.log(`Languages: ${languages.map(({ code }) => code).join(", ")} | Routes per language: ${publicRoutes.length} (static: ${staticPublicRoutes.length}, dynamic: ${dynamicPublicRoutes.length}) | Attempted: ${pageResults.length} | Passed: ${checked.length} | Failed: ${pageResults.length - checked.length} | JSON-LD pages: ${pageResults.filter((result) => result.schemaCount > 0).length} | JSON-LD scripts: ${pageResults.reduce((total, result) => total + result.schemaCount, 0)}`);
+    const formatStageSummary = (stage: typeof stageNames[number]) => {
+      const result = stageSummary[stage];
+      return `${stage}: ${result.passedPages} passed / ${result.failedPages} failed (${result.issueCount} issues)`;
+    };
+    console.log(`Languages: ${languages.map(({ code }) => code).join(", ")} | Routes per language: ${publicRoutes.length} (static: ${staticPublicRoutes.length}, dynamic: ${dynamicPublicRoutes.length})`);
+    console.log(`Stage summary | ${stageNames.map(formatStageSummary).join(" | ")}`);
+    console.log(`Page summary | Attempted: ${pageResults.length} | Fully passed: ${checked.length} | With one or more issues: ${pageResults.length - checked.length} | JSON-LD validated pages: ${pageResults.filter((result) => result.schemaCount > 0).length} | JSON-LD scripts: ${pageResults.reduce((total, result) => total + result.schemaCount, 0)} | axe scans completed: ${axeScannedPageCount}/${pageResults.length} (attempted: ${axeScanAttemptCount})`);
     for (const result of pageResults) {
       const status = result.status === null ? "NO RESPONSE" : String(result.status);
       const suffix = result.outcome === "passed"
