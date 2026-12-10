@@ -873,7 +873,7 @@ test.describe("public static route browser crawl @seo", () => {
     const schemaCoverageFailures = languages.flatMap((language) => {
       const coveredPatterns = new Set(
         pageResults
-          .filter((result) => result.locale === language.code && result.schemaPattern)
+          .filter((result) => result.locale === language.code && result.schemaCount > 0 && result.schemaPattern)
           .map((result) => result.schemaPattern as string),
       );
       return expectedSchemaPatterns
