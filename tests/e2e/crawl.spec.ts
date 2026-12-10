@@ -533,7 +533,7 @@ test.describe("public static route browser crawl @seo", () => {
                 seoErrors.push(`${name}: ${error instanceof Error ? error.message : String(error)}`);
               }
             };
-            const normalizePath = (value: string) => value.replace(/\\/+$/, "") || "/";
+            const normalizePath = (value: string) => value.replace(/\/+$/, "") || "/";
             let canonicalUrl: URL | null = null;
             let canonical = "";
 
@@ -548,7 +548,7 @@ test.describe("public static route browser crawl @seo", () => {
               canonical = (await canonicalLocator.first().getAttribute("href"))?.trim() || "";
               await runSeoCheck("canonical-url", () => {
                 expect(canonical, `${routeUrl} canonical URL must be present`).toBeTruthy();
-                expect(canonical, `${routeUrl} canonical URL must be absolute`).toMatch(/^https?:\\/\\//);
+                expect(canonical, `${routeUrl} canonical URL must be absolute`).toMatch(/^https?:\/\//);
               });
               try {
                 canonicalUrl = new URL(canonical);
@@ -626,7 +626,7 @@ test.describe("public static route browser crawl @seo", () => {
               });
               if (property === "og:url" || property === "og:image") {
                 await runSeoCheck(`open-graph-${property}-absolute`, () => {
-                  expect(content, `${routeUrl} ${property} must be an absolute URL`).toMatch(/^https?:\\/\\//);
+                  expect(content, `${routeUrl} ${property} must be an absolute URL`).toMatch(/^https?:\/\//);
                 });
               }
               if (property === "og:url" && content) {
@@ -651,7 +651,7 @@ test.describe("public static route browser crawl @seo", () => {
               await runSeoCheck(`hreflang-${activeLanguage.code}`, () => {
                 const alternate = alternateLinks.find((item) => item.hreflang === activeLanguage.code.toLowerCase());
                 expect(alternate, `${routeUrl} must expose hreflang for active locale ${activeLanguage.code}`).toBeTruthy();
-                expect(alternate!.href, `${routeUrl} hreflang ${activeLanguage.code} URL must be absolute`).toMatch(/^https?:\\/\\//);
+                expect(alternate!.href, `${routeUrl} hreflang ${activeLanguage.code} URL must be absolute`).toMatch(/^https?:\/\//);
                 const alternateUrl = new URL(alternate!.href);
                 const expectedAlternatePath = `/${activeLanguage.code}${routePath === "/" ? "" : routePath}`;
                 expect(normalizePath(alternateUrl.pathname), `${routeUrl} hreflang ${activeLanguage.code} must point to the matching localized route`)
@@ -667,7 +667,7 @@ test.describe("public static route browser crawl @seo", () => {
               canonicals: new Map<string, string[]>(),
             };
             const addUniqueValue = (map: Map<string, string[]>, value: string) => {
-              const key = value.trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+              const key = value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
               if (!key) return;
               map.set(key, [...(map.get(key) || []), routeUrl]);
             };
