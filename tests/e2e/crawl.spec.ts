@@ -97,7 +97,10 @@ function hreflangMatches(actual: string, expected: string): boolean {
   const actualTag = normalizeHreflang(actual);
   const expectedTag = normalizeHreflang(expected);
   if (actualTag === expectedTag) return true;
-  return actualTag.split("-")[0] === expectedTag.split("-")[0];
+  // A generic active locale (fa) may be represented by its regional tag
+  // (fa-IR). The reverse is not safe: a generic "fa" alternate must not
+  // silently satisfy a specifically configured locale such as fa-AF.
+  return !expectedTag.includes("-") && actualTag.split("-")[0] === expectedTag;
 }
 
 type CrawlFailure = {
