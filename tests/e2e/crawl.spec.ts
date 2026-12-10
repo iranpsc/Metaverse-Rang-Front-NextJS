@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import axe from "axe-core";
 import {
   getJsonLdRouteConfig,
   getJsonLdSchemaDefinition,
@@ -620,9 +620,18 @@ test.describe("public static route browser crawl @seo", () => {
           try {
             currentStage = "accessibility";
             axeScannedPageCount += 1;
-            const axeResults = await new AxeBuilder({ page })
-              .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-              .analyze();
+            await page.addScriptTag({ content: axe.source });
+            const axeResults = await page.evaluate(async (tags: string[]) => {
+              const axeRuntime = (window as any).axe;
+              return axeRuntime.run(document, { runOnly: { type: "tag", values: tags } });
+            }, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]) as {
+              violations: Array<{
+                id: string;
+                impact: string | null;
+                help: string;
+                nodes: Array<{ target: string[]; failureSummary: string | null }>;
+              }>;
+            };
             accessibilityViolationCount += axeResults.violations.length;
             if (axeResults.violations.length > 0) {
               const details = axeResults.violations.map((violation) => {

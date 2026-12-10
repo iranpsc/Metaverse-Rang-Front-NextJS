@@ -56,8 +56,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install axe-core Playwright integration
-        run: npm install --no-save --package-lock=false @axe-core/playwright@4.10.2
 
       - name: Prepare isolated environment from .env.example
         run: |

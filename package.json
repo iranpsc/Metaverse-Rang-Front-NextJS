@@ -127,7 +127,8 @@
     "vite": "6.4.5",
     "vitest": "4.1.12",
     "webpack-bundle-analyzer": "^4.10.2",
-    "@schemaorg-rs/wasm": "0.3.0"
+    "@schemaorg-rs/wasm": "0.3.0",
+    "axe-core": "4.14.0"
   },
   "browserslist": {
     "production": [
