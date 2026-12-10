@@ -61,15 +61,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       getLangArray(),
     ]);
     const mainData = await getMainFile(langData);
-    const languageAlternates = Object.fromEntries(
-      activeLanguages
-        .map((language) => {
-          const code = typeof language?.code === "string" ? language.code.trim() : "";
-          if (!/^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/.test(code)) return null;
-          return [code, `https://metarang.com/${encodeURIComponent(code)}`];
-        })
-        .filter((entry): entry is [string, string] => entry !== null),
-    );
+    const languageAlternates: Record<string, string> = {};
+    for (const language of activeLanguages as Array<{ code?: unknown }>) {
+      const code = typeof language?.code === "string" ? language.code.trim() : "";
+      if (!/^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/.test(code)) continue;
+      languageAlternates[code] = `https://metarang.com/${encodeURIComponent(code)}`;
+    }
 
     const title = findByUniqueId(mainData, 1457).slice(0, 145) || (lang === 'fa' ? "متاورس رنگ - پلتفرم واقعیت افزوده و متاورس ایرانی" : "Metaverse Rang - Iranian AR/VR & Metaverse Platform");
     const descriptionRaw = findByUniqueId(mainData, 482) || "";
