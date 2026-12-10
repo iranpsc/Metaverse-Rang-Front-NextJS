@@ -684,6 +684,7 @@ test.describe("public static route browser crawl @seo", () => {
                 reason,
               });
             }
+          } catch (error) {
             failures.push({
               locale: language.code,
               route: routeUrl,
