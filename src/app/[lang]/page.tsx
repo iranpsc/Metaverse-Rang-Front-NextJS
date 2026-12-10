@@ -62,8 +62,18 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     ]);
     const mainData = await getMainFile(langData);
     const languageAlternates: Record<string, string> = {};
-    for (const language of activeLanguages as Array<{ code?: unknown }>) {
-      const code = typeof language?.code === "string" ? language.code.trim() : "";
+    const languageRecords: unknown[] = Array.isArray(activeLanguages) ? activeLanguages : [];
+    for (const language of languageRecords) {
+      if (
+        !language ||
+        typeof language !== "object" ||
+        !("code" in language) ||
+        typeof language.code !== "string"
+      ) {
+        continue;
+      }
+
+      const code = language.code.trim();
       if (!/^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/.test(code)) continue;
       languageAlternates[code] = `https://metarang.com/${encodeURIComponent(code)}`;
     }
