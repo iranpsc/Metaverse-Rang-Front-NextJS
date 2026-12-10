@@ -522,104 +522,126 @@ test.describe("public static route browser crawl @seo", () => {
               },
             )
             .not.toBe("");
-          currentStage = "seo-metadata";
-          const canonicalLocator = page.locator('link[rel="canonical"]');
-          expect(await canonicalLocator.count(), `${routeUrl} must render exactly one canonical link`).toBe(1);
-          const canonical = (await canonicalLocator.first().getAttribute("href"))?.trim() || "";
-          expect(canonical, `${routeUrl} canonical URL must be present`).toBeTruthy();
-          expect(canonical, `${routeUrl} canonical URL must be absolute`).toMatch(/^https?:\\/\\//);
-          const canonicalUrl = new URL(canonical);
-          const normalizePath = (value: string) => value.replace(/\\/+$/, "") || "/";
-          expect(normalizePath(canonicalUrl.pathname), `${routeUrl} canonical must point to the crawled locale route`).toBe(normalizePath(routeUrl));
-          expect(canonicalUrl.search, `${routeUrl} canonical must not contain query parameters`).toBe("");
-          expect(canonicalUrl.hash, `${routeUrl} canonical must not contain a fragment`).toBe("");
-
-          expect(mainText, `${routeUrl} must render non-empty main content`).not.toBe("");
-          expect(title, `${routeUrl} must have a document title`).not.toBe("");
-          const titleLength = Array.from(title).length;
-          expect(titleLength, `${routeUrl} title must be at least 30 characters`).toBeGreaterThanOrEqual(30);
-          expect(titleLength, `${routeUrl} title must be at most 70 characters`).toBeLessThanOrEqual(70);
-          expect(description.trim(), `${routeUrl} must have a meta description`).toBeTruthy();
-          const descriptionLength = Array.from(description.trim()).length;
-          expect(descriptionLength, `${routeUrl} meta description must be at least 70 characters`).toBeGreaterThanOrEqual(70);
-          expect(descriptionLength, `${routeUrl} meta description must be at most 160 characters`).toBeLessThanOrEqual(160);
-          await expect(page.locator("html")).toHaveAttribute("lang", language.code);
-          if (language.direction === "rtl" || language.direction === "ltr") {
-            await expect(page.locator("html")).toHaveAttribute("dir", language.direction);
-          } else {
-            throw new Error(`${routeUrl} active language metadata must declare rtl/ltr direction.`);
-          }
-
-          const headingAudit = await page.locator("h1,h2,h3,h4,h5,h6").evaluateAll((elements) =>
-            elements.map((element) => ({ level: Number(element.tagName.slice(1)), text: (element.textContent || "").trim() })),
-          );
-          expect(headingAudit.filter((heading) => heading.level === 1).length, `${routeUrl} must contain exactly one H1`).toBe(1);
-          for (const [index, heading] of headingAudit.entries()) {
-            expect(heading.text, `${routeUrl} H${heading.level} must not be empty`).not.toBe("");
-            if (index > 0) {
-              expect(heading.level, `${routeUrl} heading hierarchy must not skip levels after H${headingAudit[index - 1].level}`)
-                .toBeLessThanOrEqual(headingAudit[index - 1].level + 1);
+          try {
+            currentStage = "seo-metadata";
+            const canonicalLocator = page.locator('link[rel="canonical"]');
+            expect(await canonicalLocator.count(), `${routeUrl} must render exactly one canonical link`).toBe(1);
+            const canonical = (await canonicalLocator.first().getAttribute("href"))?.trim() || "";
+            expect(canonical, `${routeUrl} canonical URL must be present`).toBeTruthy();
+            expect(canonical, `${routeUrl} canonical URL must be absolute`).toMatch(/^https?:\/\//);
+            const canonicalUrl = new URL(canonical);
+            const normalizePath = (value: string) => value.replace(/\/+$/, "") || "/";
+            expect(normalizePath(canonicalUrl.pathname), `${routeUrl} canonical must point to the crawled locale route`).toBe(normalizePath(routeUrl));
+            expect(canonicalUrl.search, `${routeUrl} canonical must not contain query parameters`).toBe("");
+            expect(canonicalUrl.hash, `${routeUrl} canonical must not contain a fragment`).toBe("");
+  
+            expect(mainText, `${routeUrl} must render non-empty main content`).not.toBe("");
+            expect(title, `${routeUrl} must have a document title`).not.toBe("");
+            const titleLength = Array.from(title).length;
+            expect(titleLength, `${routeUrl} title must be at least 30 characters`).toBeGreaterThanOrEqual(30);
+            expect(titleLength, `${routeUrl} title must be at most 70 characters`).toBeLessThanOrEqual(70);
+            expect(description.trim(), `${routeUrl} must have a meta description`).toBeTruthy();
+            const descriptionLength = Array.from(description.trim()).length;
+            expect(descriptionLength, `${routeUrl} meta description must be at least 70 characters`).toBeGreaterThanOrEqual(70);
+            expect(descriptionLength, `${routeUrl} meta description must be at most 160 characters`).toBeLessThanOrEqual(160);
+            await expect(page.locator("html")).toHaveAttribute("lang", language.code);
+            if (language.direction === "rtl" || language.direction === "ltr") {
+              await expect(page.locator("html")).toHaveAttribute("dir", language.direction);
+            } else {
+              throw new Error(`${routeUrl} active language metadata must declare rtl/ltr direction.`);
             }
-          }
-
-          const requiredOpenGraph = ["og:title", "og:description", "og:url", "og:type", "og:image"];
-          for (const property of requiredOpenGraph) {
-            const locator = page.locator(`meta[property="${property}"]`);
-            expect(await locator.count(), `${routeUrl} must render exactly one ${property}`).toBe(1);
-            const content = (await locator.first().getAttribute("content"))?.trim() || "";
-            expect(content, `${routeUrl} ${property} must not be empty`).toBeTruthy();
-            if (property === "og:url" || property === "og:image") {
-              expect(content, `${routeUrl} ${property} must be an absolute URL`).toMatch(/^https?:\\/\\//);
+  
+            const headingAudit = await page.locator("h1,h2,h3,h4,h5,h6").evaluateAll((elements) =>
+              elements.map((element) => ({ level: Number(element.tagName.slice(1)), text: (element.textContent || "").trim() })),
+            );
+            expect(headingAudit.filter((heading) => heading.level === 1).length, `${routeUrl} must contain exactly one H1`).toBe(1);
+            for (const [index, heading] of headingAudit.entries()) {
+              expect(heading.text, `${routeUrl} H${heading.level} must not be empty`).not.toBe("");
+              if (index > 0) {
+                expect(heading.level, `${routeUrl} heading hierarchy must not skip levels after H${headingAudit[index - 1].level}`)
+                  .toBeLessThanOrEqual(headingAudit[index - 1].level + 1);
+              }
             }
-          }
-          const ogUrl = new URL((await page.locator('meta[property="og:url"]').getAttribute("content"))!);
-          expect(normalizePath(ogUrl.pathname), `${routeUrl} og:url must match the canonical route`)
-            .toBe(normalizePath(canonicalUrl.pathname));
-
-          const alternateLinks = await page.locator('link[rel="alternate"][hreflang]').evaluateAll((elements) =>
-            elements.map((element) => ({
-              hreflang: (element.getAttribute("hreflang") || "").trim().toLowerCase(),
-              href: (element.getAttribute("href") || "").trim(),
-            })),
-          );
-          for (const activeLanguage of languages) {
-            const alternate = alternateLinks.find((item) => item.hreflang === activeLanguage.code.toLowerCase());
-            expect(alternate, `${routeUrl} must expose hreflang for active locale ${activeLanguage.code}`).toBeTruthy();
-            expect(alternate!.href, `${routeUrl} hreflang ${activeLanguage.code} URL must be absolute`).toMatch(/^https?:\\/\\//);
-            const alternateUrl = new URL(alternate!.href);
-            const expectedAlternatePath = `/${activeLanguage.code}${routePath === "/" ? "" : routePath}`;
-            expect(normalizePath(alternateUrl.pathname), `${routeUrl} hreflang ${activeLanguage.code} must point to the matching localized route`)
-              .toBe(normalizePath(expectedAlternatePath));
-          }
-
-          const localeMetadata = metadataByLocale.get(language.code) ?? {
-            titles: new Map<string, string[]>(),
-            descriptions: new Map<string, string[]>(),
-            canonicals: new Map<string, string[]>(),
-          };
-          const addUniqueValue = (map: Map<string, string[]>, value: string) => {
-            const key = value.trim().replace(/\\s+/g, " ").toLocaleLowerCase();
-            map.set(key, [...(map.get(key) || []), routeUrl]);
-          };
-          addUniqueValue(localeMetadata.titles, title);
-          addUniqueValue(localeMetadata.descriptions, description);
-          addUniqueValue(localeMetadata.canonicals, canonical);
-          metadataByLocale.set(language.code, localeMetadata);
-
-          currentStage = "accessibility";
-          const axeResults = await new AxeBuilder({ page })
-            .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-            .analyze();
-          axeScannedPageCount += 1;
-          accessibilityViolationCount += axeResults.violations.length;
-          if (axeResults.violations.length > 0) {
-            const details = axeResults.violations.map((violation) => {
-              const affected = violation.nodes.slice(0, 5).map((node) =>
-                `${node.target.join(", ")} (${node.failureSummary || violation.help})`,
-              );
-              return `${violation.id} [${violation.impact || "unknown"}]: ${violation.help}; affected: ${affected.join(" | ")}`;
+  
+            const requiredOpenGraph = ["og:title", "og:description", "og:url", "og:type", "og:image"];
+            for (const property of requiredOpenGraph) {
+              const locator = page.locator(`meta[property="${property}"]`);
+              expect(await locator.count(), `${routeUrl} must render exactly one ${property}`).toBe(1);
+              const content = (await locator.first().getAttribute("content"))?.trim() || "";
+              expect(content, `${routeUrl} ${property} must not be empty`).toBeTruthy();
+              if (property === "og:url" || property === "og:image") {
+                expect(content, `${routeUrl} ${property} must be an absolute URL`).toMatch(/^https?:\/\//);
+              }
+            }
+            const ogUrl = new URL((await page.locator('meta[property="og:url"]').getAttribute("content"))!);
+            expect(normalizePath(ogUrl.pathname), `${routeUrl} og:url must match the canonical route`)
+              .toBe(normalizePath(canonicalUrl.pathname));
+  
+            const alternateLinks = await page.locator('link[rel="alternate"][hreflang]').evaluateAll((elements) =>
+              elements.map((element) => ({
+                hreflang: (element.getAttribute("hreflang") || "").trim().toLowerCase(),
+                href: (element.getAttribute("href") || "").trim(),
+              })),
+            );
+            for (const activeLanguage of languages) {
+              const alternate = alternateLinks.find((item) => item.hreflang === activeLanguage.code.toLowerCase());
+              expect(alternate, `${routeUrl} must expose hreflang for active locale ${activeLanguage.code}`).toBeTruthy();
+              expect(alternate!.href, `${routeUrl} hreflang ${activeLanguage.code} URL must be absolute`).toMatch(/^https?:\/\//);
+              const alternateUrl = new URL(alternate!.href);
+              const expectedAlternatePath = `/${activeLanguage.code}${routePath === "/" ? "" : routePath}`;
+              expect(normalizePath(alternateUrl.pathname), `${routeUrl} hreflang ${activeLanguage.code} must point to the matching localized route`)
+                .toBe(normalizePath(expectedAlternatePath));
+            }
+  
+            const localeMetadata = metadataByLocale.get(language.code) ?? {
+              titles: new Map<string, string[]>(),
+              descriptions: new Map<string, string[]>(),
+              canonicals: new Map<string, string[]>(),
+            };
+            const addUniqueValue = (map: Map<string, string[]>, value: string) => {
+              const key = value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
+              map.set(key, [...(map.get(key) || []), routeUrl]);
+            };
+            addUniqueValue(localeMetadata.titles, title);
+            addUniqueValue(localeMetadata.descriptions, description);
+            addUniqueValue(localeMetadata.canonicals, canonical);
+            metadataByLocale.set(language.code, localeMetadata);
+  
+  
+          } catch (error) {
+            failures.push({
+              locale: language.code,
+              route: routeUrl,
+              stage: "seo-metadata",
+              reason: error instanceof Error ? error.message : String(error),
             });
-            throw new Error(`axe-core found ${axeResults.violations.length} violation(s): ${details.join(" || ")}`);
+          }
+
+          try {
+            currentStage = "accessibility";
+            axeScannedPageCount += 1;
+            const axeResults = await new AxeBuilder({ page })
+              .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+              .analyze();
+            accessibilityViolationCount += axeResults.violations.length;
+            if (axeResults.violations.length > 0) {
+              const details = axeResults.violations.map((violation) => {
+                const affected = violation.nodes.slice(0, 5).map((node) =>
+                  `${node.target.join(", ")} (${node.failureSummary || violation.help})`,
+                );
+                return `${violation.id} [${violation.impact || "unknown"}]: ${violation.help}; affected: ${affected.join(" | ")}`;
+              });
+              throw new Error(`axe-core found ${axeResults.violations.length} violation(s): ${details.join(" || ")}`);
+            }
+  
+  
+          } catch (error) {
+            failures.push({
+              locale: language.code,
+              route: routeUrl,
+              stage: "accessibility",
+              reason: error instanceof Error ? error.message : String(error),
+            });
           }
 
           currentStage = "schema-validation";
@@ -704,16 +726,22 @@ test.describe("public static route browser crawl @seo", () => {
           currentStage = "page-crawl";
 
           expect(jsErrors, `${routeUrl} must not throw uncaught JavaScript errors`).toEqual([]);
-          checked.push({
-            locale: language.code,
-            route: routePath,
-            routeType: routeCase.type,
-            title,
-            schemaCount: pageResult.schemaCount,
-            schemaIds: pageResult.schemaIds,
-            schemaPattern: pageResult.schemaPattern,
-          });
-          pageResult.outcome = "passed";
+          const pageFailures = failures.filter((failure) => failure.locale === language.code && failure.route === routeUrl);
+          if (pageFailures.length > 0) {
+            pageResult.outcome = "failed";
+            pageResult.reason = pageFailures.map((failure) => `${failure.stage}: ${failure.reason}`).join(" | ");
+          } else {
+            checked.push({
+              locale: language.code,
+              route: routePath,
+              routeType: routeCase.type,
+              title,
+              schemaCount: pageResult.schemaCount,
+              schemaIds: pageResult.schemaIds,
+              schemaPattern: pageResult.schemaPattern,
+            });
+            pageResult.outcome = "passed";
+          }
         } catch (error) {
           const reason = error instanceof Error ? error.message : String(error);
           pageResult.outcome = "failed";
