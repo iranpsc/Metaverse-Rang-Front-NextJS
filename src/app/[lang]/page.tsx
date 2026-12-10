@@ -12,6 +12,7 @@ import TopTrainersSkeleton from "@/components/skeleton/TopTrainersSkeleton";
 import LastContent from '@/components/templates/firstpage/LastContent';
 import {
   getTranslation,
+  getLangArray,
   getMainFile,
 } from "@/components/utils/actions";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
@@ -55,8 +56,20 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
 
   try {
-    const langData = await getTranslation(lang);
+    const [langData, activeLanguages] = await Promise.all([
+      getTranslation(lang),
+      getLangArray(),
+    ]);
     const mainData = await getMainFile(langData);
+    const languageAlternates = Object.fromEntries(
+      activeLanguages
+        .map((language) => {
+          const code = typeof language?.code === "string" ? language.code.trim() : "";
+          if (!/^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/.test(code)) return null;
+          return [code, `https://metarang.com/${encodeURIComponent(code)}`];
+        })
+        .filter((entry): entry is [string, string] => entry !== null),
+    );
 
     const title = findByUniqueId(mainData, 1457).slice(0, 145) || (lang === 'fa' ? "متاورس رنگ - پلتفرم واقعیت افزوده و متاورس ایرانی" : "Metaverse Rang - Iranian AR/VR & Metaverse Platform");
     const descriptionRaw = findByUniqueId(mainData, 482) || "";
@@ -71,8 +84,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       alternates: {
         canonical,
         languages: {
-          'fa-IR': 'https://metarang.com/fa',
-          'en-US': 'https://metarang.com/en',
+          ...languageAlternates,
           'x-default': 'https://metarang.com/fa',
         },
       },
