@@ -1,5 +1,5 @@
 # ==============================================================================
-# WORLD-OF-METARANG — Unified Zero-Touch Repository Caller (v2.2.0)
+# WORLD-OF-METARANG — Unified Zero-Touch Repository Caller (v2.3.0)
 # Auto-provisioned by WORLD-OF-METARANG Governance App
 # ==============================================================================
 name: MetaRang Unified Governance & CI
@@ -26,6 +26,10 @@ jobs:
     if: github.event_name == 'pull_request'
     uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-auto-ci.yml@v2
 
+  domain-pr-gates:
+    if: github.event_name == 'pull_request'
+    uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-domain-pr-gates.yml@v2
+
   ai-spec-gate:
     if: github.event_name == 'pull_request'
     needs: [governance]
@@ -33,6 +37,7 @@ jobs:
     with:
       is_hub_tracked: ${{ needs.governance.outputs.is_hub_tracked }}
       linked_issue_number: ${{ needs.governance.outputs.linked_issue_number }}
+      linked_issue_repo: ${{ needs.governance.outputs.linked_issue_repo }}
       task_uid: ${{ needs.governance.outputs.task_uid }}
       citizen_id: ${{ needs.governance.outputs.citizen_id }}
     secrets:
