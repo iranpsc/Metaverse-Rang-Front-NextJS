@@ -92,7 +92,7 @@ export async function getLocalizedAlternates(
 ) {
   const activeLanguages = await getLangArray();
   const activeLocales = activeLanguages
-    .map((language) => language?.code)
-    .filter((code): code is string => typeof code === "string");
+    .map((language: { code?: string | null } | null | undefined) => language?.code)
+    .filter((code: string | null | undefined): code is string => typeof code === "string");
   return buildLocalizedAlternates(currentLocale, pathname, activeLocales, options);
 }
