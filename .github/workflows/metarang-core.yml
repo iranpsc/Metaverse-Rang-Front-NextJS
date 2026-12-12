@@ -46,3 +46,13 @@ jobs:
   semantic-release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-semantic-release.yml@v2
+
+  security-gate:
+    if: github.event_name == 'pull_request'
+    uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-security-gate.yml@v2
+    secrets:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+  issue-guard:
+    if: github.event_name == 'issues'
+    uses: WORLD-OF-METARANG/ci-actions/.github/workflows/reusable-issue-guard.yml@v2
