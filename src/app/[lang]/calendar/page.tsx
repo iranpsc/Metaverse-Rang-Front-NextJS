@@ -1,3 +1,4 @@
+import { getLocalizedAlternates } from "@/lib/seo/localized-metadata";
 // app/[lang]/calendar/page.tsx
 import { Metadata } from "next";
 import {
@@ -116,7 +117,10 @@ export async function generateMetadata({
   params,
 }: CalendarPageProps): Promise<Metadata> {
   const { lang } = await params;
-  const canonicalUrl = `https://metarang.com/${lang}/calendar`;
+  const localizedAlternates = await getLocalizedAlternates(lang, "/calendar", {
+    localizedPaths: { fa: "/calendar", en: "/calendar" },
+  });
+  const canonicalUrl = localizedAlternates.canonical;
 
   // Keep Persian SEO metadata independent from translation API latency.
   if (lang === "fa") {
@@ -124,10 +128,7 @@ export async function generateMetadata({
     return {
       title, description,
       keywords: ["تقویم رویدادها", "رویدادهای متاورس", "رویدادهای مهم"],
-      alternates: { canonical: canonicalUrl, languages: {
-        "fa-IR": "https://metarang.com/fa/calendar",
-        "en-US": "https://metarang.com/en/calendar",
-      } },
+      alternates: localizedAlternates,
       robots: { index: true, follow: true },
       openGraph: { title, description, url: canonicalUrl, siteName: "متارنگ", type: "website", locale: getOpenGraphLocale(lang) },
       twitter: { card: "summary_large_image", title, description },
@@ -152,13 +153,7 @@ export async function generateMetadata({
         "رویدادهای مهم",
       ],
 
-      alternates: {
-        canonical: canonicalUrl,
-        languages: {
-          "fa-IR": "https://metarang.com/fa/calendar",
-          "en-US": "https://metarang.com/en/calendar",
-        },
-      },
+      alternates: localizedAlternates,
 
       openGraph: {
         title,
@@ -182,7 +177,7 @@ export async function generateMetadata({
     return {
       title: `${calendarSeoFallbacks[lang]?.title || calendarSeoFallbacks.en.title} | ${calendarSeoFallbacks[lang]?.brand || calendarSeoFallbacks.en.brand}`,
       description: calendarSeoFallbacks[lang]?.description || calendarSeoFallbacks.en.description,
-      alternates: { canonical: canonicalUrl },
+      alternates: localizedAlternates,
       robots: { index: true, follow: true },
     };
   }

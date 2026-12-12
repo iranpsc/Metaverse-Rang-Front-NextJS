@@ -1,3 +1,4 @@
+import { getLocalizedAlternates } from "@/lib/seo/localized-metadata";
 // app/[lang]/news/page.tsx
 
 import BreadCrumb from "@/components/shared/BreadCrumb";
@@ -135,7 +136,9 @@ export async function generateMetadata({ params }: NewsPageProps) {
         lang === "fa"
           ? "آخرین اخبار و بروزرسانی‌های متاورس رنگ را در این صفحه دنبال کنید."
           : "Follow the latest news and updates of Metarang — Iran's first national metaverse.",
-      alternates: { canonical: url },
+      alternates: await getLocalizedAlternates(lang, "/news", {
+        localizedPaths: { fa: "/news", en: "/news" },
+      }),
       openGraph: {
         title:
           lang === "fa"

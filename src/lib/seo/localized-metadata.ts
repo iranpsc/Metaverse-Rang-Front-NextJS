@@ -1,102 +1,73 @@
 import { getLangArray } from "@/components/utils/actions";
 
 const SITE_ORIGIN = "https://metarang.com";
-const LANGUAGE_CODE_PATTERN = /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/;
+const LOCALE_PATTERN = /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/;
 
 export type LocalizedPathMap = Record<string, string>;
 
 export interface LocalizedAlternatesOptions {
-  /**
-   * Set only for routes whose pathname is identical in every active locale.
-   * Dynamic slugs must provide localizedPaths instead.
-   */
-  samePathForActiveLocales?: boolean;
-  /** Explicit, verified route path for each locale. */
+  /** Explicit route equivalence allow-list. Never infer dynamic slug translations. */
   localizedPaths?: LocalizedPathMap;
 }
 
-/** Normalize locale tags for comparisons without discarding regional subtags. */
 export function normalizeLocaleCode(value: string): string {
   return value.trim().replace(/_/g, "-").toLowerCase();
 }
 
 function normalizePathname(pathname: string): string | null {
   const value = pathname.trim();
-  if (!value.startsWith("/") || value.startsWith("//") || /[?#]/.test(value)) {
-    return null;
-  }
-
+  if (!value.startsWith("/") || value.startsWith("//") || /[?#]/.test(value)) return null;
   const segments = value.split("/").filter(Boolean);
-  if (segments.some((segment) => segment === "." || segment === "..")) {
-    return null;
-  }
-
-  return segments.length === 0 ? "/" : `/${segments.map(encodeURIComponent).join("/")}`;
+  if (segments.some((segment) => segment === "." || segment === "..")) return null;
+  return segments.length ? `/${segments.map((segment) => encodeURIComponent(decodeURIComponent(segment))).join("/")}` : "/";
 }
 
-function toAbsoluteUrl(pathname: string): string {
-  return new URL(pathname === "/" ? "/" : pathname, SITE_ORIGIN).toString();
+function absoluteLocaleUrl(locale: string, pathname: string): string {
+  const suffix = pathname === "/" ? "" : pathname;
+  return new URL(`/${encodeURIComponent(locale)}${suffix}`, SITE_ORIGIN).toString();
 }
 
-/**
- * Pure builder used by tests and metadata generation. Only active locales
- * with an explicitly known equivalent path are emitted; no URL is guessed
- * for dynamic route segments.
- */
+/** Pure helper. Emits only explicitly mapped locale equivalents that are active. */
 export function buildLocalizedAlternates(
   currentLocale: string,
   currentPathname: string,
   activeLocales: readonly string[],
   options: LocalizedAlternatesOptions = {},
 ): { canonical: string; languages: Record<string, string> } {
-  const currentCode = currentLocale.trim();
-  if (!LANGUAGE_CODE_PATTERN.test(currentCode)) {
-    throw new TypeError(`Invalid locale code: ${currentLocale}`);
+  const locale = currentLocale.trim();
+  if (!LOCALE_PATTERN.test(locale)) throw new TypeError(`Invalid locale code: ${currentLocale}`);
+  const currentPath = normalizePathname(currentPathname);
+  if (!currentPath) throw new TypeError(`Invalid localized pathname: ${currentPathname}`);
+
+  const activeByNormalized = new Map<string, string>();
+  for (const candidate of activeLocales) {
+    if (typeof candidate !== "string" || !LOCALE_PATTERN.test(candidate.trim())) continue;
+    const code = candidate.trim();
+    const normalized = normalizeLocaleCode(code);
+    if (!activeByNormalized.has(normalized)) activeByNormalized.set(normalized, code);
   }
 
-  const normalizedCurrentPath = normalizePathname(currentPathname);
-  if (!normalizedCurrentPath) {
-    throw new TypeError(`Invalid localized pathname: ${currentPathname}`);
-  }
-
-  const explicitPaths = options.localizedPaths ?? {};
   const languages: Record<string, string> = {};
-  const seen = new Set<string>();
-
-  for (const rawCode of activeLocales) {
-    if (typeof rawCode !== "string" || !LANGUAGE_CODE_PATTERN.test(rawCode.trim())) continue;
-    const code = rawCode.trim();
-    const normalizedCode = normalizeLocaleCode(code);
-    if (seen.has(normalizedCode)) continue;
-
-    const candidatePath =
-      explicitPaths[code] ??
-      (options.samePathForActiveLocales ? normalizedCurrentPath : null);
-
-    if (typeof candidatePath !== "string") continue;
-    const normalizedCandidatePath = normalizePathname(candidatePath);
-    if (!normalizedCandidatePath) continue;
-
-    seen.add(normalizedCode);
-    languages[code] = toAbsoluteUrl(`/${encodeURIComponent(code)}${normalizedCandidatePath === "/" ? "" : normalizedCandidatePath}`);
+  const paths = options.localizedPaths ?? {};
+  for (const [mappedLocale, mappedPath] of Object.entries(paths)) {
+    if (!LOCALE_PATTERN.test(mappedLocale) || !activeByNormalized.has(normalizeLocaleCode(mappedLocale))) continue;
+    const normalizedPath = normalizePathname(mappedPath);
+    if (!normalizedPath) continue;
+    const activeCode = activeByNormalized.get(normalizeLocaleCode(mappedLocale))!;
+    languages[activeCode] = absoluteLocaleUrl(activeCode, normalizedPath);
   }
 
-  // Never publish alternates for a locale not confirmed active.
-  if (!Object.keys(languages).some((code) => normalizeLocaleCode(code) === normalizeLocaleCode(currentCode))) {
-    languages[currentCode] = toAbsoluteUrl(`/${encodeURIComponent(currentCode)}${normalizedCurrentPath === "/" ? "" : normalizedCurrentPath}`);
+  const activeCurrent = activeByNormalized.get(normalizeLocaleCode(locale));
+  if (activeCurrent && !languages[activeCurrent]) {
+    languages[activeCurrent] = absoluteLocaleUrl(activeCurrent, currentPath);
   }
 
-  if (Object.keys(languages).some((code) => normalizeLocaleCode(code) === "fa")) {
-    languages["x-default"] = languages[
-      Object.keys(languages).find((code) => normalizeLocaleCode(code) === "fa")!
-    ];
-  }
+  const faCode = activeByNormalized.get("fa");
+  if (faCode && languages[faCode]) languages["x-default"] = languages[faCode];
 
-  const canonicalPath = `/${encodeURIComponent(currentCode)}${normalizedCurrentPath === "/" ? "" : normalizedCurrentPath}`;
-  return { canonical: toAbsoluteUrl(canonicalPath), languages };
+  return { canonical: absoluteLocaleUrl(locale, currentPath), languages };
 }
 
-/** Resolve active locales at request time and build canonical/alternate URLs. */
 export async function getLocalizedAlternates(
   currentLocale: string,
   pathname: string,
@@ -106,6 +77,5 @@ export async function getLocalizedAlternates(
   const activeLocales = activeLanguages
     .map((language) => language?.code)
     .filter((code): code is string => typeof code === "string");
-
   return buildLocalizedAlternates(currentLocale, pathname, activeLocales, options);
 }

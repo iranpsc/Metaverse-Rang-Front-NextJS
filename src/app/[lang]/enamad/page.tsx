@@ -1,3 +1,4 @@
+import { getLocalizedAlternates } from "@/lib/seo/localized-metadata";
 
 import type { Metadata } from "next";
 // import Image from "next/image";
@@ -28,13 +29,9 @@ export async function generateMetadata({
       ? "مشاهده و بررسی نماد اعتماد الکترونیکی متاورس رنگ و اطلاعات اعتبار آن."
       : "View and verify the Electronic Trust Symbol of Metaverse Rang.",
 
-    alternates: {
-      canonical: `https://metarang.com/${lang}/enamad`,
-      languages: {
-        fa: "https://metarang.com/fa/enamad",
-        en: "https://metarang.com/en/enamad",
-      },
-    },
+    alternates: await getLocalizedAlternates(lang, "/enamad", {
+        localizedPaths: { fa: "/enamad", en: "/enamad" },
+      }),
 
     openGraph: {
       title: isFa

@@ -1,3 +1,4 @@
+import { getLocalizedAlternates } from "@/lib/seo/localized-metadata";
 import { Suspense } from "react";
 import {
   getTranslation,
@@ -28,7 +29,9 @@ export async function generateMetadata({ params }: AboutPageProps) {
       title: lang.toLowerCase() === "fa" ? "درباره ما | متارنگ" : "About Us | Metarang",
       description:
         findByUniqueId(mainData, 1557).slice(0, 155),
-      alternates: { canonical: `https://metarang.com/${lang}/about` },
+      alternates: await getLocalizedAlternates(lang, "/about", {
+        localizedPaths: { fa: "/about", en: "/about" },
+      }),
       openGraph: {
         type: "website",
         url: `https://metarang.com/${lang}/about`,

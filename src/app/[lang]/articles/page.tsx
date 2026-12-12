@@ -1,3 +1,4 @@
+import { getLocalizedAlternates } from "@/lib/seo/localized-metadata";
 import { Suspense } from "react";
 import BreadCrumb from "@/components/shared/BreadCrumb";
 import LatestArticlesSlider from "../../../components/shared/slider/LatestArticlesSlider";
@@ -33,7 +34,9 @@ export async function generateMetadata({ params }: ArticlesPageProps) {
   lang === "fa"
     ? "مقالات متاورس رنگ؛ تازه‌ترین مطالب آموزشی و تخصصی درباره فناوری، تجارت مجازی و اخبار توسعه دنیای متارنگ."
     : "Explore Metarang articles on technology, virtual commerce, science, and the latest developments in Iran’s national metaverse.",
-      alternates: { canonical: url },
+      alternates: await getLocalizedAlternates(lang, "/articles", {
+        localizedPaths: { fa: "/articles", en: "/articles" },
+      }),
       openGraph: {
         title: lang === "fa" ? "مقالات متاورس رنگ" : "Metarangs Metaverse Articles",
         description: lang === "fa" ? "در این صفحه شما میتوانید مقالات تهیه شده توسط متاورس رنگ را مشاهده کنیددر این صفحه شما میتوانید مقالات تهیه شده توسط متاورس رنگ را مشاهده کنیددر این صفحه شما میتوانید مقالات تهیه شده توسط متاورس رنگ را مشاهده کنیددر این صفحه شما میتوانید مقالات تهیه شده توسط متاورس رنگ را مشاهده کنید" : "The Metarangs Metaverse articles page is the main gateway to the written content of Metarang — Iran’s first national metaverse. In this section, you can access the latest content on science, technology, virtual commerce, and development news of this parallel world.",

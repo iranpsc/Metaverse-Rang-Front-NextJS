@@ -1,3 +1,4 @@
+import { getLocalizedAlternates } from "@/lib/seo/localized-metadata";
 import {
   getTranslation,
   getMainFile,
@@ -27,14 +28,9 @@ export async function generateMetadata(
     return {
       title: `${findByUniqueId(mainData, 593)} | ${findByUniqueId(mainData, 148)}`,
       description,
-      alternates: {
-        canonical: `https://metarang.com/${lang}/citizens`,
-        languages: {
-          'fa-IR': 'https://metarang.com/fa/citizens',
-          'en-US': 'https://metarang.com/en/citizens',
-          'x-default': 'https://metarang.com/fa/citizens',
-        },
-      },
+      alternates: await getLocalizedAlternates(lang, "/citizens", {
+        localizedPaths: { fa: "/citizens", en: "/citizens" },
+      }),
       openGraph: {
         type: 'website',
         title: findByUniqueId(mainData, 593),

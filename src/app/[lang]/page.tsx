@@ -12,10 +12,10 @@ import TopTrainersSkeleton from "@/components/skeleton/TopTrainersSkeleton";
 import LastContent from '@/components/templates/firstpage/LastContent';
 import {
   getTranslation,
-  getLangArray,
   getMainFile,
 } from "@/components/utils/actions";
 import { findByUniqueId } from "@/components/utils/findByUniqueId";
+import { getLocalizedAlternates } from "@/lib/seo/localized-metadata";
 import JsonLdScript from "../../schemas/json-ld/JsonLdScript";
 import { getHomeVersions } from "@/components/templates/firstpage/homeData";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -56,45 +56,23 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
 
   try {
-    const [langData, activeLanguages] = await Promise.all([
-      getTranslation(lang),
-      getLangArray(),
-    ]);
+    const langData = await getTranslation(lang);
     const mainData = await getMainFile(langData);
-    const languageAlternates: Record<string, string> = {};
-    const languageRecords: unknown[] = Array.isArray(activeLanguages) ? activeLanguages : [];
-    for (const language of languageRecords) {
-      if (
-        !language ||
-        typeof language !== "object" ||
-        !("code" in language) ||
-        typeof language.code !== "string"
-      ) {
-        continue;
-      }
-
-      const code = language.code.trim();
-      if (!/^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/.test(code)) continue;
-      languageAlternates[code] = `https://metarang.com/${encodeURIComponent(code)}`;
-    }
+    const alternates = await getLocalizedAlternates(lang, "/", {
+      localizedPaths: { fa: "/", en: "/" },
+    });
 
     const title = findByUniqueId(mainData, 1457).slice(0, 145) || (lang === 'fa' ? "متاورس رنگ - پلتفرم واقعیت افزوده و متاورس ایرانی" : "Metaverse Rang - Iranian AR/VR & Metaverse Platform");
     const descriptionRaw = findByUniqueId(mainData, 482) || "";
     const description = descriptionRaw.slice(0, 155);
 
-    const canonical = `https://metarang.com/${lang}`;
+    const canonical = alternates.canonical;
 
     return {
       title,
       description,
       metadataBase: new URL('https://metarang.com'),
-      alternates: {
-        canonical,
-        languages: {
-          ...languageAlternates,
-          'x-default': 'https://metarang.com/fa',
-        },
-      },
+      alternates,
       openGraph: {
         title,
         description,
