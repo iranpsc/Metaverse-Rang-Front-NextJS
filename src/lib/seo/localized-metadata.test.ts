@@ -14,6 +14,17 @@ describe("localized metadata", () => {
     });
   });
 
+  it("maps a generic configured locale to one active regional locale", () => {
+    const result = buildLocalizedAlternates("fa-IR", "/about", ["fa-IR", "en-US"], {
+      localizedPaths: { fa: "/about", en: "/about" },
+    });
+    expect(result.languages).toEqual({
+      "fa-IR": "https://metarang.com/fa-IR/about",
+      "en-US": "https://metarang.com/en-US/about",
+      "x-default": "https://metarang.com/fa-IR/about",
+    });
+  });
+
   it("does not invent alternate paths for unmapped locales or dynamic slugs", () => {
     const result = buildLocalizedAlternates("fa", "/news/categories/خبر-۱", ["fa", "en", "ar"]);
     expect(result.languages).toEqual({
@@ -37,6 +48,7 @@ describe("localized metadata", () => {
   it("rejects unsafe pathnames and invalid locales", () => {
     expect(() => buildLocalizedAlternates("fa", "//evil.example/x", ["fa"])).toThrow();
     expect(() => buildLocalizedAlternates("fa", "/../admin", ["fa"])).toThrow();
+    expect(() => buildLocalizedAlternates("fa", "/bad%ZZ", ["fa"])).toThrow();
     expect(() => buildLocalizedAlternates("bad locale", "/", ["fa"])).toThrow();
   });
 

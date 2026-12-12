@@ -6,7 +6,7 @@ const LOCALE_PATTERN = /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/;
 export type LocalizedPathMap = Record<string, string>;
 
 export interface LocalizedAlternatesOptions {
-  /** Explicit route equivalence allow-list. Never infer dynamic slug translations. */
+  /** Explicit route equivalence allow-list. Dynamic slugs are never inferred. */
   localizedPaths?: LocalizedPathMap;
 }
 
@@ -17,9 +17,15 @@ export function normalizeLocaleCode(value: string): string {
 function normalizePathname(pathname: string): string | null {
   const value = pathname.trim();
   if (!value.startsWith("/") || value.startsWith("//") || /[?#]/.test(value)) return null;
-  const segments = value.split("/").filter(Boolean);
-  if (segments.some((segment) => segment === "." || segment === "..")) return null;
-  return segments.length ? `/${segments.map((segment) => encodeURIComponent(decodeURIComponent(segment))).join("/")}` : "/";
+  try {
+    const segments = value.split("/").filter(Boolean);
+    if (segments.some((segment) => segment === "." || segment === "..")) return null;
+    return segments.length
+      ? `/${segments.map((segment) => encodeURIComponent(decodeURIComponent(segment))).join("/")}`
+      : "/";
+  } catch {
+    return null;
+  }
 }
 
 function absoluteLocaleUrl(locale: string, pathname: string): string {
@@ -27,7 +33,17 @@ function absoluteLocaleUrl(locale: string, pathname: string): string {
   return new URL(`/${encodeURIComponent(locale)}${suffix}`, SITE_ORIGIN).toString();
 }
 
-/** Pure helper. Emits only explicitly mapped locale equivalents that are active. */
+/** Resolve exact locale first; allow generic "fa" to match a sole "fa-IR". */
+function resolveActiveLocale(configured: string, active: Map<string, string>): string | undefined {
+  const normalized = normalizeLocaleCode(configured);
+  const exact = active.get(normalized);
+  if (exact) return exact;
+  if (configured.includes("-")) return undefined;
+  const regional = [...active.entries()].filter(([code]) => code.startsWith(`${normalized}-`));
+  return regional.length === 1 ? regional[0][1] : undefined;
+}
+
+/** Pure builder: emits only explicitly mapped locale equivalents that are active. */
 export function buildLocalizedAlternates(
   currentLocale: string,
   currentPathname: string,
@@ -49,20 +65,21 @@ export function buildLocalizedAlternates(
 
   const languages: Record<string, string> = {};
   const paths = options.localizedPaths ?? {};
-  for (const [mappedLocale, mappedPath] of Object.entries(paths)) {
-    if (!LOCALE_PATTERN.test(mappedLocale) || !activeByNormalized.has(normalizeLocaleCode(mappedLocale))) continue;
+  for (const [configuredLocale, mappedPath] of Object.entries(paths)) {
+    if (!LOCALE_PATTERN.test(configuredLocale)) continue;
+    const activeCode = resolveActiveLocale(configuredLocale, activeByNormalized);
+    if (!activeCode) continue;
     const normalizedPath = normalizePathname(mappedPath);
     if (!normalizedPath) continue;
-    const activeCode = activeByNormalized.get(normalizeLocaleCode(mappedLocale))!;
     languages[activeCode] = absoluteLocaleUrl(activeCode, normalizedPath);
   }
 
-  const activeCurrent = activeByNormalized.get(normalizeLocaleCode(locale));
+  const activeCurrent = resolveActiveLocale(locale, activeByNormalized);
   if (activeCurrent && !languages[activeCurrent]) {
     languages[activeCurrent] = absoluteLocaleUrl(activeCurrent, currentPath);
   }
 
-  const faCode = activeByNormalized.get("fa");
+  const faCode = resolveActiveLocale("fa", activeByNormalized);
   if (faCode && languages[faCode]) languages["x-default"] = languages[faCode];
 
   return { canonical: absoluteLocaleUrl(locale, currentPath), languages };
